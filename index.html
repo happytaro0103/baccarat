@@ -2170,6 +2170,8 @@ function liveGuess(k, btn){
 //    もう一方（自動モード・タイの予想では全部）はディーラー役が自動で表にする
 // 3) 3枚目が要るとき：どちらの側も裏向きで置く。予想した側はタップを待ち、もう一方は2枚目と同じく自動で表にする
 const LIVE_PLACE = 220;   // 最初の4枚を置く間隔（ミリ秒）
+// 待ってから続きをする。そのあいだに次の勝負へ進んでいたら何もしない（前の勝負の続きが混ざらないように）
+function liveLater(fn, ms){ const cur = live; setTimeout(() => { if(live === cur) fn(); }, ms); }
 function liveDeal(){
   live.mine = (liveFlipMode && live.guess !== 'tie') ? (live.guess === 'player' ? 'p' : 'b') : null;
   live.hidden = { p: [], b: [] };
@@ -2182,10 +2184,10 @@ function liveDeal(){
     live.hidden[side].push(down);
     if(down) live.order.push([side, live[side].length - 1]);
     renderLiveHands(); renderLiveStats(); requestAnimationFrame(fitCards);
-    if(i < steps.length){ setTimeout(place, LIVE_PLACE); return; }
+    if(i < steps.length){ liveLater(place, LIVE_PLACE); return; }
     liveBusy = false;
     if(live.mine) $('liveArea').classList.add('flipping');
-    setTimeout(liveRevealStep, DEAL_DELAY);
+    liveLater(liveRevealStep, DEAL_DELAY);
   };
   place();
 }
@@ -2194,7 +2196,7 @@ function liveRevealStep(){
   if(!live || !live.order) return;
   const next = live.order[0];
   ['p', 'b'].forEach(x => $(x === 'p' ? 'lvHandP' : 'lvHandB').classList.toggle('tap-me', !!next && next[0] === x && x === live.mine));
-  if(!next){ liveAfterReveal(); return; }
+  if(!next) return;   // 全部表になったあとの続きは liveReveal が受け持つ（ここで呼ぶと、タップと重なったときに2回進む）
   if(next[0] !== live.mine) liveReveal(next[0]);
 }
 function liveReveal(side){
@@ -2205,13 +2207,13 @@ function liveReveal(side){
   const row = $(side === 'p' ? 'lvPCards' : 'lvBCards');
   const el = row.querySelectorAll('.card')[next[1]];
   if(el) el.classList.add('turning');
-  setTimeout(() => {
+  liveLater(() => {
     live.hidden[side][next[1]] = false;
     renderLiveHands();
     const el2 = row.querySelectorAll('.card')[next[1]];
     if(el2) el2.classList.add('turned');
     liveBusy = false;
-    if(live.order.length){ setTimeout(liveRevealStep, side === live.mine ? 0 : DEAL_DELAY - 150); return; }
+    if(live.order.length){ liveLater(liveRevealStep, side === live.mine ? 0 : DEAL_DELAY - 150); return; }
     liveAfterReveal();
   }, 150);
 }
@@ -2234,7 +2236,7 @@ function liveAfterReveal(){
     live.waitBanker = false;
     if(B.bankerRule(bt, B.cardValue(live.p[2].r)).draw) put('b');
   }
-  if(live.order.length){ setTimeout(liveRevealStep, DEAL_DELAY); return; }
+  if(live.order.length){ liveLater(liveRevealStep, DEAL_DELAY); return; }
   ['lvHandP', 'lvHandB'].forEach(id => $(id).classList.remove('tap-me'));
   $('liveArea').classList.remove('flipping');
   finishLive();
