@@ -841,8 +841,8 @@ const I18N = {
     mLive: '実戦形式', mLiveSub: '予想して罫線に記録',
     lvModeLabel: 'カードの開け方', lvModeAuto: '自動', lvModeFlip: 'めくる',
     lvModeNote: '各側の1枚目は表、2枚目は裏向きで置きます。「めくる」にすると、予想した側の裏向きのカードは、手札をタップして表にします。もう一方はディーラー役が自動で表にします。',
-    lvTapHint: 'タップしてめくる', lvFlipQ: '予想：{g}　光っている手札をタップ', lvPickHint: 'タップして予想', lvTieLong: 'タイ（引き分け）', lvFlipQTie: '予想：タイ　カードはディーラーがめくります', sHit: '予想の当たり',
-    lvQ: 'どちらが勝つと思う？', lvDealing: '予想：{g}　配っています…',
+    lvTapHint: 'タップしてめくる', lvPickHint: 'タップして予想', lvTieLong: 'タイ（引き分け）', sHit: '予想の当たり',
+    lvQ: 'どちらが勝つと思う？', lvGuessed: '予想：{g}',
     lvRes: '{r}　予想 {m}', lvRates: '出た割合（理論）',
     lvShuffled: '山札を混ぜ直しました（罫線も新しくなります）',
     mRound: '通し練習', mRoundSub: '点数を数えて、3枚目を判断する', nextRound: '次の勝負',
@@ -1387,7 +1387,7 @@ function lockLiveBottom(){
   msg.style.minHeight = ''; q.style.minHeight = '';
   let hm = 0, hq = 0;
   [['round-msg', t('lvShuffled')], ['round-msg result ok', t('lvRes', { r: t('rResPlayer', { p: 9, b: 8 }) + t('rNatTag'), m: '✕' })]].forEach(([c, x]) => { msg.className = c; msg.textContent = x; hm = Math.max(hm, msg.scrollHeight); });
-  [t('lvQ'), t('lvDealing', { g: t('player') }), t('lvFlipQ', { g: t('player') }), t('lvFlipQTie')].forEach(x => { q.textContent = x; hq = Math.max(hq, q.scrollHeight); });
+  [t('lvQ'), t('lvGuessed', { g: t('player') })].forEach(x => { q.textContent = x; hq = Math.max(hq, q.scrollHeight); });
   msg.className = sm[0]; msg.textContent = sm[1]; q.textContent = sq;
   msg.style.minHeight = hm + 'px'; q.style.minHeight = hq + 'px';
   // 出た割合の行：数字がいちばん長いとき（100%）の高さを先に確保する（折り返しで罫線の下がずれないように）
@@ -2065,7 +2065,7 @@ function liveGuess(k, btn){
   // 予想の場を閉じて、左右の手札に配る。選んだ予想は問いの行に出しておく
   $('liveArea').querySelectorAll('.pick-zone').forEach(b => { b.disabled = true; });
   $('liveArea').classList.remove('asking');
-  $('liveQ').textContent = t('lvDealing', { g: t(k) });
+  $('liveQ').textContent = t('lvGuessed', { g: t(k) });
   $('liveMsg').className = 'round-msg'; $('liveMsg').textContent = '';
   liveDeal();
 }
@@ -2089,7 +2089,7 @@ function liveDeal(){
     renderLiveHands(); renderLiveStats(); requestAnimationFrame(fitCards);
     if(i < steps.length){ setTimeout(place, LIVE_PLACE); return; }
     liveBusy = false;
-    if(live.mine){ $('liveArea').classList.add('flipping'); $('liveQ').textContent = t('lvFlipQ', { g: t(live.guess) }); }
+    if(live.mine) $('liveArea').classList.add('flipping');
     setTimeout(liveRevealStep, DEAL_DELAY);
   };
   place();
