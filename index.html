@@ -86,9 +86,8 @@
   .cards-row[data-n="3"] .card + .card{margin-left:var(--ov, -36px)}
   /* 3枚分の場所を固定した手札：重なりはカードの大きさに比例（1枚ごとにカードの幅の約半分＝高さの0.36ずつ右へ）。
      「10」の数字も隠れない幅で、枚数や数字によって重なりを変えない（カードが左右に動かないように） */
-  .cards-row.fixed3 .card + .card{margin-left:calc(var(--ch) * -0.34)}
   /* 置き場所を固定するための見えない空きと、次に来る場所の点線の枠（押せないので灰色） */
-  .card.ghost{visibility:hidden;box-shadow:none}
+  .card.slot-card + .card.slot-card{margin-left:6px}   /* 配る前の点線の枠は重ねずに並べる */
   .card.slot-card{background:transparent;border:2px dashed rgba(255,255,255,0.4);box-shadow:none;color:var(--sub);align-items:center;justify-content:center;font-size:1rem}
   .rank-top,.rank-bottom{font-size:calc(var(--ch) * 0.1425);line-height:1}
   .rank-bottom{align-self:flex-end;transform:rotate(180deg)}
@@ -683,7 +682,7 @@
             <button type="button" class="toggle-btn" data-lvmode="flip" data-i18n="lvModeFlip">めくる</button>
           </div>
         </div>
-        <p class="rule-note" data-i18n="lvModeNote">「めくる」にすると、カードを裏向きで配ります。予想した側（手前）の手札をタップするたびに1枚ずつ表になり、もう一方はディーラー役が自動でめくります。</p>
+        <p class="rule-note" data-i18n="lvModeNote">各側の1枚目は表、2枚目は裏向きで置きます。「めくる」にすると、予想した側（手前）の裏向きのカードは、手札をタップして表にします。もう一方はディーラー役が自動で表にします。</p>
       </div>
       <div class="settings-defaults"><button type="button" class="text-link" id="resetSettingsBtn" data-i18n="resetSettings">設定を初期値に戻す</button></div>
     </div></div>
@@ -825,7 +824,7 @@ const I18N = {
     sRoundsDone: '通し練習の勝負', sRoundsUnit: '勝負',
     mLive: '実戦形式', mLiveSub: '予想して罫線に記録',
     lvModeLabel: 'カードの開け方', lvModeAuto: '自動', lvModeFlip: 'めくる',
-    lvModeNote: '「めくる」にすると、カードを裏向きで配ります。予想した側（手前）の手札をタップするたびに1枚ずつ表になり、もう一方はディーラー役が自動でめくります。',
+    lvModeNote: '各側の1枚目は表、2枚目は裏向きで置きます。「めくる」にすると、予想した側（手前）の裏向きのカードは、手札をタップして表にします。もう一方はディーラー役が自動で表にします。',
     lvTapHint: 'タップしてめくる', lvFlipQ: '予想：{g}　手前の手札をタップしてめくる', lvFlipQTie: '予想：タイ　カードはディーラーがめくります', sHit: '予想の当たり',
     lvQ: 'どちらが勝つと思う？', lvDealing: '配っています…',
     lvRes: '{r}　予想 {m}', lvRates: '出た割合（理論）',
@@ -1190,22 +1189,19 @@ function nextQuestion(){
   saveState();
 }
 
-// 手札の並び：1枚目・2枚目・3枚目の置き場所を固定する（バカラは最大3枚なので、いつも3枚分の場所をとり、
-// まだないカードは見えない「空き」にする。枚数が増えてもカードが左右に動かない）
-// opts.slot＝次の場所に点線の「?」、opts.open＝表にする枚数（それ以降は裏向き）、opts.empty＝配る前の点線の枠
+// 手札の並び。opts.slot＝次の場所に点線の「?」、opts.hidden＝裏向きにするカード（番号の配列）、opts.empty＝配る前の点線の枠2つ
 function handRowHTML(cards, opts){
   opts = opts || {};
-  const open = opts.open == null ? cards.length : opts.open;
-  const parts = cards.map((c, i) => i < open ? cardHTML(c) : '<div class="card back" aria-hidden="true"></div>');
-  if(opts.empty) while(parts.length < 2) parts.push('<div class="card slot-card" aria-hidden="true"></div>');
-  if(opts.slot && parts.length < 3) parts.push('<div class="card slot-card" aria-hidden="true">?</div>');
-  while(parts.length < 3) parts.push('<div class="card ghost" aria-hidden="true"></div>');
+  const hidden = opts.hidden || [];
+  const parts = cards.map((c, i) => hidden[i] ? '<div class="card back" aria-hidden="true"></div>' : cardHTML(c));
+  if(opts.empty && !cards.length) parts.push('<div class="card slot-card" aria-hidden="true"></div>', '<div class="card slot-card" aria-hidden="true"></div>');
+  if(opts.slot) parts.push('<div class="slot" aria-hidden="true">?</div>');
   return parts.join('');
 }
 function renderHand(rowId, totalId, cards, slot){
   const row = $(rowId);
   row.innerHTML = handRowHTML(cards, { slot });
-  row.dataset.n = 3; row.classList.add('fixed3');
+  row.dataset.n = cards.length;
   $(totalId).textContent = t('points', { n: B.handTotal(ranksOf(cards)) });
 }
 function renderQuestion(){
@@ -1417,7 +1413,6 @@ function fitCards(){
   }
   // 重なったカードの数字が隠れないよう、数字の右端＋4px より狭いときだけ重なりを浅くする（枠の幅に入る範囲で）
   ta.querySelectorAll('.cards-row').forEach(r => {
-    if(r.classList.contains('fixed3')) return;   // 置き場所を固定した手札は、重なりを変えない
     const cards = r.querySelectorAll('.card'); if(cards.length < 2) return;
     const c0 = cards[0].getBoundingClientRect(), cw = c0.width;
     const step = cards[1].getBoundingClientRect().left - c0.left;
@@ -1617,7 +1612,7 @@ function renderTutQuiz(){
   $('tutBoardWrap').style.display = bd ? '' : 'none';
   if(bd) $('tutBoardWrap').innerHTML = boardHTML(q.seq, 6);
   $('tutLabelP').textContent = t(single ? 'hand' : 'player');
-  const show = (rowId, totalId, cards, slot) => { const r = $(rowId); r.innerHTML = handRowHTML(cards, { slot }); r.dataset.n = 3; r.classList.add('fixed3'); $(totalId).textContent = t('points', { n: B.handTotal(ranksOf(cards)) }); };
+  const show = (rowId, totalId, cards, slot) => { const r = $(rowId); r.innerHTML = handRowHTML(cards, { slot }); r.dataset.n = cards.length; $(totalId).textContent = t('points', { n: B.handTotal(ranksOf(cards)) }); };
   if(!bd) show('tutPCards', 'tutPTotal', q.p, q.kind === 'player');
   if(q.b) show('tutBCards', 'tutBTotal', q.b, q.kind === 'banker');
   // 点数を答える問題では点数を出さない（答えになるため）
@@ -1726,7 +1721,7 @@ function renderRoundHands(slot){
   const show = (rowId, totalId, cards, sl) => {
     const row = $(rowId);
     row.innerHTML = handRowHTML(cards, { slot: sl });
-    row.dataset.n = 3; row.classList.add('fixed3');
+    row.dataset.n = cards.length;
   };
   show('rPlayerCards', 'rPlayerTotal', round.p, slot === 'player');
   show('rBankerCards', 'rBankerTotal', round.b, slot === 'banker');
@@ -2020,13 +2015,12 @@ const ODDS_PROB = { banker: 0.458597422632763, player: 0.44624660934359683, tie:
 function renderLiveHands(){
   const show = (rowId, totalId, cards) => {
     const r = $(rowId);
-    // 配る前は、カードの場所を点線の枠で示す
-    // めくるモードでは、まだめくっていないカードは裏向き（live.open[side] 枚目まで表）
-    const open = live.open ? live.open[side] : cards.length;
-    r.innerHTML = handRowHTML(cards, { open, empty: !cards.length });
-    r.dataset.n = 3; r.classList.add('fixed3');
+    // 配る前は点線の枠2つ。伏せてあるカード（live.hidden）は裏向き
+    const hidden = (live.hidden && live.hidden[side]) || [];
+    r.innerHTML = handRowHTML(cards, { hidden, empty: true });
+    r.dataset.n = Math.max(cards.length, 2);
     // 点数はその手のカードが全部表になってから。配る前も点数の欄の高さを残す（高さが変わるとカードが動くため）
-    const shown = cards.length && open >= cards.length;
+    const shown = cards.length >= 2 && !hidden.some(Boolean);
     $(totalId).textContent = shown ? t('points', { n: B.handTotal(ranksOf(cards)) }) : '\u00a0';
     $(totalId).classList.toggle('is-empty', !shown);
   };
@@ -2055,80 +2049,82 @@ function liveGuess(k, btn){
   btn.classList.add('flash-answer');   // 選んだ予想を、配り終わるまで示しておく
   $('liveQ').textContent = t('lvDealing');
   $('liveMsg').className = 'round-msg'; $('liveMsg').textContent = '';
-  if(liveFlipMode){ startLiveFlip(); return; }
-  // 配る順：プレイヤー、バンカー、プレイヤー、バンカー →（3枚目はルールどおり）
-  const steps = [['p'], ['b'], ['p'], ['b']];
-  const deal = side => { live[side].push(liveShoe.pop()); renderLiveHands(); renderLiveStats(); requestAnimationFrame(fitCards); };
+  liveDeal();
+}
+// 配り方（自動・めくるの両方）：
+// 1) 各側に2枚ずつ置く。1枚目は表（見せ札）、2枚目は裏向き。P・B・P・B の順にポンポンと置く
+// 2) 2枚目を プレイヤー → バンカー の順に表にする。めくるモードで予想した側（手前）はタップを待ち、
+//    もう一方（自動モード・タイの予想では全部）はディーラー役が自動で表にする
+// 3) 3枚目が要るとき：予想した側には裏向きで置いてタップを待ち、もう一方は表向きでそのまま置く
+const LIVE_PLACE = 220;   // 最初の4枚を置く間隔（ミリ秒）
+function liveDeal(){
+  live.mine = (liveFlipMode && live.guess !== 'tie') ? (live.guess === 'player' ? 'p' : 'b') : null;
+  live.hidden = { p: [], b: [] };
+  live.order = [];   // 表にする順番の [側, 何枚目]
+  const steps = [['p', false], ['b', false], ['p', true], ['b', true]];
   let i = 0;
-  const next = () => {
-    if(i < steps.length){ deal(steps[i++][0]); setTimeout(next, DEAL_DELAY); return; }
-    const pt = B.handTotal(ranksOf(live.p)), bt = B.handTotal(ranksOf(live.b));
-    if(!live.third && !(B.isNatural(pt) || B.isNatural(bt))){
-      live.third = true;
-      const pd = B.playerRule(pt).draw;
-      if(pd){ deal('p'); }
-      const p3 = live.p.length === 3 ? B.cardValue(live.p[2].r) : null;
-      live.bDraw = B.bankerRule(bt, p3).draw;
-      if(pd){ setTimeout(next, DEAL_DELAY); return; }
-    }
-    if(live.bDraw){ live.bDraw = false; deal('b'); setTimeout(next, DEAL_DELAY); return; }
-    finishLive();
+  const place = () => {
+    const [side, down] = steps[i++];
+    live[side].push(liveShoe.pop());
+    live.hidden[side].push(down);
+    if(down) live.order.push([side, live[side].length - 1]);
+    renderLiveHands(); renderLiveStats(); requestAnimationFrame(fitCards);
+    if(i < steps.length){ setTimeout(place, LIVE_PLACE); return; }
+    liveBusy = false;
+    if(live.mine){ $('liveArea').classList.add('flipping'); $('liveQ').textContent = t('lvFlipQ', { g: t(live.guess) }); }
+    setTimeout(liveRevealStep, DEAL_DELAY);
   };
-  next();
+  place();
 }
-// めくるモード：4枚を裏向きで配り、配った順（P・B・P・B →3枚目）に1枚ずつ表にする。
-// 予想した側（手前）は自分でタップしてめくり、もう一方（とタイを予想したときは全部）はディーラー役が自動でめくる（実際の台と同じ）
-function startLiveFlip(){
-  live.open = { p: 0, b: 0 };
-  live.order = [];
-  live.mine = live.guess === 'player' ? 'p' : live.guess === 'banker' ? 'b' : null;
-  ['p', 'b', 'p', 'b'].forEach(side => { live[side].push(liveShoe.pop()); live.order.push(side); });
-  liveBusy = false;
-  $('liveArea').classList.add('flipping');
-  $('liveQ').textContent = live.mine ? t('lvFlipQ', { g: t(live.guess) }) : t('lvFlipQTie');
-  renderLiveHands(); renderLiveStats(); requestAnimationFrame(fitCards);
-  setTimeout(liveFlipStep, DEAL_DELAY);
-}
-// 次にめくる1枚：自分の側ならタップを待つ（手札を光らせる）、ディーラー役の側なら自動でめくる
-function liveFlipStep(){
+// 次に表にする1枚：予想した側ならタップを待つ（手札を光らせる）、そうでなければ自動で表にする
+function liveRevealStep(){
   if(!live || !live.order) return;
-  const side = live.order[0];
-  ['p', 'b'].forEach(x => $(x === 'p' ? 'lvHandP' : 'lvHandB').classList.toggle('tap-me', side === x && side === live.mine));
-  if(!side){ liveAfterOpen(); return; }
-  if(side !== live.mine) liveFlipOne(side);
+  const next = live.order[0];
+  ['p', 'b'].forEach(x => $(x === 'p' ? 'lvHandP' : 'lvHandB').classList.toggle('tap-me', !!next && next[0] === x && x === live.mine));
+  if(!next){ liveAfterReveal(); return; }
+  if(next[0] !== live.mine) liveReveal(next[0]);
 }
-function liveFlipOne(side){
-  if(liveBusy || live.order[0] !== side) return;
+function liveReveal(side){
+  const next = live.order[0];
+  if(liveBusy || !next || next[0] !== side) return;
   liveBusy = true;
   live.order.shift();
   const row = $(side === 'p' ? 'lvPCards' : 'lvBCards');
-  const el = row.querySelectorAll('.card')[live.open[side]];
+  const el = row.querySelectorAll('.card')[next[1]];
   if(el) el.classList.add('turning');
   setTimeout(() => {
-    live.open[side]++;
+    live.hidden[side][next[1]] = false;
     renderLiveHands();
-    const el2 = row.querySelectorAll('.card')[live.open[side] - 1];
+    const el2 = row.querySelectorAll('.card')[next[1]];
     if(el2) el2.classList.add('turned');
     liveBusy = false;
-    if(live.order.length){ setTimeout(liveFlipStep, side === live.mine ? 0 : DEAL_DELAY - 150); return; }
-    liveAfterOpen();
+    if(live.order.length){ setTimeout(liveRevealStep, side === live.mine ? 0 : DEAL_DELAY - 150); return; }
+    liveAfterReveal();
   }, 150);
 }
-// 表にするカードがなくなったとき：3枚目が要れば裏向きで配って続ける。要らなければ結果へ
-function liveAfterOpen(){
+// 伏せたカードがなくなったとき：3枚目が要れば置いて続ける（予想した側は裏向き、もう一方は表向き）。要らなければ結果へ
+function liveAfterReveal(){
   const pt = B.handTotal(ranksOf(live.p)), bt = B.handTotal(ranksOf(live.b));
+  const put = side => {
+    const down = side === live.mine;
+    live[side].push(liveShoe.pop()); live.hidden[side].push(down);
+    if(down) live.order.push([side, live[side].length - 1]);
+    renderLiveHands(); renderLiveStats(); requestAnimationFrame(fitCards);
+    return down;
+  };
+  let waitTap = false;
   if(!live.third){
     live.third = true;
     if(!(B.isNatural(pt) || B.isNatural(bt))){
-      if(B.playerRule(pt).draw){ live.p.push(liveShoe.pop()); live.order.push('p'); live.waitBanker = true; }
-      else if(B.bankerRule(bt, null).draw){ live.b.push(liveShoe.pop()); live.order.push('b'); }
+      if(B.playerRule(pt).draw){ live.waitBanker = true; waitTap = put('p'); if(!waitTap){ setTimeout(liveAfterReveal, DEAL_DELAY); return; } }
+      else if(B.bankerRule(bt, null).draw){ waitTap = put('b'); if(!waitTap){ setTimeout(liveAfterReveal, DEAL_DELAY); return; } }
     }
   } else if(live.waitBanker){
     // プレイヤーの3枚目が表になってから、バンカーが引くかどうかが決まる
     live.waitBanker = false;
-    if(B.bankerRule(bt, B.cardValue(live.p[2].r)).draw){ live.b.push(liveShoe.pop()); live.order.push('b'); }
+    if(B.bankerRule(bt, B.cardValue(live.p[2].r)).draw){ waitTap = put('b'); if(!waitTap){ setTimeout(liveAfterReveal, DEAL_DELAY); return; } }
   }
-  if(live.order.length){ renderLiveHands(); renderLiveStats(); requestAnimationFrame(fitCards); setTimeout(liveFlipStep, DEAL_DELAY); return; }
+  if(live.order.length){ setTimeout(liveRevealStep, DEAL_DELAY); return; }
   ['lvHandP', 'lvHandB'].forEach(id => $(id).classList.remove('tap-me'));
   $('liveArea').classList.remove('flipping');
   finishLive();
@@ -2315,7 +2311,7 @@ $('btnGoRound').addEventListener('click', startRound);
 $('btnGoLive').addEventListener('click', startLive);
 $('backFromLive').addEventListener('click', () => showView('menu'));
 $('nextLiveBtn').addEventListener('click', nextLive);
-['lvHandP', 'lvHandB'].forEach(id => $(id).addEventListener('click', () => { const sd = $(id).dataset.side; if(live && live.order && live.order[0] === sd && sd === live.mine) liveFlipOne(sd); }));
+['lvHandP', 'lvHandB'].forEach(id => $(id).addEventListener('click', () => { const sd = $(id).dataset.side; if(live && live.order && live.order[0] && live.order[0][0] === sd && sd === live.mine) liveReveal(sd); }));
 document.querySelectorAll('[data-lvmode]').forEach(b => b.addEventListener('click', () => { liveFlipMode = b.dataset.lvmode === 'flip'; saveState(); applyLiveMode(); }));
 $('liveChoices').addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if(b && !b.disabled) liveGuess(b.dataset.lv, b); });
 $('backFromRound').addEventListener('click', () => showView('menu'));
@@ -2357,7 +2353,7 @@ document.addEventListener('keydown', e => {
   if(currentView === 'live'){
     const ended = $('liveArea').classList.contains('ended');
     if(e.key === 'Enter' && ended){ e.preventDefault(); nextLive(); return; }
-    if((e.key === 'Enter' || e.key === ' ') && $('liveArea').classList.contains('flipping')){ e.preventDefault(); if(live.order && live.order[0] === live.mine) liveFlipOne(live.mine); return; }
+    if((e.key === 'Enter' || e.key === ' ') && $('liveArea').classList.contains('flipping')){ e.preventDefault(); if(live.order && live.order[0] && live.order[0][0] === live.mine) liveReveal(live.mine); return; }
     const bs = [...$('liveChoices').querySelectorAll('.choice')], i = +e.key - 1;
     if(!ended && i >= 0 && i < bs.length && !bs[i].disabled) liveGuess(bs[i].dataset.lv, bs[i]);
     return;
