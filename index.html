@@ -7,6 +7,9 @@
 <meta name="theme-color" content="#0a3d2e">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="バカラ">
 <title>バカラ トレーナー</title>
 <style>
   /* ===== 色・大きさの決まり（ブラックジャック版の仕様書 10章と同じ） =====
@@ -1861,6 +1864,14 @@ applyShowTotals();
 renderMenu();
 // 入門の案内：アプリを開いたときだけ、描き終わってから出す（すぐに出すとちらつく）
 setTimeout(() => { if(currentView === 'menu') showTutPop(); }, 400);
+</script>
+<script>
+// オフライン対応（ネットワーク優先。sw.js を変えたら CACHE_NAME の番号を上げる）
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('./sw.js').catch(function(err){ console.log('ServiceWorker registration failed:', err); });
+  });
+}
 </script>
 </body>
 </html>
