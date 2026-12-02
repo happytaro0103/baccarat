@@ -388,7 +388,7 @@
       <span><span data-i18n="mLive">実戦形式</span> <b id="menuLive">0</b><span data-i18n="sRoundsUnit">勝負</span></span>
     </div>
   </div>
-  <!-- 中心は通し練習（勝負の流れを自分で読めるようにする）。3枚目の練習は「ルール表」と「復習」から、点数の練習は「入門のレッスン1」と「点数の数え方」の記事から入る -->
+  <!-- 中心は通し練習（点数を数え、3枚目を判断して、勝負の流れを自分で読む）。3枚目・点数の単品の練習は、復習の「その場面だけで解く」からだけ使う -->
   <div class="menu-buttons">
     <button type="button" class="menu-btn" id="btnGoRound">
       <span data-i18n="mRound">通し練習</span>
@@ -644,7 +644,7 @@
             <button type="button" class="toggle-btn" data-tot="off" data-i18n="off">オフ</button>
           </div>
         </div>
-        <p class="rule-note" data-i18n="totNote">手札の下に点数（合計の一の位）を出します。オフにすると、自分で点数を数えながら答える練習になります。</p>
+        <p class="rule-note" data-i18n="totNote">手札の下に点数（合計の一の位）を出します。通し練習では、点数を答えたあとに出ます。オフにすると、自分で点数を数えながら進める練習になります。</p>
       </div>
       <div class="settings-defaults"><button type="button" class="text-link" id="resetSettingsBtn" data-i18n="resetSettings">設定を初期値に戻す</button></div>
     </div></div>
@@ -783,8 +783,7 @@ const I18N = {
     tutExScore: '{sum} = {total} → 一の位の {n} が点数。', tutExScoreSmall: '{sum} = {total} なので、そのまま {n} が点数。',
     howTo: '使い方', privacy: 'プライバシーポリシー', contact: 'お問い合わせ',
     mGuide: '解説ガイド', mGuideSub: 'ルールと確率を記事で読む', guideRead: '解説を読む',
-    sRoundsDone: '通し練習の勝負', sParts: '3枚目・点数の練習', sRoundsUnit: '勝負',
-    chartPractice: 'この表の組み合わせを全部練習', scorePractice: '点数の練習',
+    sRoundsDone: '通し練習の勝負', sRoundsUnit: '勝負',
     mLive: '実戦形式', mLiveSub: '予想して罫線に記録', sHit: '予想の当たり',
     lvQ: 'どちらが勝つと思う？', lvDealing: '配っています…',
     lvRes: '{r}　予想 {m}', lvRates: '出た割合（理論）',
@@ -829,7 +828,7 @@ const I18N = {
     dispTitle: '表示', tsLabel: '文字の大きさ', tsSmall: '文字を小さく', tsLarge: '文字を大きく',
     tsNote: '説明・問題文などの文章が、選んだ大きさになります（ボタンや見出しの大きさは変わりません）。',
     totLabel: '点数を表示',
-    totNote: '手札の下に点数（合計の一の位）を出します。オフにすると、自分で点数を数えながら答える練習になります。',
+    totNote: '手札の下に点数（合計の一の位）を出します。通し練習では、点数を答えたあとに出ます。オフにすると、自分で点数を数えながら進める練習になります。',
     resetSettings: '設定を初期値に戻す',
     resetConfirm: '設定を初期値に戻しますか？\n文字の大きさと点数の表示が最初の状態に戻ります。学習記録はそのままです。',
     dataTitle: '学習記録', dataMove: '別の端末に移す',
@@ -1101,7 +1100,7 @@ function showView(name){
 }
 function pct(c, n){ return n ? Math.round(c / n * 100) + '%' : '-'; }
 function renderMenu(){
-  // 中心は通し練習の成績。3枚目・点数の練習（ルール表・復習・入門から）はまとめて下の行に
+  // 中心は通し練習の成績
   $('menuStatRounds').textContent = roundStats.rounds;
   $('menuStatRate').textContent = pct(roundStats.correct, roundStats.answers);
   $('menuStatToday').textContent = todayCount();
@@ -1445,7 +1444,6 @@ Object.assign(I18N.ja, {
   bdW4:'約10%（9.5%）。出にくいので、8倍払いでもタイの控除率は約14.36%と、3つの賭け方のうちでいちばん高い。',
   tutQP:'プレイヤー側は3枚目を引く？', tutQB:'バンカー側は3枚目を引く？',
   tutAllDone:'入門はこれで終わりです。次は「通し練習」で、勝負の流れを自分で読めるようにしましょう。', tutGoThird:'通し練習へ',
-  tutScoreMore:'数え方に自信がないときは、点数の練習で慣れておきましょう。',
   popFirst:'はじめての方へ', popResume:'入門の続き', popTitle:'バカラ入門',
   popTextFirst:'ルールと確率を、5つの短いレッスンで学べます（約10分）。メニューの「バカラ入門」からも、いつでも開けます。',
   popTextResume:'{n}/5 完了。次は「{i}. {t}」です。',
@@ -1622,7 +1620,6 @@ $('tutPopClose').addEventListener('click', hideTutPop);   // ［あとで］：�
 $('tutPopNever').addEventListener('click', () => { tutState.dismissed = true; saveState(); hideTutPop(); });
 $('tutPop').addEventListener('click', e => { if(!e.target.closest('.tut-pop-box')) hideTutPop(); });
 $('tutBody').addEventListener('click', e => {
-  const g = e.target.closest('[data-tut-go="score"]'); if(g){ startPractice('score'); return; }
   const b = e.target.closest('[data-li]'); if(b && !b.disabled) startLesson(+b.dataset.li);
 });
 $('tutFoot').addEventListener('click', e => {
@@ -1768,7 +1765,7 @@ function roundAnswer(key, btn){
     if(ok){ roundReview.correct++; if(reviewQueue.includes(round.target)) scheduleCorrect(round.target); }
   }
   roundStats.answers++; if(ok) roundStats.correct++;
-  // 3枚目の判断を間違えたら、その手札のまま3枚目の練習の復習リストに入れる（勝敗の問いは入れない）
+  // 点数・3枚目の判断を間違えたら、その手札のまま復習リストに入れる
   if(!ok && round.stage !== 'winner'){
     const p2 = round.p.slice(0, 2);
     const pt = B.handTotal(ranksOf(p2)), bt = B.handTotal(ranksOf(round.b));
@@ -2184,7 +2181,6 @@ function deleteRecords(){
 
 // ---------- 操作 ----------
 // 3枚目の練習・点数の練習は単品では出さず、復習の「その場面だけで解く」からだけ使う
-// 点数の練習の入口：入門のレッスン1の完了画面と、解説ガイドの「点数の数え方」（./#score）
 $('btnGoReview').addEventListener('click', startReviewAuto);
 $('btnGoChart').addEventListener('click', openChart);
 $('btnGoRound').addEventListener('click', startRound);
@@ -2263,7 +2259,7 @@ applyI18n();
 applyTextScale();
 applyShowTotals();
 renderMenu();
-// 解説ガイドから開いたとき：#score は点数の練習、#chart は3枚目のルール表から始める
+// 解説ガイドから開いたとき：#round は通し練習、#chart は3枚目のルール表から始める
 if(location.hash === '#chart') openChart();
 else if(location.hash === '#round') startRound();
 // 入門の案内：アプリを開いたときだけ、描き終わってから出す（すぐに出すとちらつく）
