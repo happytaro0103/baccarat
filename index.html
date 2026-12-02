@@ -107,6 +107,12 @@
   .round-sum{font-size:0.85rem}
   .round-sum .text-link{padding:0 0 0 6px;font-size:inherit}
   #roundEnd{display:none}
+  #roundChoices{align-content:end}
+  /* 低い縦画面：点数のボタン（0〜9）を低くして、カードを下限より小さくせずに収める */
+  @media (orientation:portrait) and (max-height:700px){ .choices-score{gap:6px} .choices-score .choice{min-height:40px;padding:6px 0} }
+  @media (orientation:portrait) and (max-height:600px){ .choices-score .choice{min-height:34px;padding:4px 0} }
+  @media (orientation:portrait) and (max-height:500px){ #roundChoices.choices-score{grid-template-columns:repeat(10,1fr);gap:4px} #roundChoices.choices-score .choice{min-height:38px} }
+  #roundArea.ended #roundEnd{min-height:var(--rc-h, auto);align-items:flex-end}
   #roundArea.ended #roundChoices{display:none}
   #roundArea.ended #roundEnd{display:flex}
   /* 答えた直後の合図（ブラックジャック版の実戦練習と同じ）：正解＝緑で塗る、不正解＝押したボタンを赤で塗り、正解のボタンを緑＋白い内枠 */
@@ -143,6 +149,25 @@
   @media (orientation:portrait) and (max-height:700px){ .live-board .board{--bd:15px} .live-board .board i{font-size:0.55rem} }
   @media (orientation:portrait) and (max-height:500px){ .live-board .board{--bd:11px} .live-board .board i{font-size:0.45rem} .live-rates{margin-bottom:3px} }
   @media (orientation:landscape) and (max-height:520px){ #liveArea{display:grid;grid-template-columns:2fr minmax(290px,1.2fr);gap:10px;align-items:center;padding:10px;--card-max:min(calc(var(--vh) * 100 - 230px), 110px)} .live-hands,#liveArea .qa{margin-top:0;padding-top:0} #liveChoices .choice{white-space:nowrap} .live-board .board{--bd:13px} }
+  /* 復習の一覧 */
+  .rv-switch{display:none;text-align:center;margin:-2px 0 4px}
+  .rv-switch .text-link{font-size:0.75rem;padding:2px 8px}
+  #roundView.reviewing .rv-switch{display:block}
+  .rv-body{flex:1;min-height:0;overflow-y:auto;padding:4px 2px 8px}
+  .rv-summary{display:flex;justify-content:space-around;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 8px 10px;margin:4px 0 12px}
+  .rv-summary b{display:block;font-size:1.33rem;font-weight:bold;line-height:1.15}
+  .rv-summary span{font-size:0.75rem;color:var(--sub)}
+  .rv-list{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:0 14px}
+  .rv-list:empty{display:none}
+  .rv-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+  .rv-item:first-child{border-top:0}
+  .rv-item .rv-kind{flex:none;font-size:0.75rem;color:var(--sub);width:6.4em;white-space:nowrap}
+  .rv-item .rv-desc{flex:1;font-size:0.85rem;line-height:1.45}
+  .rv-item .rv-when{flex:none;font-size:0.75rem;color:var(--sub);white-space:nowrap}
+  .rv-note{font-size:calc(0.75rem * var(--ts));color:var(--sub);line-height:1.6;margin:10px 4px 0}
+  .rv-foot{padding:8px 0 10px}
+  .rv-foot .btn-row .next-btn{flex:1}
+  .rv-foot .rv-alt{background:transparent;border:1px solid var(--btn-strong-line)}
   .kbd-hint{display:none;text-align:center;font-size:0.75rem;color:var(--sub);margin-top:10px}
   @media (hover:hover) and (pointer:fine){ .kbd-hint{display:block} }
 
@@ -360,11 +385,10 @@
       <div class="stat"><b id="menuStatToday">0</b><span data-i18n="sToday">今日の復習</span></div>
     </div>
     <div class="stat-sub">
-      <span><span data-i18n="sParts">3枚目・点数の練習</span> <b id="menuRateParts">-</b></span>
       <span><span data-i18n="mLive">実戦形式</span> <b id="menuLive">0</b><span data-i18n="sRoundsUnit">勝負</span></span>
     </div>
   </div>
-  <!-- 中心は通し練習（勝負の流れを自分で読めるようにする）。3枚目の練習は「ルール表」と「復習」から、点数の練習は「入門のレッスン1」と「点数の数え方」の記事から入る -->
+  <!-- 中心は通し練習（点数を数え、3枚目を判断して、勝負の流れを自分で読む）。3枚目・点数の単品の練習は、復習の「その場面だけで解く」からだけ使う -->
   <div class="menu-buttons">
     <button type="button" class="menu-btn" id="btnGoRound">
       <span data-i18n="mRound">通し練習</span>
@@ -431,8 +455,8 @@
         <button type="button" class="choice" data-ans="stand" data-i18n="aStand">引かない</button>
       </div>
       <div class="choices choices-score" id="choicesScore">
-        <button type="button" class="choice" data-ans="0">0</button><button type="button" class="choice" data-ans="1">1</button><button type="button" class="choice" data-ans="2">2</button><button type="button" class="choice" data-ans="3">3</button><button type="button" class="choice" data-ans="4">4</button>
-        <button type="button" class="choice" data-ans="5">5</button><button type="button" class="choice" data-ans="6">6</button><button type="button" class="choice" data-ans="7">7</button><button type="button" class="choice" data-ans="8">8</button><button type="button" class="choice" data-ans="9">9</button>
+        <button type="button" class="choice" data-ans="1">1</button><button type="button" class="choice" data-ans="2">2</button><button type="button" class="choice" data-ans="3">3</button><button type="button" class="choice" data-ans="4">4</button><button type="button" class="choice" data-ans="5">5</button>
+        <button type="button" class="choice" data-ans="6">6</button><button type="button" class="choice" data-ans="7">7</button><button type="button" class="choice" data-ans="8">8</button><button type="button" class="choice" data-ans="9">9</button><button type="button" class="choice" data-ans="0">0</button>
       </div>
       <div class="kbd-hint" id="kbdHint"></div>
     </div>
@@ -445,6 +469,20 @@
       <button type="button" class="next-btn" id="reviewEmptyMainBtn"></button>
     </div>
   </div>
+</div>
+
+<!-- 復習：今日の分の一覧と、解き直し方（通しで／その場面だけ）を選ぶ -->
+<div class="view" id="reviewView">
+  <div class="play-header">
+    <button type="button" class="back-btn" id="backFromReview" data-i18n="menu">メニュー</button>
+    <span class="mode-badge" data-i18n="mReview">復習</span>
+  </div>
+  <div class="rv-body">
+    <div class="rv-summary" id="rvSummary"></div>
+    <div class="rv-list" id="rvList"></div>
+    <p class="rv-note" id="rvNote"></p>
+  </div>
+  <div class="rv-foot" id="rvFoot"></div>
 </div>
 
 <!-- 実戦形式：予想する → 配る → 罫線に記録（チップ・賭け金は扱わない。予想の当たり率と出た割合を、理論の確率と並べて見せる） -->
@@ -534,6 +572,7 @@
     <span><span data-i18n="sAnsRate">答えの正解率</span>: <b id="rStatRate">-</b></span>
     <span><span data-i18n="sShoe">山札</span>: <b id="rStatShoe">8.0</b><span data-i18n="sDecks">デッキ</span></span>
   </div>
+  <div class="rv-switch" id="rvSwitch"><button type="button" class="text-link" id="rvSceneBtn"><span data-i18n="rvSceneLink">その場面だけで解く</span> ›</button></div>
   <div class="table-area" id="roundArea">
     <div class="hand">
       <div class="row-label" data-i18n="player">プレイヤー</div>
@@ -574,7 +613,6 @@
     <div class="chart-axis" data-i18n="cAxis">上：プレイヤーの3枚目の点数（なし＝引かなかった）</div>
     <table class="chart-table" id="chartTable"></table>
     <p class="chart-tip" data-i18n="cTip"></p>
-    <div class="chart-practice"><button type="button" class="text-link" id="chartPracticeBtn"><span data-i18n="chartPractice">この表の組み合わせを全部練習</span> ›</button></div>
   </div>
 </div>
 
@@ -606,7 +644,7 @@
             <button type="button" class="toggle-btn" data-tot="off" data-i18n="off">オフ</button>
           </div>
         </div>
-        <p class="rule-note" data-i18n="totNote">手札の下に点数（合計の一の位）を出します。オフにすると、自分で点数を数えながら答える練習になります。</p>
+        <p class="rule-note" data-i18n="totNote">手札の下に点数（合計の一の位）を出します。通し練習では、点数を答えたあとに出ます。オフにすると、自分で点数を数えながら進める練習になります。</p>
       </div>
       <div class="settings-defaults"><button type="button" class="text-link" id="resetSettingsBtn" data-i18n="resetSettings">設定を初期値に戻す</button></div>
     </div></div>
@@ -681,6 +719,19 @@ const I18N = {
     sPlayer: 'プレイヤー側', sBanker: 'バンカー側',
     mThird: '3枚目の練習', mThirdSub: '3枚目を引くかどうかを答える', mReview: '復習',
     reviewSub: '今日の復習 {n}問',
+    rvToday: '今日の復習', rvPending: '確認待ち', rvMastered: '',
+    rvKindPlayer: 'プレイヤー側', rvKindBanker: 'バンカー側', rvKindNat: 'ナチュラル', rvKindScore: '点数',
+    rvDescPlayer: 'プレイヤー {p}点（{pc}）',
+    rvDescBanker: 'バンカー {b}点（{bc}）・プレイヤーの3枚目 {v}',
+    rvDescBankerNo: 'バンカー {b}点（{bc}）・プレイヤーは引かなかった',
+    rvDescNat: 'プレイヤー {p}点・バンカー {b}点',
+    rvDescScore: '手札 {c}',
+    rvWhenShort: '覚え直し中', rvWhenLong: '{l}/{m}段階目',
+    rvScene: 'その場面だけ解き直す', rvRound: '通しで解き直す',
+    rvNoteText: '「その場面だけ」は、間違えた場面の問いにすばやく答えます。「通しで」は、間違えた手札から勝負を最後まで進めて、流れの中で確かめます（点数の問題は「その場面だけ」で出ます）。',
+    rvEmptyNote: '間違えた問題は、ここに自動的に入ります。正解すると、1日後・3日後・7日後…と間隔を広げて確認し、30日後にも正解したら一覧から外れます。',
+    rvStartRound: '通し練習を始める', rvSceneLink: 'その場面だけで解く', rvDoneToday: '今日の復習は終わりです。', mReviewRound: '復習（通し）',
+    rvRoundDone: '復習（通し）が1周終わりました（{t}問中 {c}問正解）。',
     disclaimer: '当サイトは、バカラのルールと確率を学ぶための学習サイトです。実際の金銭を賭けるギャンブルを勧めるものではありません。どの賭け方にも控除率があり、続けるほど損をする仕組みです。',
     player: 'プレイヤー', banker: 'バンカー',
     aDraw: '引く', aStand: '引かない',
@@ -695,13 +746,13 @@ const I18N = {
     reviewNext: '次は {d}日後 に確認します（{l}/{m}段階目）。',
     reviewDone: '30日後の確認にも正解しました。この問題は定着したので、復習リストから外れます。',
     reviewRound: '復習が1周終わりました（{t}問中 {c}問正解）。',
-    reviewLeft: '間違えた問題が {n}問あります。もう一度「復習」を開くか、3枚目の練習の中で数問後に出題されます。',
+    reviewLeft: '間違えた問題が {n}問残っています。もう一度復習すると、続きから解けます。',
     reviewTodayDone: '今日の復習は終わりです。正解した問題は、日をあけて（1日後〜）もう一度確認します。',
     reviewAllDone: '復習リストは空になりました。お疲れ様でした！',
     reviewNoneToday: '今日の復習はありません。次の確認日になると、ここに問題が出てきます（確認待ち {n}問）。',
     reviewNone: '復習待ちの問題はありません。',
     reviewAuto: '間違えた問題はここに自動的に追加されます。',
-    reviewAgain: 'もう一度復習する', startThird: '3枚目の練習を始める',
+    reviewAgain: 'もう一度復習する', startThird: '3枚目の練習を始める', backReview: '復習の一覧へ',
     mChart: '3枚目のルール表', mChartSub: '引くかどうかの一覧',
     mTut: '入門', tutLink: 'バカラ入門', backList: '一覧',
     tutTitle: 'バカラ入門', tutLead: '上から順に進めましょう。短い説明を読んで、その場で数問答える、の繰り返しです。',
@@ -732,15 +783,17 @@ const I18N = {
     tutExScore: '{sum} = {total} → 一の位の {n} が点数。', tutExScoreSmall: '{sum} = {total} なので、そのまま {n} が点数。',
     howTo: '使い方', privacy: 'プライバシーポリシー', contact: 'お問い合わせ',
     mGuide: '解説ガイド', mGuideSub: 'ルールと確率を記事で読む', guideRead: '解説を読む',
-    sRoundsDone: '通し練習の勝負', sParts: '3枚目・点数の練習', sRoundsUnit: '勝負',
-    chartPractice: 'この表の組み合わせを全部練習', scorePractice: '点数の練習',
+    sRoundsDone: '通し練習の勝負', sRoundsUnit: '勝負',
     mLive: '実戦形式', mLiveSub: '予想して罫線に記録', sHit: '予想の当たり',
     lvQ: 'どちらが勝つと思う？', lvDealing: '配っています…',
     lvRes: '{r}　予想 {m}', lvRates: '出た割合（理論）',
     lvShuffled: '山札を混ぜ直しました（罫線も新しくなります）',
     mRound: '通し練習', mRoundSub: 'ナチュラル→3枚目→勝ち負けを順に読む', nextRound: '次の勝負',
     sRounds: '勝負', sAnsRate: '答えの正解率', sShoe: '山札', sDecks: 'デッキ',
-    rQNatural: 'どちらかがナチュラル（最初の2枚で8か9）？', rQWinner: '勝ったのは？',
+    rQNatural: 'どちらかがナチュラル（最初の2枚で8か9）？',
+    rQPTotal: 'プレイヤーは何点？', rQBTotal: 'バンカーは何点？',
+    rNatInfo: '{x}が{v}点でナチュラル。両方とも3枚目を引かない。',
+    rStepPTotal: 'プレイヤーの点数', rStepBTotal: 'バンカーの点数', rQWinner: '勝ったのは？',
     yes: 'はい', no: 'いいえ', tie: 'タイ',
     rShuffled: '山札を混ぜ直しました',
     rWrong: '✕ 正解は「{a}」 {r}',
@@ -775,7 +828,7 @@ const I18N = {
     dispTitle: '表示', tsLabel: '文字の大きさ', tsSmall: '文字を小さく', tsLarge: '文字を大きく',
     tsNote: '説明・問題文などの文章が、選んだ大きさになります（ボタンや見出しの大きさは変わりません）。',
     totLabel: '点数を表示',
-    totNote: '手札の下に点数（合計の一の位）を出します。オフにすると、自分で点数を数えながら答える練習になります。',
+    totNote: '手札の下に点数（合計の一の位）を出します。通し練習では、点数を答えたあとに出ます。オフにすると、自分で点数を数えながら進める練習になります。',
     resetSettings: '設定を初期値に戻す',
     resetConfirm: '設定を初期値に戻しますか？\n文字の大きさと点数の表示が最初の状態に戻ります。学習記録はそのままです。',
     dataTitle: '学習記録', dataMove: '別の端末に移す',
@@ -938,6 +991,8 @@ function genQuestion(){
 // 点数の練習：q = { kind:'score', cat:'score2'|'score3', cell:'点数0〜9', cards:[カード] }
 const SCORE_CATS = ['score2', 'score3'];
 const SCORE_CELLS = ['0','1','2','3','4','5','6','7','8','9'];
+// 点数の答えのボタンの並び：キーボードや電話と同じ「1〜5／6〜9・0」（0は最後）
+const SCORE_KEYS = ['1','2','3','4','5','6','7','8','9','0'];
 function genScoreQuestion(){
   const cat = pickWeighted(SCORE_CATS, SCORE_CATS.map(weightForCategory));
   const cell = pickWeighted(SCORE_CELLS, SCORE_CELLS.map(c => weightForCell(cat, c)));
@@ -1045,11 +1100,10 @@ function showView(name){
 }
 function pct(c, n){ return n ? Math.round(c / n * 100) + '%' : '-'; }
 function renderMenu(){
-  // 中心は通し練習の成績。3枚目・点数の練習（ルール表・復習・入門から）はまとめて下の行に
+  // 中心は通し練習の成績
   $('menuStatRounds').textContent = roundStats.rounds;
   $('menuStatRate').textContent = pct(roundStats.correct, roundStats.answers);
   $('menuStatToday').textContent = todayCount();
-  $('menuRateParts').textContent = pct(statCorrect, statTotal);
   $('menuLive').textContent = liveStats.rounds;
   $('btnReviewSub').textContent = t('reviewSub', { n: todayCount() });
 }
@@ -1196,8 +1250,8 @@ function showReviewEmpty(){
   p.textContent = '';
   msg.split('\n').forEach((line, i) => { if(i) p.appendChild(document.createElement('br')); p.appendChild(document.createTextNode(line)); });
   const again = todayCount() > 0, mb = $('reviewEmptyMainBtn');
-  mb.dataset.go = again ? 'review' : 'third';
-  mb.textContent = t(again ? 'reviewAgain' : 'startThird');
+  mb.dataset.go = again ? 'reviewagain' : 'round';
+  mb.textContent = t(again ? 'reviewAgain' : 'rvStartRound');
   renderStats();
 }
 
@@ -1234,13 +1288,23 @@ function lockRoundBottom(){
   let hm = 0; msg.className = 'round-msg ng';
   const labels = [t('aDraw'), t('aStand'), t('yes'), t('no'), t('player'), t('banker'), t('tie')];
   reasons.forEach(r => labels.forEach(a => { msg.textContent = t('rWrong', { a, r }); hm = Math.max(hm, msg.scrollHeight); }));
+  // 点数を間違え、そのうえナチュラルの案内が付くとき（いちばん長くなりやすい）
+  msg.textContent = t('rWrong', { a: '9', r: t('scoreCalc', { sum: '0（K） + 9 + 0（Q）', total: 19, n: 9 }) }) + ' ' + t('rNatInfo', { x: t('banker'), v: 9 }); hm = Math.max(hm, msg.scrollHeight);
   msg.className = 'round-msg result'; msg.textContent = t('rResBanker', { p: 8, b: 9 }) + t('rNatTag'); hm = Math.max(hm, msg.scrollHeight);
   let hq = 0;
-  [t('rQNatural'), t('qPlayer'), t('qBanker'), t('rQWinner')].forEach(x => { q.textContent = x; hq = Math.max(hq, q.scrollHeight); });
+  [t('rQPTotal'), t('rQBTotal'), t('qPlayer'), t('qBanker'), t('rQWinner')].forEach(x => { q.textContent = x; hq = Math.max(hq, q.scrollHeight); });
   q.innerHTML = '<span class="round-sum">' + t('rResBanker', { p: 8, b: 9 }) + t('rNatTag') + '　' + t('rSummary', { c: 3, n: 4 }) + '<button type="button" class="text-link">' + t('rReview') + '</button></span>';
   hq = Math.max(hq, q.scrollHeight);
   msg.className = sm[0]; msg.textContent = sm[1]; q.innerHTML = sq;
   msg.style.minHeight = hm + 'px'; q.style.minHeight = hq + 'px';
+  // 答えのボタンの欄：0〜9（2段）のときの高さを確保し、2〜3個のときは下にそろえる（段階が変わってもカードが動かないように）
+  const ch = $('roundChoices'), sc = ch.className, sh = ch.innerHTML, sg = ch.style.gridTemplateColumns;
+  ch.style.minHeight = ''; ch.className = 'choices choices-score'; ch.style.gridTemplateColumns = '';
+  ch.innerHTML = SCORE_KEYS.map(x => '<button type="button" class="choice">' + x + '</button>').join('');
+  const hc = ch.getBoundingClientRect().height;
+  ch.className = sc; ch.innerHTML = sh; ch.style.gridTemplateColumns = sg;
+  ch.style.minHeight = hc + 'px';
+  $('roundArea').style.setProperty('--rc-h', hc + 'px');   // 勝負の終わりの［メニュー］［次の勝負］の行も同じ高さにして下にそろえる
   // 復元した「振り返る」のボタンに操作を付け直す
   const l = q.querySelector('.text-link'); if(l) l.addEventListener('click', showRoundReview);
 }
@@ -1380,7 +1444,6 @@ Object.assign(I18N.ja, {
   bdW4:'約10%（9.5%）。出にくいので、8倍払いでもタイの控除率は約14.36%と、3つの賭け方のうちでいちばん高い。',
   tutQP:'プレイヤー側は3枚目を引く？', tutQB:'バンカー側は3枚目を引く？',
   tutAllDone:'入門はこれで終わりです。次は「通し練習」で、勝負の流れを自分で読めるようにしましょう。', tutGoThird:'通し練習へ',
-  tutScoreMore:'数え方に自信がないときは、点数の練習で慣れておきましょう。',
   popFirst:'はじめての方へ', popResume:'入門の続き', popTitle:'バカラ入門',
   popTextFirst:'ルールと確率を、5つの短いレッスンで学べます（約10分）。メニューの「バカラ入門」からも、いつでも開けます。',
   popTextResume:'{n}/5 完了。次は「{i}. {t}」です。',
@@ -1438,8 +1501,7 @@ function renderTut(){
     const nextL = LESSONS.findIndex((x, i) => i > tut.li && !x.soon);
     body.innerHTML = '<h2 class="tut-h">' + t('tutCompleteH', { n: tut.li + 1, t: t(L.t) }) + '</h2><div class="tut-card"><p>'
       + t('tutCompleteScore', { m, c: tut.correct }) + '</p>' + (nextL < 0 ? '<p>' + t('tutAllDone') + '</p>' : '')
-      // レッスン1（点数の数え方）のあとだけ、点数の練習への入口を出す（数え方に自信がない人向け）
-      + (tut.li === 0 ? '<p>' + t('tutScoreMore') + '</p><p><button type="button" class="text-link" data-tut-go="score" style="padding:0">' + t('scorePractice') + ' ›</button></p>' : '') + '</div>';
+      + '</div>';
     tutFoot(nextL < 0 ? [['third', t('tutGoThird')]] : [['lesson' + nextL, t('tutNextLesson')]]);
   }
 }
@@ -1456,7 +1518,7 @@ function tutQuizInfo(q){
   if(q.kind === 'score'){
     const sumText = q.p.map(c => { const v = B.cardValue(c.r); return (c.r === 1 || c.r >= 10) ? v + '（' + rankLabel(c.r) + '）' : String(v); }).join(' + ');
     const sum = q.p.reduce((x, c) => x + B.cardValue(c.r), 0);
-    return { q: t('L1Q'), opts: SCORE_CELLS.map(v => [v, v]), ans: String(pt), a: t('points', { n: pt }),
+    return { q: t('L1Q'), opts: SCORE_KEYS.map(v => [v, v]), ans: String(pt), a: t('points', { n: pt }),
       why: t(sum >= 10 ? 'tutExScore' : 'tutExScoreSmall', { sum: sumText, total: sum, n: pt }) };
   }
   if(q.kind === 'board'){
@@ -1558,7 +1620,6 @@ $('tutPopClose').addEventListener('click', hideTutPop);   // ［あとで］：�
 $('tutPopNever').addEventListener('click', () => { tutState.dismissed = true; saveState(); hideTutPop(); });
 $('tutPop').addEventListener('click', e => { if(!e.target.closest('.tut-pop-box')) hideTutPop(); });
 $('tutBody').addEventListener('click', e => {
-  const g = e.target.closest('[data-tut-go="score"]'); if(g){ startPractice('score'); return; }
   const b = e.target.closest('[data-li]'); if(b && !b.disabled) startLesson(+b.dataset.li);
 });
 $('tutFoot').addEventListener('click', e => {
@@ -1605,17 +1666,26 @@ function renderRoundHands(slot){
     const row = $(rowId);
     row.innerHTML = cards.map(cardHTML).join('') + (sl ? '<div class="slot" aria-hidden="true">?</div>' : '');
     row.dataset.n = cards.length;
-    $(totalId).textContent = t('points', { n: B.handTotal(ranksOf(cards)) });
   };
   show('rPlayerCards', 'rPlayerTotal', round.p, slot === 'player');
   show('rBankerCards', 'rBankerTotal', round.b, slot === 'banker');
+  // 点数は、その手の点数を答えるまで出さない（出ていると答えになるため）。場所は残してカードを動かさない
+  [['rPlayerTotal', round.p, round.shownP], ['rBankerTotal', round.b, round.shownB]].forEach(([id, cards, shown]) => {
+    const el = $(id);
+    el.textContent = shown ? t('points', { n: B.handTotal(ranksOf(cards)) }) : '\u00a0';
+    el.classList.toggle('is-empty', !shown);
+  });
 }
 // 段階ごとの問い・答えのボタン・正解・理由
 function stageInfo(st){
   const pt = B.handTotal(ranksOf(round.p)), bt = B.handTotal(ranksOf(round.b));
-  if(st === 'natural'){
-    const nat = B.isNatural(pt) || B.isNatural(bt);
-    return { q: t('rQNatural'), opts: [['yes', t('yes')], ['no', t('no')]], ans: nat ? 'yes' : 'no', reason: t(nat ? 'rNatYes' : 'rNatNo') };
+  if(st === 'ptotal' || st === 'btotal'){
+    // 最初の2枚の点数を答える（数え方の練習。これでナチュラルかどうかも分かる）
+    const cards = st === 'ptotal' ? round.p : round.b, v = B.handTotal(ranksOf(cards));
+    const sumText = cards.map(c => { const x = B.cardValue(c.r); return (c.r === 1 || c.r >= 10) ? x + '（' + rankLabel(c.r) + '）' : String(x); }).join(' + ');
+    const sum = cards.reduce((x, c) => x + B.cardValue(c.r), 0);
+    return { q: t(st === 'ptotal' ? 'rQPTotal' : 'rQBTotal'), opts: SCORE_KEYS.map(x => [x, x]), ans: String(v), score: true,
+      reason: t(sum >= 10 ? 'scoreCalc' : 'scoreCalcSmall', { sum: sumText, total: sum, n: v }) };
   }
   if(st === 'player'){
     const r = B.playerRule(pt);
@@ -1635,11 +1705,13 @@ function showStage(){
   renderRoundHands(info.slot);
   $('roundQ').textContent = info.q;
   const ch = $('roundChoices');
-  ch.style.gridTemplateColumns = 'repeat(' + info.opts.length + ', 1fr)';
+  ch.classList.toggle('choices-score', !!info.score);
+  ch.style.gridTemplateColumns = info.score ? '' : 'repeat(' + info.opts.length + ', 1fr)';
   ch.innerHTML = info.opts.map(([k, label]) => '<button type="button" class="choice" data-rans="' + k + '">' + label + '</button>').join('');
   requestAnimationFrame(fitCards);
 }
 function startRound(){
+  roundReview = null;
   showView('round');
   nextRound();
 }
@@ -1647,10 +1719,35 @@ function nextRound(){
   $('resultModal').classList.remove('show');
   let shuffled = false;
   if(!shoe.length || shoeNeedsShuffle()){ newShoe(); shuffled = shoe.length > 0 && roundStats.rounds > 0; }
+  let target = null, fixedP3 = null;
+  if(roundReview){
+    // 復習（通し）：一覧の次の問題。もう一覧にないもの（定着して外れたもの）は飛ばす
+    let it = roundReview.items.shift();
+    while(it && !reviewQueue.includes(it)) it = roundReview.items.shift();
+    if(!it){
+      const rr = roundReview; roundReview = null;
+      // 通しの分が終わった。点数の問題が残っていれば、その場面だけの形で続ける
+      if(todayItemsSorted().some(x => isScore(x.question))){ startPractice('review'); return; }
+      openReview(rr.total ? t('rvRoundDone', { t: rr.total, c: rr.correct }) : ''); return;
+    }
+    target = it;
+  }
   const draw = () => shoe.pop();
-  // 配る順：プレイヤー、バンカー、プレイヤー、バンカー
-  const p = [draw()], b = [draw()]; p.push(draw()); b.push(draw());
-  round = { p, b, stage:'natural', answers: [], draw };
+  let p, b;
+  if(target){
+    const q = target.question;
+    p = q.p.slice(0, 2); b = q.b.slice(0, 2);
+    if(q.p.length === 3) fixedP3 = q.p[2];
+  } else {
+    // 配る順：プレイヤー、バンカー、プレイヤー、バンカー
+    p = [draw()]; b = [draw()]; p.push(draw()); b.push(draw());
+  }
+  // 間違えた段階：ナチュラルの見落としは、ナチュラルだった手の点数の問い
+  const natStage = q => B.isNatural(B.handTotal(ranksOf(q.p.slice(0, 2)))) ? 'ptotal' : 'btotal';
+  round = { p, b, stage:'ptotal', answers: [], draw, target, fixedP3, shownP: false, shownB: false,
+    targetStage: target ? (target.question.cat === 'banker' ? 'banker' : target.question.cell === 'nat' ? natStage(target.question) : 'player') : null };
+  $('roundView').querySelector('.mode-badge').textContent = t(roundReview ? 'mReviewRound' : 'mRound');
+  $('roundView').classList.toggle('reviewing', !!roundReview);
   $('roundArea').classList.remove('ended');
   const msg = $('roundMsg');
   msg.className = 'round-msg'; msg.textContent = shuffled ? t('rShuffled') : '';
@@ -1662,13 +1759,22 @@ function roundAnswer(key, btn){
   const info = stageInfo(round.stage), ok = key === info.ans;
   const label = k => (info.opts.find(o => o[0] === k) || ['', ''])[1];
   round.answers.push({ stage: round.stage, ok, a: label(info.ans), reason: info.reason });
+  // 復習（通し）：間違えた段階の答えで、その問題の復習を進める（間違えたら下の処理で短期に戻る）
+  if(round.target && round.stage === round.targetStage && roundReview){
+    roundReview.total++;
+    if(ok){ roundReview.correct++; if(reviewQueue.includes(round.target)) scheduleCorrect(round.target); }
+  }
   roundStats.answers++; if(ok) roundStats.correct++;
-  // 3枚目の判断を間違えたら、その手札のまま3枚目の練習の復習リストに入れる（勝敗の問いは入れない）
+  // 点数・3枚目の判断を間違えたら、その手札のまま復習リストに入れる
   if(!ok && round.stage !== 'winner'){
     const p2 = round.p.slice(0, 2);
     const pt = B.handTotal(ranksOf(p2)), bt = B.handTotal(ranksOf(round.b));
     let q;
-    if(round.stage === 'natural') q = (B.isNatural(pt) || B.isNatural(bt)) ? { cat:'player', cell:'nat', p: p2, b: round.b.slice(0, 2) } : null;
+    if(round.stage === 'ptotal' || round.stage === 'btotal'){
+      // 点数を間違えたら、その2枚を点数の問題として復習に入れる
+      const cards = (round.stage === 'ptotal' ? p2 : round.b.slice(0, 2));
+      q = { kind:'score', cat:'score2', cell: String(B.handTotal(ranksOf(cards))), cards: cards.slice() };
+    }
     else if(round.stage === 'player') q = { cat:'player', cell: String(pt), p: p2, b: round.b.slice(0, 2) };
     else q = { cat:'banker', cell: bt + '|' + (round.p.length === 3 ? B.cardValue(round.p[2].r) : 'n'), p: round.p.slice(), b: round.b.slice(0, 2) };
     if(q) scheduleWrong(q);
@@ -1689,9 +1795,24 @@ function roundAnswer(key, btn){
 function advanceRound(){
   const st = round.stage;
   const pt = B.handTotal(ranksOf(round.p)), bt = B.handTotal(ranksOf(round.b));
-  const deal = (side, then) => { setTimeout(() => { round[side].push(round.draw()); renderRoundStats(); renderRoundHands(null); then(); }, DEAL_DELAY); };
-  if(st === 'natural'){
-    round.stage = (B.isNatural(pt) || B.isNatural(bt)) ? 'winner' : 'player';
+  const deal = (side, then) => { setTimeout(() => {
+    // 復習（通し）でプレイヤーの3枚目が決まっているときは、そのカードを使う
+    const c = (side === 'p' && round.fixedP3) ? round.fixedP3 : round.draw();
+    round[side].push(c); renderRoundStats(); renderRoundHands(null); then(); }, DEAL_DELAY); };
+  if(st === 'ptotal'){
+    round.shownP = true; round.stage = 'btotal';
+    roundBusy = false; showStage();
+  } else if(st === 'btotal'){
+    round.shownB = true;
+    const nat = B.isNatural(pt) || B.isNatural(bt);
+    if(nat){
+      // ナチュラル：点数を答えたら分かるので、問いにせず1行で示して、そのまま勝負を終える（間違いの表示があるときは、その後ろに足す）
+      const msg = $('roundMsg'), info = t('rNatInfo', { x: t(B.isNatural(pt) ? 'player' : 'banker'), v: B.isNatural(pt) ? pt : bt });
+      // 正解のときは、結果の行の「・ナチュラル」で伝わるので案内は出さない
+      if(msg.classList.contains('ng')) msg.textContent += ' ' + info;
+      endRound(); return;
+    }
+    round.stage = 'player';
     roundBusy = false; showStage();
   } else if(st === 'player'){
     const draws = B.playerRule(pt).draw;
@@ -1701,9 +1822,9 @@ function advanceRound(){
   } else if(st === 'banker'){
     const p3 = round.p.length === 3 ? B.cardValue(round.p[2].r) : null;
     const draws = B.bankerRule(bt, p3).draw;
-    round.stage = 'winner';
-    if(draws){ renderRoundHands(null); $('roundChoices').querySelectorAll('.choice').forEach(b => { b.disabled = true; }); deal('b', () => { roundBusy = false; showStage(); }); }
-    else { roundBusy = false; showStage(); }
+    // 勝ち負けは問いにせず、配り終わったら自動で出す（点数が出ているので比べるだけになるため）
+    if(draws){ renderRoundHands(null); $('roundChoices').querySelectorAll('.choice').forEach(b => { b.disabled = true; }); deal('b', () => endRound()); }
+    else endRound();
   } else endRound();
 }
 function endRound(){
@@ -1713,8 +1834,9 @@ function endRound(){
   renderRoundStats();
   const pt = B.handTotal(ranksOf(round.p)), bt = B.handTotal(ranksOf(round.b));
   const w = pt > bt ? 'rResPlayer' : bt > pt ? 'rResBanker' : 'rResTie';
-  const nat = round.answers.length && round.answers[0].stage === 'natural' && round.answers.length === 2;
+  const nat = round.p.length === 2 && round.b.length === 2 && (B.isNatural(B.handTotal(ranksOf(round.p))) || B.isNatural(B.handTotal(ranksOf(round.b))));
   const msg = $('roundMsg');
+  // 最後の答えを間違えたとき・ナチュラルの案内を出しているときは、その表示を残し、結果は問いの行に出す
   const lastWrong = !round.answers[round.answers.length - 1].ok;
   // 最後の問い（勝敗）を間違えたときは、間違いの表示を残し、結果は問いの行に出す
   const resultText = t(w, { p: pt, b: bt }) + (nat ? t('rNatTag') : '');
@@ -1737,7 +1859,7 @@ function showRoundReview(){
   $('modalHand').textContent = t('handLine', { pt: B.handTotal(ranksOf(round.p)), pc: lbl(round.p), bt: B.handTotal(ranksOf(round.b)), bc: lbl(round.b) });
   const ex = $('modalExplain'); ex.textContent = '';
   const ul = document.createElement('ul'); ul.className = 'review-list';
-  const stepName = { natural:'rStepNatural', player:'rStepPlayer', banker:'rStepBanker', winner:'rStepWinner' };
+  const stepName = { natural:'rStepNatural', ptotal:'rStepPTotal', btotal:'rStepBTotal', player:'rStepPlayer', banker:'rStepBanker', winner:'rStepWinner' };
   round.answers.forEach(a => {
     const li = document.createElement('li');
     const head = document.createElement('div'); head.textContent = t('rLine', { ok: a.ok ? '○' : '✕', step: t(stepName[a.stage]), a: a.a });
@@ -1750,6 +1872,59 @@ function showRoundReview(){
   $('nextBtn').textContent = t('nextRound');
   setGuideLink(null);
   $('resultModal').classList.add('show');
+}
+
+// ---------- 復習（一覧と、解き直し方の選択） ----------
+// 通し練習を中心にしたので、3枚目・点数の単品の練習は、間違えたものを復習するときに選べるようにする
+let rvMsg = '';   // 1周終わったときの案内
+function rvDesc(q){
+  const lbl = cards => cards.map(c => rankLabel(c.r)).join('・');
+  if(isScore(q)) return [t('rvKindScore'), t('rvDescScore', { c: lbl(q.cards) })];
+  const pt = B.handTotal(ranksOf(q.p.slice(0, 2))), bt = B.handTotal(ranksOf(q.b));
+  if(q.cat === 'player' && q.cell === 'nat') return [t('rvKindNat'), t('rvDescNat', { p: pt, b: bt })];
+  if(q.cat === 'player') return [t('rvKindPlayer'), t('rvDescPlayer', { p: pt, pc: lbl(q.p.slice(0, 2)) })];
+  return [t('rvKindBanker'), q.p.length === 3 ? t('rvDescBanker', { b: bt, bc: lbl(q.b), v: B.cardValue(q.p[2].r) }) : t('rvDescBankerNo', { b: bt, bc: lbl(q.b) })];
+}
+function openReview(msg){
+  rvMsg = msg || '';
+  showView('review');
+  renderReview();
+}
+function renderReview(){
+  const items = todayItemsSorted(), n = items.length;
+  $('rvSummary').innerHTML = '<div><b>' + n + '</b><span>' + t('rvToday') + '</span></div><div><b>' + longPendingCount() + '</b><span>' + t('rvPending') + '</span></div>';
+  $('rvList').textContent = '';   // 一覧は出さない（解く前に手札と答えが見えてしまうため）
+  const note = $('rvNote');
+  note.textContent = (rvMsg ? rvMsg + ' ' : '') + (n ? t('reviewLeft', { n }) : t('rvDoneToday') + ' ' + t('rvEmptyNote'));
+  if(!n && !rvMsg) note.textContent = (longPendingCount() > 0 ? t('reviewNoneToday', { n: longPendingCount() }) : t('reviewNone')) + ' ' + t('rvEmptyNote');
+  // この画面は、今日の分が終わったときと、今日の分がないときだけ出る（残っていれば続きを始められる）
+  $('rvFoot').innerHTML = '<div class="btn-row"><button type="button" class="btn-menu" data-rv="menu">' + t('menu') + '</button>'
+    + (n ? '<button type="button" class="next-btn" data-rv="again">' + t('reviewAgain') + '</button>' : '<button type="button" class="next-btn" data-rv="startround">' + t('rvStartRound') + '</button>') + '</div>';
+}
+$('rvFoot').addEventListener('click', e => {
+  const b = e.target.closest('[data-rv]'); if(!b) return;
+  const k = b.dataset.rv;
+  if(k === 'menu') showView('menu');
+  else if(k === 'again') startReviewAuto();
+  else if(k === 'startround') startRound();
+});
+$('backFromReview').addEventListener('click', () => showView('menu'));
+// 復習（通し）の途中で「その場面だけで解く」：残りを3枚目・点数の練習の形ですばやく解く
+$('rvSceneBtn').addEventListener('click', () => { roundReview = null; startPractice('review'); });
+
+// メニューの［復習］：一覧は出さず（手札と答えが見えてしまうため）、今日の分を順番に、通しで始める。
+// 点数の問題（通しにできないもの）は、そのあと「その場面だけ」の形で続けて出す
+function startReviewAuto(){
+  if(!todayCount()){ openReview(); return; }
+  if(!todayItemsSorted().some(it => !isScore(it.question))){ startPractice('review'); return; }
+  startRoundReview();
+}
+// 通しで解き直す：間違えた手札（最初の4枚と、あればプレイヤーの3枚目）から勝負を始め、間違えた段階の答えで復習を進める
+let roundReview = null;   // { items:[…], total, correct }
+function startRoundReview(){
+  roundReview = { items: todayItemsSorted().filter(it => !isScore(it.question)), total: 0, correct: 0 };
+  showView('round');
+  nextRound();
 }
 
 // ---------- 実戦形式 ----------
@@ -2005,9 +2180,8 @@ function deleteRecords(){
 }
 
 // ---------- 操作 ----------
-$('chartPracticeBtn').addEventListener('click', () => startPractice('third'));
-// 点数の練習の入口：入門のレッスン1の完了画面と、解説ガイドの「点数の数え方」（./#score）
-$('btnGoReview').addEventListener('click', () => startPractice('review'));
+// 3枚目の練習・点数の練習は単品では出さず、復習の「その場面だけで解く」からだけ使う
+$('btnGoReview').addEventListener('click', startReviewAuto);
 $('btnGoChart').addEventListener('click', openChart);
 $('btnGoRound').addEventListener('click', startRound);
 $('btnGoLive').addEventListener('click', startLive);
@@ -2039,14 +2213,14 @@ $('deleteBtn').addEventListener('click', deleteRecords);
 document.querySelectorAll('[data-go-menu]').forEach(b => b.addEventListener('click', () => showView('menu')));
 document.querySelectorAll('.choice').forEach(b => b.addEventListener('click', () => answer(b.dataset.ans)));
 $('nextBtn').addEventListener('click', () => { if(currentView === 'round') nextRound(); else if(currentView === 'tut') tutAdvance(); else nextQuestion(); });
-$('reviewEmptyMainBtn').addEventListener('click', e => startPractice(e.currentTarget.dataset.go));
+$('reviewEmptyMainBtn').addEventListener('click', e => { const g = e.currentTarget.dataset.go; if(g === 'reviewagain') startReviewAuto(); else if(g === 'round') startRound(); else startPractice(g); });
 document.addEventListener('keydown', e => {
   if($('settingsModal').classList.contains('show')) return;
   if(currentView === 'tut'){
     if(tut.mode !== 'quiz') return;
     if(e.key === 'Enter' && $('resultModal').classList.contains('show')){ e.preventDefault(); tutAdvance(); return; }
     const bs = [...$('tutChoices').querySelectorAll('.choice')];
-    const b = /^\d$/.test(e.key) && bs.length === 10 ? bs[+e.key] : bs[+e.key - 1];
+    const b = /^\d$/.test(e.key) && bs.length === 10 ? bs.find(x => x.dataset.tans === e.key) : bs[+e.key - 1];
     if(b && !b.disabled) tutAnswer(b.dataset.tans);
     return;
   }
@@ -2061,7 +2235,9 @@ document.addEventListener('keydown', e => {
     const ended = $('roundArea').classList.contains('ended');
     if(e.key === 'Enter' && ended){ e.preventDefault(); nextRound(); return; }
     const bs = [...$('roundChoices').querySelectorAll('.choice')], i = +e.key - 1;
-    if(!ended && i >= 0 && i < bs.length) roundAnswer(bs[i].dataset.rans, bs[i]);
+    // 点数の問い（0〜9）は押した数字のボタン、それ以外は左から 1・2・3
+    const hit = bs.length === 10 ? bs.find(x => x.dataset.rans === e.key) : (i >= 0 && i < bs.length ? bs[i] : null);
+    if(!ended && hit && !hit.disabled) roundAnswer(hit.dataset.rans, hit);
     return;
   }
   if(currentView !== 'practice') return;
@@ -2083,9 +2259,9 @@ applyI18n();
 applyTextScale();
 applyShowTotals();
 renderMenu();
-// 解説ガイドから開いたとき：#score は点数の練習、#chart は3枚目のルール表から始める
-if(location.hash === '#score') startPractice('score');
-else if(location.hash === '#chart') openChart();
+// 解説ガイドから開いたとき：#round は通し練習、#chart は3枚目のルール表から始める
+if(location.hash === '#chart') openChart();
+else if(location.hash === '#round') startRound();
 // 入門の案内：アプリを開いたときだけ、描き終わってから出す（すぐに出すとちらつく）
 setTimeout(() => { if(currentView === 'menu') showTutPop(); }, 400);
 </script>
