@@ -1,0 +1,6 @@
+# GitHub Pages（Jekyll）の設定
+# 作業メモ・仕様書・README は公開しない
+exclude:
+  - CLAUDE.md
+  - README.md
+  - docs/
