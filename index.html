@@ -808,7 +808,7 @@ const I18N = {
     mLive: '実戦形式', mLiveSub: '予想して罫線に記録',
     lvModeLabel: 'カードの開け方', lvModeAuto: '自動', lvModeFlip: 'めくる',
     lvModeNote: '「めくる」にすると、カードを裏向きで配り、下の［めくる］を押すたびに、配った順に1枚ずつ表になります。',
-    lvFlip: 'めくる', lvFlipQ: '［めくる］で、配った順に1枚ずつ表にする', sHit: '予想の当たり',
+    lvFlip: 'めくる', lvFlipQ: '予想：{g}　［めくる］で1枚ずつ表に', sHit: '予想の当たり',
     lvQ: 'どちらが勝つと思う？', lvDealing: '配っています…',
     lvRes: '{r}　予想 {m}', lvRates: '出た割合（理論）',
     lvShuffled: '山札を混ぜ直しました（罫線も新しくなります）',
@@ -1345,7 +1345,7 @@ function lockLiveBottom(){
   msg.style.minHeight = ''; q.style.minHeight = '';
   let hm = 0, hq = 0;
   [['round-msg', t('lvShuffled')], ['round-msg result ok', t('lvRes', { r: t('rResBanker', { p: 8, b: 9 }) + t('rNatTag'), m: '✕' })]].forEach(([c, x]) => { msg.className = c; msg.textContent = x; hm = Math.max(hm, msg.scrollHeight); });
-  [t('lvQ'), t('lvDealing'), t('lvFlipQ')].forEach(x => { q.textContent = x; hq = Math.max(hq, q.scrollHeight); });
+  [t('lvQ'), t('lvDealing'), t('lvFlipQ', { g: t('player') })].forEach(x => { q.textContent = x; hq = Math.max(hq, q.scrollHeight); });
   msg.className = sm[0]; msg.textContent = sm[1]; q.textContent = sq;
   msg.style.minHeight = hm + 'px'; q.style.minHeight = hq + 'px';
   // 出た割合の行：数字がいちばん長いとき（100%）の高さを先に確保する（折り返しで罫線の下がずれないように）
@@ -2046,7 +2046,8 @@ function startLiveFlip(){
   ['p', 'b', 'p', 'b'].forEach(side => { live[side].push(liveShoe.pop()); live.order.push(side); });
   liveBusy = false;
   $('liveArea').classList.add('flipping');
-  $('liveQ').textContent = t('lvFlipQ');
+  // めくるあいだは予想のボタンが隠れるので、選んだ予想を問いの行に出しておく
+  $('liveQ').textContent = t('lvFlipQ', { g: t(live.guess) });
   renderLiveHands(); renderLiveStats(); requestAnimationFrame(fitCards);
 }
 function liveFlipNext(){
