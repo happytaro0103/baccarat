@@ -39,6 +39,8 @@ LANG = {
 }
 CONTENT = {"ja": content_ja.PAGES}
 
+TABLE_ICON = ('<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">'
+              '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg>')
 GEAR_SVG = '<svg class="gear-inline" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'
 
 # 控除率・確率は数え上げの結果（tools/odds.json）から差し込む。本文では {{edge.banker_5pct}} のように書く
@@ -96,8 +98,9 @@ def hub_body(lang):
         f'<span class="gi-desc">{c[f][1]}</span></span></a></li>' for i, f in enumerate(arts))
     chart = ""
     if CHART in c:
-        chart = (f'\n<h2>{L["list"]}</h2>\n<a class="next-card" href="./{CHART}"><span class="next-title">{c[CHART][0]}</span>'
-                 f'<span class="next-label">{c[CHART][1]}</span></a>')
+        # 見出しの下線と「次に読む」形の上線が重なって線が2本になるので、ほかの一覧と同じ行の形にする（番号の代わりに表のアイコン）
+        chart = (f'\n<h2>{L["list"]}</h2>\n<ol class="guide-index"><li><a href="./{CHART}"><span class="gi-num">{TABLE_ICON}</span>'
+                 f'<span><span class="gi-title">{c[CHART][0]}</span><span class="gi-desc">{c[CHART][1]}</span></span></a></li></ol>')
     more = "".join(f'<li><a href="./{f}"><span class="gi-num">+</span><span><span class="gi-title">{c[f][0]}</span>'
                    f'<span class="gi-desc">{c[f][1]}</span></span></a></li>' for f in EXTRA if f in c)
     more = f'\n<h2>{L["more"]}</h2>\n<ol class="guide-index guide-more">{more}</ol>' if more else ""
