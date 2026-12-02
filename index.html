@@ -142,6 +142,15 @@
   .total-badge.is-empty{visibility:hidden}
   .round-msg .mk-ok{color:var(--ok)} .round-msg .mk-ng{color:var(--ng)}
   #liveEnd{display:none}
+  .live-flip{display:none;width:100%}
+  #liveArea.flipping #liveChoices{display:none}
+  #liveArea.flipping .live-flip{display:block}
+  /* 裏向きのカード（ブラックジャック版の伏せ札と同じ：緑のしま模様に白い縁） */
+  .card.back{background:repeating-linear-gradient(45deg,#1f6d53 0,#1f6d53 6px,#185a43 6px,#185a43 12px);border:4px solid #f7f4ec;padding:0}
+  /* 表に返すとき：横に縮めて、表の絵に替えて広げる（くるっと裏返る見え方） */
+  .card.turning{transform:scaleX(0);transition:transform .14s ease-in}
+  .card.turned{animation:turnOpen .16s ease-out}
+  @keyframes turnOpen{from{transform:scaleX(0)}to{transform:scaleX(1)}}
   #liveArea.ended #liveChoices{display:none}
   #liveArea.ended #liveEnd{display:flex}
   .round-msg.ok{color:var(--ok)}
@@ -521,6 +530,7 @@
         <button type="button" class="choice" data-lv="banker" data-i18n="banker">バンカー</button>
         <button type="button" class="choice" data-lv="tie" data-i18n="tie">タイ</button>
       </div>
+      <button type="button" class="next-btn live-flip" id="liveFlipBtn" data-i18n="lvFlip">めくる</button>
       <div class="btn-row" id="liveEnd">
         <button type="button" class="btn-menu" data-go-menu data-i18n="menu">メニュー</button>
         <button type="button" class="next-btn" id="nextLiveBtn" data-i18n="nextRound">次の勝負</button>
@@ -645,6 +655,17 @@
           </div>
         </div>
         <p class="rule-note" data-i18n="totNote">手札の下に点数（合計の一の位）を出します。通し練習では、点数を答えたあとに出ます。オフにすると、自分で点数を数えながら進める練習になります。</p>
+      </div>
+      <div class="settings-title" data-i18n="mLive">実戦形式</div>
+      <div class="settings-card">
+        <div class="rule-row">
+          <span class="rule-label" data-i18n="lvModeLabel">カードの開け方</span>
+          <div class="toggle-group">
+            <button type="button" class="toggle-btn" data-lvmode="auto" data-i18n="lvModeAuto">自動</button>
+            <button type="button" class="toggle-btn" data-lvmode="flip" data-i18n="lvModeFlip">めくる</button>
+          </div>
+        </div>
+        <p class="rule-note" data-i18n="lvModeNote">「めくる」にすると、カードを裏向きで配り、下の［めくる］を押すたびに、配った順に1枚ずつ表になります。</p>
       </div>
       <div class="settings-defaults"><button type="button" class="text-link" id="resetSettingsBtn" data-i18n="resetSettings">設定を初期値に戻す</button></div>
     </div></div>
@@ -784,7 +805,10 @@ const I18N = {
     howTo: '使い方', privacy: 'プライバシーポリシー', contact: 'お問い合わせ',
     mGuide: '解説ガイド', mGuideSub: 'ルールと確率を記事で読む', guideRead: '解説を読む',
     sRoundsDone: '通し練習の勝負', sRoundsUnit: '勝負',
-    mLive: '実戦形式', mLiveSub: '予想して罫線に記録', sHit: '予想の当たり',
+    mLive: '実戦形式', mLiveSub: '予想して罫線に記録',
+    lvModeLabel: 'カードの開け方', lvModeAuto: '自動', lvModeFlip: 'めくる',
+    lvModeNote: '「めくる」にすると、カードを裏向きで配り、下の［めくる］を押すたびに、配った順に1枚ずつ表になります。',
+    lvFlip: 'めくる', lvFlipQ: '［めくる］で、配った順に1枚ずつ表にする', sHit: '予想の当たり',
     lvQ: 'どちらが勝つと思う？', lvDealing: '配っています…',
     lvRes: '{r}　予想 {m}', lvRates: '出た割合（理論）',
     lvShuffled: '山札を混ぜ直しました（罫線も新しくなります）',
@@ -893,6 +917,7 @@ let questionCounter = 0;
 let showTotals = true;    // 手札の下に点数を出すか
 let roundStats = { rounds:0, answers:0, correct:0 };   // 通し練習（勝ち負けの回数は数えない）
 let liveStats = { rounds:0, hits:0, b:0, p:0, t:0 };     // 実戦形式：勝負の数・予想の当たり・実際に出た数
+let liveFlipMode = false;                                 // 実戦形式のカードの開け方：false＝自動、true＝めくる
 let tutState = { done: [], started: false, dismissed: false };   // 入門：終えたレッスンの番号、始めたか、案内を今後出さないか
 
 // 読み込んだ値を確かめて当てはめる（保存データ・インポートしたファイルで共通）。形が違えば false
@@ -918,12 +943,13 @@ function applyStateObject(s){
   roundStats = { rounds: num(rs.rounds), answers: num(rs.answers), correct: Math.min(num(rs.correct), num(rs.answers)) };
   const ls = s.liveStats || {};
   liveStats = { rounds: num(ls.rounds), hits: Math.min(num(ls.hits), num(ls.rounds)), b: num(ls.b), p: num(ls.p), t: num(ls.t) };
+  liveFlipMode = s.liveFlipMode === true;
   const ts0 = s.tutorial || {};
   tutState = { done: Array.isArray(ts0.done) ? [...new Set(ts0.done.filter(i => Number.isInteger(i) && i >= 0 && i < 5))] : [], started: ts0.started === true, dismissed: ts0.dismissed === true };
   return true;
 }
 function buildStateObject(){
-  return { app:'baccarat-trainer', v:1, statTotal, statCorrect, currentStreak, bestStreak, questionCounter, categoryStats, cellStats, reviewQueue, showTotals, roundStats, liveStats, tutorial: tutState };
+  return { app:'baccarat-trainer', v:1, statTotal, statCorrect, currentStreak, bestStreak, questionCounter, categoryStats, cellStats, reviewQueue, showTotals, roundStats, liveStats, liveFlipMode, tutorial: tutState };
 }
 
 function loadState(){
@@ -1319,7 +1345,7 @@ function lockLiveBottom(){
   msg.style.minHeight = ''; q.style.minHeight = '';
   let hm = 0, hq = 0;
   [['round-msg', t('lvShuffled')], ['round-msg result ok', t('lvRes', { r: t('rResBanker', { p: 8, b: 9 }) + t('rNatTag'), m: '✕' })]].forEach(([c, x]) => { msg.className = c; msg.textContent = x; hm = Math.max(hm, msg.scrollHeight); });
-  [t('lvQ'), t('lvDealing')].forEach(x => { q.textContent = x; hq = Math.max(hq, q.scrollHeight); });
+  [t('lvQ'), t('lvDealing'), t('lvFlipQ')].forEach(x => { q.textContent = x; hq = Math.max(hq, q.scrollHeight); });
   msg.className = sm[0]; msg.textContent = sm[1]; q.textContent = sq;
   msg.style.minHeight = hm + 'px'; q.style.minHeight = hq + 'px';
   // 出た割合の行：数字がいちばん長いとき（100%）の高さを先に確保する（折り返しで罫線の下がずれないように）
@@ -1363,7 +1389,8 @@ function fitCards(){
     const step = cards[1].getBoundingClientRect().left - c0.left;
     let gap = 0; const rg = document.createRange();
     for(let i = 0; i < cards.length - 1; i++){
-      rg.selectNodeContents(cards[i].querySelector('.rank-top'));
+      const rk = cards[i].querySelector('.rank-top'); if(!rk) continue;   // 裏向きのカードには数字がない
+      rg.selectNodeContents(rk);
       gap = Math.max(gap, rg.getBoundingClientRect().right - cards[i].getBoundingClientRect().left);
     }
     const want = gap + 4;
@@ -1960,21 +1987,24 @@ function renderLiveHands(){
   const show = (rowId, totalId, cards) => {
     const r = $(rowId);
     // 配る前は、カードの場所を点線の枠で示す
-    r.innerHTML = cards.length ? cards.map(cardHTML).join('') : '<div class="slot empty" aria-hidden="true"></div><div class="slot empty" aria-hidden="true"></div>';
+    // めくるモードでは、まだめくっていないカードは裏向き（live.open[side] 枚目まで表）
+    const open = live.open ? live.open[side] : cards.length;
+    r.innerHTML = cards.length ? cards.map((c, i) => i < open ? cardHTML(c) : '<div class="card back" aria-hidden="true"></div>').join('') : '<div class="slot empty" aria-hidden="true"></div><div class="slot empty" aria-hidden="true"></div>';
     r.dataset.n = cards.length;
-    // 配る前も点数の欄の高さを残す（中身を空白にして見えなくする。高さが変わるとカードが動くため）
-    $(totalId).textContent = cards.length ? t('points', { n: B.handTotal(ranksOf(cards)) }) : '\u00a0';
-    $(totalId).classList.toggle('is-empty', !cards.length);
+    // 点数はその手のカードが全部表になってから。配る前も点数の欄の高さを残す（高さが変わるとカードが動くため）
+    const shown = cards.length && open >= cards.length;
+    $(totalId).textContent = shown ? t('points', { n: B.handTotal(ranksOf(cards)) }) : '\u00a0';
+    $(totalId).classList.toggle('is-empty', !shown);
   };
-  show('lvPCards', 'lvPTotal', live.p);
-  show('lvBCards', 'lvBTotal', live.b);
+  let side = 'p'; show('lvPCards', 'lvPTotal', live.p);
+  side = 'b'; show('lvBCards', 'lvBTotal', live.b);
 }
 function startLive(){ showView('live'); lockLiveBottom(); nextLive(); }
 function nextLive(){
   let shuffled = false;
   if(!liveShoe.length || liveShoe.length < SHOE_DECKS * 52 * SHOE_RESHUFFLE){ shuffled = liveShoe.length > 0; liveShoe = makeShoe(); liveSeq = ''; }
   live = { p: [], b: [], guess: null };
-  $('liveArea').classList.remove('ended');
+  $('liveArea').classList.remove('ended', 'flipping');
   $('liveChoices').querySelectorAll('.choice').forEach(b => { b.disabled = false; b.classList.remove('flash-ok', 'flash-ng', 'flash-answer'); });
   const msg = $('liveMsg'); msg.className = 'round-msg'; msg.textContent = shuffled ? t('lvShuffled') : '';
   $('liveQ').textContent = t('lvQ');
@@ -1988,6 +2018,7 @@ function liveGuess(k, btn){
   btn.classList.add('flash-answer');   // 選んだ予想を、配り終わるまで示しておく
   $('liveQ').textContent = t('lvDealing');
   $('liveMsg').className = 'round-msg'; $('liveMsg').textContent = '';
+  if(liveFlipMode){ startLiveFlip(); return; }
   // 配る順：プレイヤー、バンカー、プレイヤー、バンカー →（3枚目はルールどおり）
   const steps = [['p'], ['b'], ['p'], ['b']];
   const deal = side => { live[side].push(liveShoe.pop()); renderLiveHands(); renderLiveStats(); requestAnimationFrame(fitCards); };
@@ -2007,6 +2038,49 @@ function liveGuess(k, btn){
     finishLive();
   };
   next();
+}
+// めくるモード：4枚を裏向きで配り、［めくる］を押すたびに配った順（P・B・P・B →3枚目）で1枚ずつ表にする
+function startLiveFlip(){
+  live.open = { p: 0, b: 0 };
+  live.order = [];
+  ['p', 'b', 'p', 'b'].forEach(side => { live[side].push(liveShoe.pop()); live.order.push(side); });
+  liveBusy = false;
+  $('liveArea').classList.add('flipping');
+  $('liveQ').textContent = t('lvFlipQ');
+  renderLiveHands(); renderLiveStats(); requestAnimationFrame(fitCards);
+}
+function liveFlipNext(){
+  if(!live || !live.order || liveBusy) return;
+  const side = live.order.shift();
+  if(!side) return;
+  liveBusy = true;
+  const row = $(side === 'p' ? 'lvPCards' : 'lvBCards');
+  const el = row.querySelectorAll('.card')[live.open[side]];
+  if(el) el.classList.add('turning');
+  setTimeout(() => {
+    live.open[side]++;
+    renderLiveHands();
+    const el2 = row.querySelectorAll('.card')[live.open[side] - 1];
+    if(el2) el2.classList.add('turned');
+    liveBusy = false;
+    if(live.order.length) return;
+    // 最初の4枚が表になった：ナチュラルでなければ、3枚目をルールどおり裏向きで配る（プレイヤー → バンカー）
+    const pt = B.handTotal(ranksOf(live.p)), bt = B.handTotal(ranksOf(live.b));
+    if(!live.third){
+      live.third = true;
+      if(!(B.isNatural(pt) || B.isNatural(bt))){
+        if(B.playerRule(pt).draw){ live.p.push(liveShoe.pop()); live.order.push('p'); live.waitBanker = true; }
+        else if(B.bankerRule(bt, null).draw){ live.b.push(liveShoe.pop()); live.order.push('b'); }
+      }
+    } else if(live.waitBanker){
+      // プレイヤーの3枚目が表になってから、バンカーが引くかどうかが決まる
+      live.waitBanker = false;
+      if(B.bankerRule(bt, B.cardValue(live.p[2].r)).draw){ live.b.push(liveShoe.pop()); live.order.push('b'); }
+    }
+    if(live.order.length){ renderLiveHands(); renderLiveStats(); requestAnimationFrame(fitCards); return; }
+    $('liveArea').classList.remove('flipping');
+    finishLive();
+  }, 150);
 }
 function finishLive(){
   liveBusy = false;
@@ -2132,13 +2206,16 @@ function setTextScale(v){
   try{ if(v === 1) localStorage.removeItem(TS_KEY); else localStorage.setItem(TS_KEY, String(v)); }catch(e){}
   applyTextScale();
 }
+function applyLiveMode(){
+  document.querySelectorAll('[data-lvmode]').forEach(b => b.classList.toggle('active', (b.dataset.lvmode === 'flip') === liveFlipMode));
+}
 function applyShowTotals(){
   document.body.classList.toggle('hide-totals', !showTotals);
   document.querySelectorAll('[data-tot]').forEach(b => b.classList.toggle('active', (b.dataset.tot === 'on') === showTotals));
 }
 function resetSettings(){
   if(!confirm(t('resetConfirm'))) return;
-  showTotals = true; saveState(); applyShowTotals();
+  showTotals = true; liveFlipMode = false; saveState(); applyShowTotals(); applyLiveMode();
   setTextScale(1);
 }
 // 練習中の設定の小窓：設定画面の「表示」の部品を移して表示し、閉じたら元の場所に戻す
@@ -2187,6 +2264,8 @@ $('btnGoRound').addEventListener('click', startRound);
 $('btnGoLive').addEventListener('click', startLive);
 $('backFromLive').addEventListener('click', () => showView('menu'));
 $('nextLiveBtn').addEventListener('click', nextLive);
+$('liveFlipBtn').addEventListener('click', liveFlipNext);
+document.querySelectorAll('[data-lvmode]').forEach(b => b.addEventListener('click', () => { liveFlipMode = b.dataset.lvmode === 'flip'; saveState(); applyLiveMode(); }));
 $('liveChoices').addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if(b && !b.disabled) liveGuess(b.dataset.lv, b); });
 $('backFromRound').addEventListener('click', () => showView('menu'));
 $('nextRoundBtn').addEventListener('click', nextRound);
@@ -2227,6 +2306,7 @@ document.addEventListener('keydown', e => {
   if(currentView === 'live'){
     const ended = $('liveArea').classList.contains('ended');
     if(e.key === 'Enter' && ended){ e.preventDefault(); nextLive(); return; }
+    if((e.key === 'Enter' || e.key === ' ') && $('liveArea').classList.contains('flipping')){ e.preventDefault(); liveFlipNext(); return; }
     const bs = [...$('liveChoices').querySelectorAll('.choice')], i = +e.key - 1;
     if(!ended && i >= 0 && i < bs.length && !bs[i].disabled) liveGuess(bs[i].dataset.lv, bs[i]);
     return;
@@ -2258,6 +2338,7 @@ loadTextScale();
 applyI18n();
 applyTextScale();
 applyShowTotals();
+applyLiveMode();
 renderMenu();
 // 解説ガイドから開いたとき：#round は通し練習、#chart は3枚目のルール表から始める
 if(location.hash === '#chart') openChart();
