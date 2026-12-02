@@ -178,6 +178,9 @@ def page(lang, fn):
 <meta property="og:description" content="{html.escape(desc, quote=True)}">
 <meta property="og:url" content="{url}">
 <meta name="theme-color" content="#0a3d2e">
+<link rel="icon" href="{up}icon-192.png">
+<link rel="apple-touch-icon" href="{up}apple-touch-icon.png">
+<meta property="og:image" content="{BASE}icon-512.png">
 <link rel="stylesheet" href="{up}guide.css?v={CSS_VER}">
 <script type="application/ld+json">{ld}</script>
 </head>
