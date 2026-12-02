@@ -13,7 +13,7 @@ from fractions import Fraction
 
 
 def draws_banker(b, p3):
-    """バンカー側が引くか。b はバンカーの点数（0〜7）、p3 はプレイヤーの3枚目（止まったら None）。"""
+    """バンカー側が引くか。b はバンカーの点数（0〜7）、p3 はプレイヤーの3枚目（引かなかったら None）。"""
     if p3 is None:
         return b <= 5
     if b <= 2:
