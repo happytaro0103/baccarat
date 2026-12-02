@@ -120,6 +120,15 @@
   .round-sum{font-size:0.85rem}
   .round-sum .text-link{padding:0 0 0 6px;font-size:inherit}
   #roundEnd{display:none}
+  /* 間違いの表示・結果の欄は、いちばん長い表示の高さ（--rmsg-h）を先に確保する。
+     縦画面でカードを下限まで小さくしても収まらないときだけ、この欄を縮めて中をスクロールさせる（ブラックジャック版の実戦練習の結果の欄と同じ） */
+  #roundMsg{min-height:var(--rmsg-h, 0px)}
+  @media (orientation:portrait){
+    #roundArea > .qa{display:flex;flex-direction:column;min-height:0}
+    #roundArea > .qa > *{flex-shrink:0}
+    #roundMsg{min-height:0;flex:0 1 var(--rmsg-h, auto) !important;overflow-y:auto;overscroll-behavior:contain}
+    #roundArea.measuring #roundMsg{flex-shrink:0 !important}
+  }
   #roundChoices{align-content:end}
   /* 低い縦画面：点数のボタン（0〜9）を低くして、カードを下限より小さくせずに収める */
   @media (orientation:portrait) and (max-height:700px){ .choices-score{gap:6px} .choices-score .choice{min-height:40px;padding:6px 0} }
@@ -193,7 +202,7 @@
   .slot.empty{color:transparent}
   @media (orientation:portrait) and (max-height:700px){ .live-board .board{--bd:15px} .live-board .board i{font-size:0.55rem} }
   @media (orientation:portrait) and (max-height:500px){ .live-board .board{--bd:11px} .live-board .board i{font-size:0.45rem} .live-rates{margin-bottom:3px} }
-  @media (orientation:landscape) and (max-height:520px){ #liveArea{display:grid;grid-template-columns:2fr minmax(260px,1.2fr);grid-template-rows:1fr auto;grid-template-areas:'field top' 'field bottom';gap:10px;align-items:stretch;padding:10px;--card-max:min(calc(var(--vh) * 100 - 230px), 110px)} .live-top{grid-area:top;align-self:center} .live-field{grid-area:field} .live-bottom{grid-area:bottom} .pick-zone{min-height:0} .pick-zone small{display:none} .live-board .board{--bd:13px} }
+  @media (orientation:landscape) and (max-height:520px){ #liveArea{display:grid;grid-template-columns:2fr minmax(260px,1.2fr);grid-template-rows:1fr auto;grid-template-areas:'field top' 'field bottom';gap:10px;align-items:stretch;padding:10px;--card-max:min(calc(var(--vh) * 100 - 230px), 110px)} .live-top{grid-area:top;align-self:center} .live-field{grid-area:field} .live-bottom{grid-area:bottom} .pick-zone{min-height:0} .pick-zone.pick-tie,#liveEnd .next-btn,#liveEnd .btn-menu{min-height:42px} #liveEnd .next-btn{padding-top:8px;padding-bottom:8px} .pick-zone small{display:none} .live-board .board{--bd:13px} }
   /* 復習の一覧 */
   .rv-switch{display:none;text-align:center;margin:-2px 0 4px}
   .rv-switch .text-link{font-size:0.75rem;padding:2px 8px}
@@ -1371,7 +1380,7 @@ function lockRoundBottom(){
   if(key === roundLockKey) return;
   roundLockKey = key;
   const sm = [msg.className, msg.textContent], sq = q.innerHTML;
-  msg.style.minHeight = ''; q.style.minHeight = '';
+  msg.style.removeProperty('--rmsg-h'); q.style.minHeight = '';
   // 間違いの表示のうち、いちばん長くなるもの（理由の文章はバンカー側の3の文章が最長）
   const reasons = Object.keys(B.RULE_TEXT.ja).map(k => B.ruleText(k, lang)).concat([t('rNatYes'), t('rNatNo'), t('rWinTie', { p: 8, b: 8 })]);
   let hm = 0; msg.className = 'round-msg ng';
@@ -1385,7 +1394,7 @@ function lockRoundBottom(){
   q.innerHTML = '<span class="round-sum">' + t('rResBanker', { p: 8, b: 9 }) + t('rNatTag') + '　' + t('rSummary', { c: 3, n: 4 }) + '<button type="button" class="text-link">' + t('rReview') + '</button></span>';
   hq = Math.max(hq, q.scrollHeight);
   msg.className = sm[0]; msg.textContent = sm[1]; q.innerHTML = sq;
-  msg.style.minHeight = hm + 'px'; q.style.minHeight = hq + 'px';
+  msg.style.setProperty('--rmsg-h', hm + 'px'); q.style.minHeight = hq + 'px';
   // 答えのボタンの欄：0〜9（2段）のときの高さを確保し、2〜3個のときは下にそろえる（段階が変わってもカードが動かないように）
   const ch = $('roundChoices'), sc = ch.className, sh = ch.innerHTML, sg = ch.style.gridTemplateColumns;
   ch.style.minHeight = ''; ch.className = 'choices choices-score'; ch.style.gridTemplateColumns = '';
@@ -1431,6 +1440,7 @@ function fitCards(){
   ta.querySelectorAll('.cards-row').forEach(r => r.style.removeProperty('--ov'));
   const cardH = () => { const c = ta.querySelector('.card'); return c ? c.getBoundingClientRect().height : 0; };
   // 枠からはみ出した分だけ、両方の手札のカードを同じ大きさで小さくする
+  ta.classList.add('measuring');   // 通し練習の結果の欄を縮めない状態で測る（縮めた状態で測ると、カードが小さくならない）
   const tr = ta.getBoundingClientRect(), cs = getComputedStyle(ta);
   const inner = tr.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   let over;
@@ -1441,6 +1451,7 @@ function fitCards(){
     over = [...ta.children].filter(k => getComputedStyle(k).display !== 'none')
       .reduce((s, k) => s + k.scrollHeight + parseFloat(getComputedStyle(k).marginTop === 'auto' ? 0 : getComputedStyle(k).marginTop || 0), 0) - inner;
   }
+  ta.classList.remove('measuring');
   if(over > 0.5){
     // 手札が左右に並んでいるとき（横画面・実戦形式の低い画面）は、カードを小さくする量を2つで分けない
     const sideBySide = FIT_LAND.matches || currentView === 'live';
