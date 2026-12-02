@@ -35,3 +35,4 @@ Claude が作業を始めるときに読むメモ。このファイルは GitHub
 - index.html の `noindex` は、公開の準備ができたら外す（外す時期は相談）。
 - sw.js を作ったら、変更のたびにキャッシュ名の番号を上げる。CSS を別ファイルにしたら `?v=` を上げる。
 - 用語を変えたら、古い言い方で全文検索して0件を確かめる。
+- 解説ガイドの本文（tools/content_ja.py）や生成ツールを変えたら、`python3 tools/build_pages.py` でページを作り直す（HTML を手で直さない）。guide.css を変えたら build_pages.py の `CSS_VER` を上げる。
