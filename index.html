@@ -1806,12 +1806,14 @@ function advanceRound(){
   } else if(st === 'btotal'){
     round.shownB = true;
     const nat = B.isNatural(pt) || B.isNatural(bt);
-    round.stage = nat ? 'winner' : 'player';
     if(nat){
-      // ナチュラル：点数を答えたら分かるので、問いにせず1行で示して勝敗へ（間違いの表示があるときは、その後ろに足す）
+      // ナチュラル：点数を答えたら分かるので、問いにせず1行で示して、そのまま勝負を終える（間違いの表示があるときは、その後ろに足す）
       const msg = $('roundMsg'), info = t('rNatInfo', { x: t(B.isNatural(pt) ? 'player' : 'banker'), v: B.isNatural(pt) ? pt : bt });
-      if(msg.classList.contains('ng')) msg.textContent += ' ' + info; else { msg.className = 'round-msg'; msg.textContent = info; }
+      // 正解のときは、結果の行の「・ナチュラル」で伝わるので案内は出さない
+      if(msg.classList.contains('ng')) msg.textContent += ' ' + info;
+      endRound(); return;
     }
+    round.stage = 'player';
     roundBusy = false; showStage();
   } else if(st === 'player'){
     const draws = B.playerRule(pt).draw;
@@ -1821,9 +1823,9 @@ function advanceRound(){
   } else if(st === 'banker'){
     const p3 = round.p.length === 3 ? B.cardValue(round.p[2].r) : null;
     const draws = B.bankerRule(bt, p3).draw;
-    round.stage = 'winner';
-    if(draws){ renderRoundHands(null); $('roundChoices').querySelectorAll('.choice').forEach(b => { b.disabled = true; }); deal('b', () => { roundBusy = false; showStage(); }); }
-    else { roundBusy = false; showStage(); }
+    // 勝ち負けは問いにせず、配り終わったら自動で出す（点数が出ているので比べるだけになるため）
+    if(draws){ renderRoundHands(null); $('roundChoices').querySelectorAll('.choice').forEach(b => { b.disabled = true; }); deal('b', () => endRound()); }
+    else endRound();
   } else endRound();
 }
 function endRound(){
@@ -1835,6 +1837,7 @@ function endRound(){
   const w = pt > bt ? 'rResPlayer' : bt > pt ? 'rResBanker' : 'rResTie';
   const nat = round.p.length === 2 && round.b.length === 2 && (B.isNatural(B.handTotal(ranksOf(round.p))) || B.isNatural(B.handTotal(ranksOf(round.b))));
   const msg = $('roundMsg');
+  // 最後の答えを間違えたとき・ナチュラルの案内を出しているときは、その表示を残し、結果は問いの行に出す
   const lastWrong = !round.answers[round.answers.length - 1].ok;
   // 最後の問い（勝敗）を間違えたときは、間違いの表示を残し、結果は問いの行に出す
   const resultText = t(w, { p: pt, b: bt }) + (nat ? t('rNatTag') : '');
