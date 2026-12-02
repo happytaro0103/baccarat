@@ -2,7 +2,7 @@
 """バカラ（プント・バンコ）の確率と控除率を、全部の組み合わせを数え上げて出す。
 
 baccarat.js とは別に、3枚目のルールをここでも書いて計算する（照合のため）。
-結果は tools/odds.json に書き出し、tools/test_baccarat.js が baccarat.js の計算と突き合わせる。
+結果は tools/odds.json に書き出し（比較用に6デッキの結果も入れる）、tools/test_baccarat.js が baccarat.js の計算と突き合わせる。
 
 使い方: python3 tools/enumerate.py [デッキ数（初期値 8）]
 """
@@ -117,8 +117,11 @@ def enumerate_odds(decks):
 
 
 def main():
+    """8デッキ（記事・試験の基準）の結果を odds.json に書く。比較用に 6デッキの結果も "decks6" に入れる。"""
     decks = int(sys.argv[1]) if len(sys.argv) > 1 else 8
     out = enumerate_odds(decks)
+    six = enumerate_odds(6)
+    out['decks6'] = {'prob': six['prob'], 'house_edge': six['house_edge']}
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'odds.json')
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=2)

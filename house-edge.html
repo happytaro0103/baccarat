@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<script>/* トレーナーで選んだ文字の大きさを、表示前に反映する */try{var t=parseFloat(localStorage.getItem('bacTextScale'));if(t>=0.85&&t<=1.8)document.documentElement.style.setProperty('--ts',t);}catch(e){}</script>
+<title>控除率と確率 | バカラ トレーナー</title>
+<meta name="description" content="バカラの各賭け方の確率と控除率を、8デッキの全部の組み合わせを数え上げて計算しました。バンカーに手数料がある理由、デッキ数による違いも解説します。">
+<link rel="canonical" href="https://happytaro0103.github.io/baccarat-trainer/house-edge.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="バカラ トレーナー">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="控除率と確率 | バカラ トレーナー">
+<meta property="og:description" content="バカラの各賭け方の確率と控除率を、8デッキの全部の組み合わせを数え上げて計算しました。バンカーに手数料がある理由、デッキ数による違いも解説します。">
+<meta property="og:url" content="https://happytaro0103.github.io/baccarat-trainer/house-edge.html">
+<meta name="theme-color" content="#0a3d2e">
+<link rel="stylesheet" href="./guide.css?v=2">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "バカラ トレーナー", "item": "https://happytaro0103.github.io/baccarat-trainer/"}, {"@type": "ListItem", "position": 2, "name": "解説ガイド", "item": "https://happytaro0103.github.io/baccarat-trainer/guide.html"}, {"@type": "ListItem", "position": 3, "name": "控除率と確率", "item": "https://happytaro0103.github.io/baccarat-trainer/house-edge.html"}]}, {"@type": "Article", "headline": "控除率と確率", "description": "バカラの各賭け方の確率と控除率を、8デッキの全部の組み合わせを数え上げて計算しました。バンカーに手数料がある理由、デッキ数による違いも解説します。", "inLanguage": "ja", "url": "https://happytaro0103.github.io/baccarat-trainer/house-edge.html", "mainEntityOfPage": "https://happytaro0103.github.io/baccarat-trainer/house-edge.html", "author": {"@type": "Person", "name": "happytaro0103", "url": "https://github.com/happytaro0103"}, "publisher": {"@type": "Person", "name": "happytaro0103", "url": "https://github.com/happytaro0103"}}]}</script>
+</head>
+<body>
+<header class="site">
+  <div class="site-title">バカラ トレーナー</div>
+  <div class="play-header"><a class="back-btn" href="./guide.html">目次</a><div class="tut-prog" role="img" aria-label="4/5"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i></i></div><span class="mode-badge">解説ガイド</span></div>
+</header>
+<div class="page-content">
+<main>
+<article>
+<h1>控除率と確率</h1>
+<p class="lead">どの賭け方にも、長く続けたときに平均して失う割合（<strong>控除率</strong>）があります。このページの数字は、8デッキの山札から出る全部の組み合わせを数え上げて計算したものです。</p>
+
+<h2>どれが出るか（1回の勝負あたり）</h2>
+<div class="table-wrap"><table>
+<tr><th>結果</th><th>確率（8デッキ）</th></tr>
+<tr><td>バンカーの勝ち</td><td>約45.9%</td></tr>
+<tr><td>プレイヤーの勝ち</td><td>約44.6%</td></tr>
+<tr><td>タイ</td><td>約9.5%</td></tr>
+</table></div>
+<p>バンカーの方が少しだけ勝ちやすいのは、3枚目のルールで、バンカー側がプレイヤーの3枚目を見てから引くかどうかが決まるからです。</p>
+
+<h2>賭け方ごとの控除率</h2>
+<div class="table-wrap"><table>
+<tr><th>賭け方</th><th>控除率（8デッキ）</th></tr>
+<tr><td>バンカー（勝ったときに5%の手数料）</td><td>約1.06%</td></tr>
+<tr><td>プレイヤー</td><td>約1.24%</td></tr>
+<tr><td>タイ（8倍払い）</td><td>約14.36%</td></tr>
+<tr><td>タイ（9倍払い）</td><td>約4.84%</td></tr>
+</table></div>
+<p>控除率が約1.06%というのは、たくさん続けたとき、賭けた額の合計に対して平均で約1.06%が減っていく、という意味です。1回ごとの結果は勝ったり負けたりしますが、回数を重ねるほど、結果はこの割合に近づいていきます。</p>
+
+<h2>バンカーに手数料がある理由</h2>
+<p>もし手数料がなければ、勝ちやすいバンカーに賭ける側が平均して得をしてしまいます。そこで、バンカーで勝ったときだけ5%の手数料を取り、バンカーにも控除率が残るようにしています。手数料を引いたあとでも、3つの中ではバンカーの控除率がいちばん低くなります。</p>
+
+<h2>タイの控除率が高い理由</h2>
+<p>タイは約9.5%しか出ません。8倍払いでは、出にくさに見合うほど払い戻しが大きくないため、控除率が約14.36%と高くなります。</p>
+
+<h2>デッキ数による違い</h2>
+<div class="table-wrap"><table>
+<tr><th>賭け方</th><th>8デッキ</th><th>6デッキ</th></tr>
+<tr><td>バンカー</td><td>1.06%</td><td>1.06%</td></tr>
+<tr><td>プレイヤー</td><td>1.24%</td><td>1.24%</td></tr>
+<tr><td>タイ（8倍払い）</td><td>14.36%</td><td>14.44%</td></tr>
+</table></div>
+<p>デッキ数による違いはごくわずかです。どのデッキ数でも、控除率がなくなることはありません。</p>
+<div class="note">賭ける額を変えるやり方（負けたら倍にする、など）や、これまでの結果の表（罫線）の「流れ」を読むやり方でも、控除率はなくなりません。くわしくはトレーナーの入門のレッスン5で確かめられます。</div>
+</article>
+<a class="next-card" href="./variants.html"><span class="next-label">次に読む</span><span class="next-title">手数料なしの変種とサイドベット</span></a>
+<p class="back-link"><a class="series-back" href="./guide.html">解説ガイドの目次</a></p>
+</main>
+<p class="disclaimer">当サイトは、バカラのルールと確率を学ぶための学習サイトです。実際の金銭を賭けるギャンブルを勧めるものではありません。どの賭け方にも控除率があり、続けるほど損をする仕組みです。</p>
+</div>
+</body>
+</html>

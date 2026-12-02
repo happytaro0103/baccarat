@@ -1081,7 +1081,7 @@ function answer(ans){
   note.textContent = '';
   notes.forEach((line, i) => { if(i) note.appendChild(document.createElement('br')); note.appendChild(document.createTextNode(line)); });
   note.style.display = notes.length ? '' : 'none';
-  setGuideLink(score ? './points.html' : null);   // 3枚目の解説記事ができたら、3枚目の問題にも付ける
+  setGuideLink(score ? './points.html' : './third-card.html');
   $('resultModal').classList.add('show');
 }
 
