@@ -1266,6 +1266,13 @@ function lockLiveBottom(){
   [t('lvQ'), t('lvDealing')].forEach(x => { q.textContent = x; hq = Math.max(hq, q.scrollHeight); });
   msg.className = sm[0]; msg.textContent = sm[1]; q.textContent = sq;
   msg.style.minHeight = hm + 'px'; q.style.minHeight = hq + 'px';
+  // 出た割合の行：数字がいちばん長いとき（100%）の高さを先に確保する（折り返しで罫線の下がずれないように）
+  const rt = $('liveRates'), saved = rt.innerHTML;
+  rt.style.minHeight = '';
+  const one = k => '<span><i class="' + k + '">' + k.toUpperCase() + '</i><b>100%</b>（45.9%）</span>';
+  rt.innerHTML = '<span>' + t('lvRates') + '</span>' + one('b') + one('p') + one('t');
+  rt.style.minHeight = rt.getBoundingClientRect().height + 'px';
+  rt.innerHTML = saved;
 }
 function fitCards(){
   lockStatsRows();
