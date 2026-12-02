@@ -2168,7 +2168,7 @@ function liveGuess(k, btn){
 // 1) 各側に2枚ずつ置く。1枚目は表（見せ札）、2枚目は裏向き。P・B・P・B の順にポンポンと置く
 // 2) 2枚目を プレイヤー → バンカー の順に表にする。めくるモードで予想した側はタップを待ち、
 //    もう一方（自動モード・タイの予想では全部）はディーラー役が自動で表にする
-// 3) 3枚目が要るとき：予想した側には裏向きで置いてタップを待ち、もう一方は表向きでそのまま置く
+// 3) 3枚目が要るとき：どちらの側も裏向きで置く。予想した側はタップを待ち、もう一方は2枚目と同じく自動で表にする
 const LIVE_PLACE = 220;   // 最初の4枚を置く間隔（ミリ秒）
 function liveDeal(){
   live.mine = (liveFlipMode && live.guess !== 'tie') ? (live.guess === 'player' ? 'p' : 'b') : null;
@@ -2215,27 +2215,24 @@ function liveReveal(side){
     liveAfterReveal();
   }, 150);
 }
-// 伏せたカードがなくなったとき：3枚目が要れば置いて続ける（予想した側は裏向き、もう一方は表向き）。要らなければ結果へ
+// 伏せたカードがなくなったとき：3枚目が要れば裏向きで置いて続ける（表にするのは liveRevealStep）。要らなければ結果へ
 function liveAfterReveal(){
   const pt = B.handTotal(ranksOf(live.p)), bt = B.handTotal(ranksOf(live.b));
   const put = side => {
-    const down = side === live.mine;
-    live[side].push(liveShoe.pop()); live.hidden[side].push(down);
-    if(down) live.order.push([side, live[side].length - 1]);
+    live[side].push(liveShoe.pop()); live.hidden[side].push(true);
+    live.order.push([side, live[side].length - 1]);
     renderLiveHands(); renderLiveStats(); requestAnimationFrame(fitCards);
-    return down;
   };
-  let waitTap = false;
   if(!live.third){
     live.third = true;
     if(!(B.isNatural(pt) || B.isNatural(bt))){
-      if(B.playerRule(pt).draw){ live.waitBanker = true; waitTap = put('p'); if(!waitTap){ setTimeout(liveAfterReveal, DEAL_DELAY); return; } }
-      else if(B.bankerRule(bt, null).draw){ waitTap = put('b'); if(!waitTap){ setTimeout(liveAfterReveal, DEAL_DELAY); return; } }
+      if(B.playerRule(pt).draw){ live.waitBanker = true; put('p'); }
+      else if(B.bankerRule(bt, null).draw) put('b');
     }
   } else if(live.waitBanker){
     // プレイヤーの3枚目が表になってから、バンカーが引くかどうかが決まる
     live.waitBanker = false;
-    if(B.bankerRule(bt, B.cardValue(live.p[2].r)).draw){ waitTap = put('b'); if(!waitTap){ setTimeout(liveAfterReveal, DEAL_DELAY); return; } }
+    if(B.bankerRule(bt, B.cardValue(live.p[2].r)).draw) put('b');
   }
   if(live.order.length){ setTimeout(liveRevealStep, DEAL_DELAY); return; }
   ['lvHandP', 'lvHandB'].forEach(id => $(id).classList.remove('tap-me'));
