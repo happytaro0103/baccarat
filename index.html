@@ -204,6 +204,9 @@
   .live-board .board i{font-size:0.6rem}
   .live-board .board i.last{outline:2px solid #fff;outline-offset:-2px}
   .live-board .board-legend{display:none}
+  /* 通し練習の罫線：高さ700px以下の縦画面はマスを小さく（カードの場所を残す）、横画面と高さ500px以下の縦画面は出さない（カードを優先） */
+  @media (orientation:portrait) and (max-height:700px){ #roundBoard .board{--bd:11px !important} #roundBoard .board i{font-size:0.45rem !important} }
+  @media (orientation:landscape) and (max-height:520px), (orientation:portrait) and (max-height:500px){ #roundBoard{display:none !important} }   /* とても低い縦画面（320×460 など）も出さない */
   .live-rates{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 12px;font-size:0.75rem;color:var(--sub);margin:0 0 6px}
   .live-rates b{color:var(--text);font-weight:normal}
   .live-rates i{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:3px;font-style:normal;font-size:0.6rem;font-weight:bold;color:#fff;margin-right:3px;vertical-align:-2px}
@@ -706,6 +709,7 @@
     <span><span data-i18n="sAnsRate">答えの正解率</span>: <b id="rStatRate">-</b></span>
     <span><span data-i18n="sShoe">山札</span>: <b id="rStatShoe">8.0</b><span data-i18n="sDecks">デッキ</span></span>
   </div>
+  <div class="live-board" id="roundBoard"></div>
   <div class="rv-switch" id="rvSwitch"><button type="button" class="text-link" id="rvSceneBtn"><span data-i18n="rvSceneLink">その場面だけで解く</span> ›</button></div>
   <div class="table-area" id="roundArea">
     <div class="hand">
@@ -1845,9 +1849,9 @@ $('tutLink').addEventListener('click', openTutorial);
 // 山札：8デッキ。残りが4分の1を切ったら、次の勝負の前に混ぜ直す
 const SHOE_DECKS = 8, SHOE_RESHUFFLE = 0.25;
 const OK_DELAY = 260, NG_DELAY = 650, DEAL_DELAY = 450;   // 正解の光・間違いの停止・1枚配る間隔（ミリ秒）
-let shoe = [];
+let shoe = [], roundSeq = '';   // roundSeq：通し練習の罫線（山札を混ぜ直したら新しくする）
 function newShoe(){
-  shoe = [];
+  shoe = []; roundSeq = '';
   for(let d = 0; d < SHOE_DECKS; d++) SUITS.forEach(su => { for(let r = 1; r <= 13; r++) shoe.push({ r, s: su.name }); });
   for(let i = shoe.length - 1; i > 0; i--){ const j = randInt(0, i); [shoe[i], shoe[j]] = [shoe[j], shoe[i]]; }
 }
@@ -1908,6 +1912,11 @@ function showStage(){
   ch.innerHTML = info.opts.map(([k, label]) => '<button type="button" class="choice" data-rans="' + k + '">' + label + '</button>').join('');
   requestAnimationFrame(fitCards);
 }
+function renderRoundBoard(){
+  const wrap = $('roundBoard');
+  wrap.style.display = roundReview ? 'none' : '';   // 復習のときは罫線を出さない
+  if(!roundReview) renderBoardInto(wrap, roundSeq, matchMedia('(orientation:portrait) and (max-height:700px)').matches);
+}
 function startRound(){
   roundReview = null;
   showView('round');
@@ -1949,7 +1958,7 @@ function nextRound(){
   $('roundArea').classList.remove('ended');
   const msg = $('roundMsg');
   msg.className = 'round-msg'; msg.textContent = shuffled ? t('rShuffled') : '';
-  renderRoundStats();
+  renderRoundStats(); renderRoundBoard();
   showStage();
 }
 function roundAnswer(key, btn){
@@ -2031,6 +2040,8 @@ function endRound(){
   saveState();
   renderRoundStats();
   const pt = B.handTotal(ranksOf(round.p)), bt = B.handTotal(ranksOf(round.b));
+  // 罫線に記録（復習で出し直した勝負は山札から配っていないので記録しない）
+  if(!roundReview){ roundSeq += pt > bt ? 'P' : bt > pt ? 'B' : 'T'; renderRoundBoard(); }
   const w = pt > bt ? 'rResPlayer' : bt > pt ? 'rResBanker' : 'rResTie';
   const nat = round.p.length === 2 && round.b.length === 2 && (B.isNatural(B.handTotal(ranksOf(round.p))) || B.isNatural(B.handTotal(ranksOf(round.b))));
   const msg = $('roundMsg');
@@ -2134,13 +2145,14 @@ function makeShoe(){
   for(let i = a.length - 1; i > 0; i--){ const j = randInt(0, i); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
-function renderLiveBoard(){
-  const wrap = $('liveBoard');
-  const cell = (matchMedia('(orientation:portrait) and (max-height:500px)').matches ? 11 : matchMedia('(orientation:portrait) and (max-height:700px)').matches ? 15 : FIT_LAND.matches ? 13 : 18) + 2;   // マスの大きさ＋間（CSS の --bd と合わせる）
-  const cols = Math.max(Math.ceil((liveSeq.length + 1) / 6), Math.floor((wrap.clientWidth || 360) / cell));
-  wrap.innerHTML = boardHTML(liveSeq, cols);
+function renderLiveBoard(){ renderBoardInto($('liveBoard'), liveSeq); }
+// 罫線（実戦形式・通し練習で共通）：マスの数は幅に合わせ、いちばん新しい結果に白い枠
+function renderBoardInto(wrap, seq, small){
+  const cell = small ? 13 : (matchMedia('(orientation:portrait) and (max-height:500px)').matches ? 11 : matchMedia('(orientation:portrait) and (max-height:700px)').matches ? 15 : FIT_LAND.matches ? 13 : 18) + 2;   // マスの大きさ＋間（CSS の --bd と合わせる）
+  const cols = Math.max(Math.ceil((seq.length + 1) / 6), Math.floor((wrap.clientWidth || 360) / cell));
+  wrap.innerHTML = boardHTML(seq, cols);
   const cells = wrap.querySelectorAll('.board i');
-  if(liveSeq.length) cells[liveSeq.length - 1].classList.add('last');
+  if(seq.length) cells[seq.length - 1].classList.add('last');
   wrap.scrollLeft = wrap.scrollWidth;   // いちばん新しい列が見えるように
 }
 function renderLiveStats(){
