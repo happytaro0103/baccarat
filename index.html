@@ -157,6 +157,14 @@
   .choices-score .choice{min-height:48px;padding:8px 0}
   .table-area.single{--card-max:min(calc(var(--vh) * 22), 150px)}
   .table-area.single .total-badge{display:none}
+  /* 縦画面：プレイヤーとバンカーの手札を左右に並べ、問題とボタンはその下（実戦形式と同じ並び）。片方の手札だけの問題（.single）と罫線の問題（.board-q）は中央に1つ */
+  @media (orientation:portrait){
+    #roundArea,#tableArea:not(.single),#tutArea:not(.single):not(.board-q){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:8px;--card-max:min(calc(var(--vh) * 16), 104px)}
+    #roundArea > .hand,#tableArea:not(.single) > .hand,#tutArea:not(.single):not(.board-q) > .hand{margin:0;align-self:center;min-width:0}
+    #roundArea > .qa,#tableArea:not(.single) > .qa,#tutArea:not(.single):not(.board-q) > .qa{grid-column:1 / -1}
+    /* 左右に並べたときは重なりを深くする（1枚ごとにカードの高さの0.3ずつ右へ。左上の数字とマークは見える）。半分の幅でもカードを大きくするため */
+    #roundArea .card + .card:not(.slot-card),#tableArea:not(.single) .card + .card:not(.slot-card),#tutArea:not(.single):not(.board-q) .card + .card:not(.slot-card){margin-left:var(--ov, calc(var(--ch) * -0.4))}
+  }
   /* 通し練習：上から「間違いの表示・結果」「問い・まとめ」「ボタン」。高さは先に確保して、カードを動かさない */
   .round-msg{text-align:center;font-size:min(calc(0.75rem * var(--ts)), 0.95rem);line-height:1.5;margin:0 0 6px}
   .round-msg.ng{color:var(--ng)}
@@ -1462,7 +1470,10 @@ function lockRoundBottom(){
   const ch = $('roundChoices'), sc = ch.className, sh = ch.innerHTML, sg = ch.style.gridTemplateColumns;
   ch.style.minHeight = ''; ch.className = 'choices choices-score'; ch.style.gridTemplateColumns = '';
   ch.innerHTML = SCORE_KEYS.map(x => '<button type="button" class="choice">' + x + '</button>').join('');
-  const hc = ch.getBoundingClientRect().height;
+  let hc = ch.getBoundingClientRect().height;
+  // 低い画面では 0〜9 が1段になり、2〜3個のボタン（高さ52px）のほうが高くなるので、両方の高いほうを確保する
+  ch.className = 'choices'; ch.innerHTML = '<button type="button" class="choice">' + t('aDraw') + '</button><button type="button" class="choice">' + t('aStand') + '</button>';
+  if(!FIT_LAND.matches) hc = Math.max(hc, ch.getBoundingClientRect().height);   // 横画面は今までどおり
   ch.className = sc; ch.innerHTML = sh; ch.style.gridTemplateColumns = sg;
   ch.style.minHeight = hc + 'px';
   $('roundArea').style.setProperty('--rc-h', hc + 'px');   // 勝負の終わりの［メニュー］［次の勝負］の行も同じ高さにして下にそろえる
@@ -1507,7 +1518,16 @@ function fitCards(){
   const tr = ta.getBoundingClientRect(), cs = getComputedStyle(ta);
   const inner = tr.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   let over;
-  if(FIT_LAND.matches){
+  // 縦画面で手札を左右に並べているとき（通し練習・3枚目の練習・入門）：高いほうの手札＋その下の問題とボタン
+  const duo = !FIT_LAND.matches && currentView !== 'live' && getComputedStyle(ta).display === 'grid';
+  if(duo){
+    // 勝負の途中でカードの大きさが変わらないよう、いちばん横に長い形（2枚＋3枚目の点線の枠＝0.7 ＋ 0.3 ＋ 間8px ＋ 0.7）が半分の幅に入る大きさを先に上限にする
+    const hw = Math.min(...hands.filter(h => h.style.display !== 'none').map(h => h.clientWidth)) - 4;
+    const cap = Math.floor((hw - 8) / 1.7);
+    if(cardH() > cap){ hands.forEach(x => x.style.setProperty('--card-h', Math.max(CARD_MIN_PORTRAIT, cap) + 'px')); }
+    over = Math.max(...hands.filter(h => h.style.display !== 'none').map(h => h.scrollHeight))
+      + [...ta.children].filter(k => !k.classList.contains('hand') && getComputedStyle(k).display !== 'none').reduce((s, k) => s + k.scrollHeight, 0) - inner;
+  } else if(FIT_LAND.matches){
     over = Math.max(...[...ta.children].map(k => k.scrollHeight)) - inner;
   } else {
     // 縦：子の本来の高さ（scrollHeight）の合計で測る（押しつぶされた値で測ると、測るたびにずれる）
@@ -1517,10 +1537,20 @@ function fitCards(){
   ta.classList.remove('measuring');
   if(over > 0.5){
     // 手札が左右に並んでいるとき（横画面・実戦形式の低い画面）は、カードを小さくする量を2つで分けない
-    const sideBySide = FIT_LAND.matches || currentView === 'live';
+    const sideBySide = FIT_LAND.matches || currentView === 'live' || duo;
     const n = sideBySide ? 1 : hands.filter(h => h.style.display !== 'none').length;
     const h = Math.max(FIT_LAND.matches ? CARD_MIN_LAND : CARD_MIN_PORTRAIT, Math.floor(cardH() - over / n - 2));
     hands.forEach(x => x.style.setProperty('--card-h', h + 'px'));
+  }
+  // 左右に並べたとき：いちばん横に長い手札（3枚目の点線の枠を含む）が半分の幅に入るよう、カードを小さくする
+  if(duo){
+    for(let k = 0; k < 2; k++){
+      let ratio = 1;
+      ta.querySelectorAll('.cards-row').forEach(r => { const avail = r.parentElement.clientWidth - 4; if(r.scrollWidth > avail) ratio = Math.min(ratio, avail / r.scrollWidth); });
+      if(ratio >= 0.995) break;
+      const h = Math.max(CARD_MIN_PORTRAIT, Math.floor(cardH() * ratio));
+      hands.forEach(x => x.style.setProperty('--card-h', h + 'px'));
+    }
   }
   // 重なったカードの数字が隠れないよう、数字の右端＋4px より狭いときだけ重なりを浅くする（枠の幅に入る範囲で）
   ta.querySelectorAll('.cards-row').forEach(r => {
@@ -1718,6 +1748,7 @@ function renderTutQuiz(){
   $('tutSub').textContent = t('tutQuizSub', { n: tut.li + 1, t: t(L.t), i: tut.qi + 1, m: L.quiz.length });
   const bd = q.kind === 'board', single = !bd && !q.b;
   $('tutArea').classList.toggle('single', single);
+  $('tutArea').classList.toggle('board-q', !!bd);
   $('tutHandP').style.display = bd ? 'none' : '';
   $('tutHandB').style.display = (bd || single) ? 'none' : '';
   $('tutBoardWrap').style.display = bd ? '' : 'none';
