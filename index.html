@@ -239,6 +239,29 @@
   #tutView.quiz #tutQuiz{display:flex}
   #tutView.quiz .tut-body,#tutView.quiz .tut-foot{display:none}
   #tutArea.no-total .total-badge{visibility:hidden}
+  /* 罫線（これまでの結果の記録）：上から下へ6段、いっぱいになったら右の列へ。見た目は3枚目のルール表にそろえる（背景なし・角の丸い四角のマス・空きは薄い白）。色はカジノで一般的な B＝赤・P＝青・T＝緑を落ち着かせたもの（表と同じく色の例外） */
+  :root{--bd-b:#a0645a;--bd-p:#3d6f9e;--bd-t:#3c9a6a}
+  .tut-board-wrap{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .board{display:grid;width:max-content;grid-auto-flow:column;grid-template-rows:repeat(6, var(--bd, 24px));grid-auto-columns:var(--bd, 24px);gap:2px}
+  .board i{display:flex;align-items:center;justify-content:center;border-radius:4px;font-style:normal;font-size:0.75rem;font-weight:bold;color:#fff;background:rgba(255,255,255,0.1)}
+  .board i.b{background:var(--bd-b)} .board i.p{background:var(--bd-p)} .board i.t{background:var(--bd-t)}
+  .board-legend{display:flex;gap:12px;font-size:0.75rem;color:var(--sub);flex-wrap:wrap;justify-content:center}
+  .board-legend span{display:inline-flex;align-items:center;gap:4px}
+  .board-legend i{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;font-style:normal;font-size:0.65rem;font-weight:bold;color:#fff}
+  .board-legend i.b{background:var(--bd-b)} .board-legend i.p{background:var(--bd-p)} .board-legend i.t{background:var(--bd-t)}
+  .tut-card .board{margin:0 auto 6px}
+  .tut-card .board-legend{margin-bottom:10px}
+  /* 低い画面では罫線のマスを小さくする（表と同じく、収まらないときだけ文字も小さく） */
+  @media (orientation:portrait) and (max-height:700px){ .tut-board-wrap .board{--bd:19px} .tut-board-wrap .board i{font-size:0.65rem} }
+  @media (orientation:portrait) and (max-height:500px){ .tut-board-wrap .board{--bd:14px;gap:2px} .tut-board-wrap .board i{font-size:0.55rem} .tut-board-wrap{gap:4px} }
+  .tut-pop{position:fixed;inset:0;z-index:30;display:none;align-items:flex-end;justify-content:center;padding:0 12px calc(env(safe-area-inset-bottom) + 12px);background:transparent}
+  .tut-pop.show{display:flex}
+  .tut-pop-box{width:100%;max-width:440px;background:var(--sheet);border:1px solid rgba(143,214,180,0.55);border-radius:20px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,0.5)}
+  .tut-pop-badge{display:inline-block;font-size:0.75rem;font-weight:bold;background:var(--link);color:#0a3d2e;border-radius:999px;padding:2px 9px}
+  .tut-pop-title{font-size:1rem;font-weight:bold;margin:8px 0 4px}
+  .tut-pop-text{margin:0 0 12px;font-size:calc(0.85rem * var(--ts));line-height:1.6}
+  .tut-pop-never{display:block;margin:8px auto 0}
+  @media (orientation:landscape) and (max-height:520px){ .tut-pop{justify-content:flex-end} .tut-pop-box{max-width:360px;padding:10px 14px} }
   .info-link{display:block;margin:14px auto 0;font-size:0.85rem;color:var(--link);background:none;border:0;padding:6px 10px}
 
   /* ===== とても低い縦画面（幅320px・Safari のバーが出た高さなど）：カードを下限より小さくせず、表示を減らして収める ===== */
@@ -391,6 +414,7 @@
         <div class="cards-row" id="tutPCards"></div>
         <div class="total-badge" id="tutPTotal"></div>
       </div>
+      <div class="tut-board-wrap" id="tutBoardWrap"></div>
       <div class="hand" id="tutHandB">
         <div class="row-label" data-i18n="banker">バンカー</div>
         <div class="cards-row" id="tutBCards"></div>
@@ -521,6 +545,17 @@
   </div>
 </div>
 
+<!-- 入門の案内：アプリを開いたときだけ出す。画面全体の受け皿は透明（背景を暗くしない）で、外を押したら閉じるだけ -->
+<div class="tut-pop" id="tutPop" role="dialog" aria-modal="false" aria-labelledby="tutPopTitle">
+  <div class="tut-pop-box">
+    <div class="tut-pop-badge" id="tutPopBadge"></div>
+    <div class="tut-pop-title" id="tutPopTitle"></div>
+    <p class="tut-pop-text" id="tutPopText"></p>
+    <div class="btn-row"><button type="button" class="btn-menu" id="tutPopClose" data-i18n="popLater">あとで</button><button type="button" class="next-btn" id="tutPopStart"></button></div>
+    <button type="button" class="text-link tut-pop-never" id="tutPopNever" data-i18n="popNever">今後は表示しない</button>
+  </div>
+</div>
+
 <!-- 結果のシート -->
 <div class="modal-overlay" id="resultModal">
   <div class="modal-box" role="dialog" aria-modal="true">
@@ -578,7 +613,6 @@ const I18N = {
     tutGo: '次へ', tutStartQuiz: '練習問題へ', tutQuizSub: '{n}. {t}　練習問題: {i}/{m}',
     tutCompleteH: '{n}. {t} 完了', tutCompleteScore: '練習問題 {m}問中 {c}問正解。',
     tutNextLesson: '次のレッスンへ', tutToList: '一覧に戻る',
-    tutFinishLater: '次のレッスンは準備中です。いまは「3枚目の練習」や「3枚目のルール表」で続きを学べます。',
     nextQ: '次の問題', tutResult: '結果を見る',
     L1t: '点数の数え方', L1s: 'A・2〜9・10と絵札・一の位',
     L1p1: 'バカラは、手札の点数を **9** に近づけるゲームです。まずは点数の数え方を覚えましょう。',
@@ -701,7 +735,7 @@ let reviewQueue = [];
 let questionCounter = 0;
 let showTotals = true;    // 手札の下に点数を出すか
 let roundStats = { rounds:0, answers:0, correct:0 };   // 通し練習（勝ち負けの回数は数えない）
-let tutState = { done: [], dismissed: false };          // 入門：終えたレッスンの番号、案内を今後出さないか
+let tutState = { done: [], started: false, dismissed: false };   // 入門：終えたレッスンの番号、始めたか、案内を今後出さないか
 
 // 読み込んだ値を確かめて当てはめる（保存データ・インポートしたファイルで共通）。形が違えば false
 function applyStateObject(s){
@@ -725,7 +759,7 @@ function applyStateObject(s){
   const rs = s.roundStats || {};
   roundStats = { rounds: num(rs.rounds), answers: num(rs.answers), correct: Math.min(num(rs.correct), num(rs.answers)) };
   const ts0 = s.tutorial || {};
-  tutState = { done: Array.isArray(ts0.done) ? [...new Set(ts0.done.filter(i => Number.isInteger(i) && i >= 0 && i < 5))] : [], dismissed: ts0.dismissed === true };
+  tutState = { done: Array.isArray(ts0.done) ? [...new Set(ts0.done.filter(i => Number.isInteger(i) && i >= 0 && i < 5))] : [], started: ts0.started === true, dismissed: ts0.dismissed === true };
   return true;
 }
 function buildStateObject(){
@@ -1159,11 +1193,62 @@ const LESSONS = [
             { kind:'natural', p:[C(2,'club'), C(3,'heart')], b:[C(6,'diamond'), C(13,'spade')] },
             { kind:'winner', p:[C(8,'spade'), C(10,'heart')], b:[C(3,'club'), C(5,'diamond')] },
             { kind:'natural', p:[C(1,'diamond'), C(7,'spade')], b:[C(2,'heart'), C(4,'club')] } ] },
-  { t:'L3t', s:'L3s', soon:true },
-  { t:'L4t', s:'L4s', soon:true },
-  { t:'L5t', s:'L5s', soon:true }
+  { t:'L3t', s:'L3s', pages: [
+      [ { p:'L3p1' }, { p:'L3p2' }, { cards:[C(2,'heart'), C(3,'club')], eq:'L3e1' }, { cards:[C(6,'spade'), C(13,'diamond')], eq:'L3e2' }, { p:'L3p3' } ] ],
+    quiz: [ { kind:'player', p:[C(1,'club'), C(4,'heart')], b:[C(3,'spade'), C(3,'diamond')] },
+            { kind:'player', p:[C(7,'diamond'), C(10,'club')], b:[C(2,'heart'), C(2,'spade')] },
+            { kind:'player', p:[C(9,'spade'), C(5,'heart')], b:[C(8,'club'), C(9,'diamond')] },
+            { kind:'player', p:[C(6,'heart'), C(12,'spade')], b:[C(9,'club'), C(13,'heart')] } ] },
+  { t:'L4t', s:'L4s', pages: [
+      [ { p:'L4p1' }, { p:'L4p2' } ],
+      [ { p:'L4r0' }, { p:'L4r3' }, { p:'L4r4' }, { p:'L4r5' }, { p:'L4r6' }, { p:'L4r7' }, { p:'L4tip' } ] ],
+    quiz: [ { kind:'banker', p:[C(3,'club'), C(3,'heart')], b:[C(2,'spade'), C(3,'diamond')] },
+            { kind:'banker', p:[C(2,'heart'), C(2,'club'), C(8,'spade')], b:[C(1,'diamond'), C(2,'spade')] },
+            { kind:'banker', p:[C(4,'spade'), C(1,'heart'), C(3,'club')], b:[C(4,'diamond'), C(13,'club')] },
+            { kind:'banker', p:[C(13,'club'), C(2,'diamond'), C(9,'heart')], b:[C(5,'spade'), C(11,'heart')] },
+            { kind:'banker', p:[C(3,'diamond'), C(1,'club'), C(7,'spade')], b:[C(6,'heart'), C(10,'diamond')] } ] },
+  { t:'L5t', s:'L5s', pages: [
+      [ { p:'L5p1' }, { board:'BPBBPTBPPBBPBTPPBP' }, { p:'L5p2' } ],
+      [ { p:'L5q1' }, { p:'L5q2' }, { p:'L5q3' } ] ],
+    quiz: [ { kind:'board', seq:'BPBBPTBPBBPP', q:'bdQ1', opts:['n5', 'n6', 'n7'], ans:'n6', why:'bdW1' },
+            { kind:'board', seq:'PBPPTPBBBBB', q:'bdQ2', opts:['same', 'up', 'down'], ans:'same', why:'bdW2' },
+            { kind:'board', seq:'PBPBPBPBPB', q:'bdQ3', opts:['pnext', 'same2'], ans:'same2', why:'bdW3' },
+            { kind:'board', seq:'BPTBBPPBPBTPBBPBPP', q:'bdQ4', opts:['t1', 't10', 't30'], ans:'t10', why:'bdW4' } ] }
 ];
-Object.assign(I18N.ja, { L3t:'プレイヤー側の3枚目', L3s:'0〜5なら引く・6・7なら引かない', L4t:'バンカー側の3枚目', L4s:'プレイヤーの3枚目で決まる・覚え方', L5t:'控除率と「流れ」の誤解', L5s:'どの賭け方も続けるほど減る' });
+Object.assign(I18N.ja, {
+  L3t:'プレイヤー側の3枚目', L3s:'0〜5なら引く・6・7なら引かない',
+  L3p1:'ナチュラルでなければ、まず **プレイヤー側** が3枚目を引くかどうかが決まります。',
+  L3p2:'プレイヤー側の点数が **0〜5なら引く**、**6・7なら引かない**。覚えるのはこれだけです。',
+  L3e1:'5点 → 引く', L3e2:'6点 → 引かない',
+  L3p3:'ただし、どちらかが **ナチュラル**（8か9）のときは、両方とも引きません。',
+  L4t:'バンカー側の3枚目', L4s:'プレイヤーの3枚目で決まる・覚え方',
+  L4p1:'プレイヤー側が **引かなかった** ときは、バンカー側もプレイヤーと同じです。**0〜5なら引く**、6・7なら引かない。',
+  L4p2:'プレイヤー側が **引いた** ときは、バンカー側の点数と **プレイヤーの3枚目の点数** の組み合わせで決まります（次のページ）。',
+  L4r0:'**0〜2**：必ず引く', L4r3:'**3**：プレイヤーの3枚目が **8のときだけ** 引かない', L4r4:'**4**：プレイヤーの3枚目が **2〜7** なら引く',
+  L4r5:'**5**：プレイヤーの3枚目が **4〜7** なら引く', L4r6:'**6**：プレイヤーの3枚目が **6・7** なら引く', L4r7:'**7**：引かない',
+  L4tip:'覚え方：4・5・6は、引く範囲の始まりが **2・4・6** と2つずつ上がり、終わりはいつも **7**。全部の組み合わせは、メニューの「3枚目のルール表」でいつでも見られます。',
+  L5t:'罫線の読み方と「流れ」の誤解', L5s:'結果の記録で次は当てられない・控除率',
+  L5p1:'カジノでは、これまでの勝負の結果を **罫線**（けいせん）という表で見せていることがあります。上から下へ、いっぱいになったら右の列へ、1勝負ずつ記録します。',
+  L5p2:'罫線は **過去の記録** です。ここから次の勝負を当てられるかどうかを、次のページで確かめましょう。',
+  L5q1:'毎回の勝負の結果は、**前の結果に左右されません**。同じ側が何回続いても、交互に出ていても、次の確率はいつもとほぼ同じです（山札の減り方による差はごくわずかで、予想には使えません）。',
+  L5q2:'どの賭け方にも **控除率**（長く続けたときに、平均して失う割合）があります。8デッキでは、バンカー **約1.06%**（勝ったときに5%の手数料）、プレイヤー **約1.24%**、タイ **約14.36%**（8倍払い）。',
+  L5q3:'控除率がある限り、続けるほど結果は平均して減っていきます。罫線の「流れ」や、賭ける額を変えるやり方で、控除率をなくすことはできません。',
+  bdAria:'罫線', bdQ1:'この罫線で、バンカーが勝ったのは何回？', bdQ2:'バンカーが5回続いた。次の勝負でバンカーが勝つ確率は？',
+  bdQ3:'プレイヤーとバンカーが交互に出ている。次の勝負は？', bdQ4:'タイが出るのは、1回の勝負あたり約何%？',
+  bdO_n5:'5回', bdO_n6:'6回', bdO_n7:'7回', bdO_same:'変わらない', bdO_up:'高くなる', bdO_down:'低くなる',
+  bdO_pnext:'交互だから、次はプレイヤーが出やすい', bdO_same2:'いつもと同じ確率で、どちらとも言えない',
+  bdO_t1:'約1%', bdO_t10:'約10%', bdO_t30:'約30%',
+  bdW1:'赤い B の丸を数えると6個。罫線は、上から下へ、いっぱいになったら右の列へ読む。',
+  bdW2:'変わらない（バンカー約45.9%）。前の結果に左右されないので、5回続いたあとでも確率はほとんど変わらない。',
+  bdW3:'どちらとも言えない。交互に出ていても、次の確率はいつもと同じ（バンカー約45.9%・プレイヤー約44.6%・タイ約9.5%）。',
+  bdW4:'約10%（9.5%）。出にくいので、8倍払いでもタイの控除率は約14.36%と、3つの賭け方のうちでいちばん高い。',
+  tutQP:'プレイヤー側は3枚目を引く？', tutQB:'バンカー側は3枚目を引く？',
+  tutAllDone:'入門はこれで終わりです。次は「3枚目の練習」で、ルールを体で覚えましょう。', tutGoThird:'3枚目の練習へ',
+  popFirst:'はじめての方へ', popResume:'入門の続き', popTitle:'バカラ入門',
+  popTextFirst:'ルールと確率を、5つの短いレッスンで学べます（約10分）。メニューの「バカラ入門」からも、いつでも開けます。',
+  popTextResume:'{n}/5 完了。次は「{i}. {t}」です。',
+  popStart:'入門を始める', popContinue:'続きから', popLater:'あとで', popNever:'今後は表示しない'
+});
 let tut = { mode:'list', li:0, page:0, qi:0, correct:0, answered:false };
 
 // 文章を安全に HTML にする（**…** だけ太字にする）
@@ -1202,6 +1287,7 @@ function renderTut(){
     let h = '<h2 class="tut-h">' + (tut.li + 1) + '. ' + t(L.t) + '</h2><div class="tut-card">';
     blocks.forEach(bk => {
       if(bk.p) h += '<p>' + richText(bk.p) + '</p>';
+      else if(bk.board) h += boardHTML(bk.board, 6);
       else h += '<div class="tut-vrow">' + (bk.label ? '<span class="tut-label">' + t(bk.label) + '</span>' : '')
         + '<div class="cards-row">' + bk.cards.map(cardHTML).join('') + '</div>' + (bk.eq ? '<span class="tut-eq">' + t(bk.eq) + '</span>' : '') + '</div>';
     });
@@ -1214,18 +1300,39 @@ function renderTut(){
     const L = LESSONS[tut.li], m = L.quiz.length;
     const nextL = LESSONS.findIndex((x, i) => i > tut.li && !x.soon);
     body.innerHTML = '<h2 class="tut-h">' + t('tutCompleteH', { n: tut.li + 1, t: t(L.t) }) + '</h2><div class="tut-card"><p>'
-      + t('tutCompleteScore', { m, c: tut.correct }) + '</p>' + (nextL < 0 ? '<p>' + t('tutFinishLater') + '</p>' : '') + '</div>';
-    tutFoot(nextL < 0 ? [['list', t('tutToList')]] : [['lesson' + nextL, t('tutNextLesson')]]);
+      + t('tutCompleteScore', { m, c: tut.correct }) + '</p>' + (nextL < 0 ? '<p>' + t('tutAllDone') + '</p>' : '') + '</div>';
+    tutFoot(nextL < 0 ? [['third', t('tutGoThird')]] : [['lesson' + nextL, t('tutNextLesson')]]);
   }
+}
+// 罫線：seq は 'B'・'P'・'T' の並び。cols 列分のマスを描き、空きは薄い丸
+function boardHTML(seq, cols){
+  const n = Math.max(cols * 6, Math.ceil(seq.length / 6) * 6);
+  let h = '<div class="board" role="img" aria-label="' + t('bdAria') + '">';
+  for(let i = 0; i < n; i++){ const c = seq[i]; h += c ? '<i class="' + c.toLowerCase() + '">' + c + '</i>' : '<i></i>'; }
+  return h + '</div><div class="board-legend"><span><i class="b">B</i>' + t('banker') + '</span><span><i class="p">P</i>' + t('player') + '</span><span><i class="t">T</i>' + t('tie') + '</span></div>';
 }
 // 練習問題：答えを出す関数と、ボタン・理由
 function tutQuizInfo(q){
-  const pt = B.handTotal(ranksOf(q.p)), bt = q.b ? B.handTotal(ranksOf(q.b)) : 0;
+  const pt = q.p ? B.handTotal(ranksOf(q.p)) : 0, bt = q.b ? B.handTotal(ranksOf(q.b)) : 0;
   if(q.kind === 'score'){
     const sumText = q.p.map(c => { const v = B.cardValue(c.r); return (c.r === 1 || c.r >= 10) ? v + '（' + rankLabel(c.r) + '）' : String(v); }).join(' + ');
     const sum = q.p.reduce((x, c) => x + B.cardValue(c.r), 0);
     return { q: t('L1Q'), opts: SCORE_CELLS.map(v => [v, v]), ans: String(pt), a: t('points', { n: pt }),
       why: t(sum >= 10 ? 'tutExScore' : 'tutExScoreSmall', { sum: sumText, total: sum, n: pt }) };
+  }
+  if(q.kind === 'board'){
+    const opts = q.opts.map(k => [k, t('bdO_' + k)]);
+    return { q: t(q.q), opts, ans: q.ans, a: t('bdO_' + q.ans), why: t(q.why) };
+  }
+  if(q.kind === 'player' || q.kind === 'banker'){
+    const p2 = B.handTotal(ranksOf(q.p.slice(0, 2)));
+    let r;
+    if(B.isNatural(p2) || B.isNatural(bt)) r = { draw:false, rule:'natural' };
+    else if(q.kind === 'player') r = B.playerRule(p2);
+    else r = B.bankerRule(bt, q.p.length === 3 ? B.cardValue(q.p[2].r) : null);
+    let why = B.ruleText(r.rule, lang);
+    if(q.kind === 'banker' && r.rule !== 'natural') why = (q.p.length === 3 ? t('noteP3', { v: B.cardValue(q.p[2].r) }) : t('noteNoP3')) + '。' + why;
+    return { q: t(q.kind === 'player' ? 'tutQP' : 'tutQB'), opts: [['draw', t('aDraw')], ['stand', t('aStand')]], ans: r.draw ? 'draw' : 'stand', a: t(r.draw ? 'aDraw' : 'aStand'), why };
   }
   if(q.kind === 'natural'){
     const nat = B.isNatural(pt) || B.isNatural(bt);
@@ -1241,19 +1348,24 @@ function renderTutQuiz(){
   const L = LESSONS[tut.li], q = L.quiz[tut.qi], info = tutQuizInfo(q);
   tut.answered = false;
   $('tutSub').textContent = t('tutQuizSub', { n: tut.li + 1, t: t(L.t), i: tut.qi + 1, m: L.quiz.length });
-  const single = !q.b;
+  const bd = q.kind === 'board', single = !bd && !q.b;
   $('tutArea').classList.toggle('single', single);
-  $('tutHandB').style.display = single ? 'none' : '';
+  $('tutHandP').style.display = bd ? 'none' : '';
+  $('tutHandB').style.display = (bd || single) ? 'none' : '';
+  $('tutBoardWrap').style.display = bd ? '' : 'none';
+  if(bd) $('tutBoardWrap').innerHTML = boardHTML(q.seq, 6);
   $('tutLabelP').textContent = t(single ? 'hand' : 'player');
-  const show = (rowId, totalId, cards) => { const r = $(rowId); r.innerHTML = cards.map(cardHTML).join(''); r.dataset.n = cards.length; $(totalId).textContent = t('points', { n: B.handTotal(ranksOf(cards)) }); };
-  show('tutPCards', 'tutPTotal', q.p);
-  if(q.b) show('tutBCards', 'tutBTotal', q.b);
+  const show = (rowId, totalId, cards, slot) => { const r = $(rowId); r.innerHTML = cards.map(cardHTML).join('') + (slot ? '<div class="slot" aria-hidden="true">?</div>' : ''); r.dataset.n = cards.length; $(totalId).textContent = t('points', { n: B.handTotal(ranksOf(cards)) }); };
+  if(!bd) show('tutPCards', 'tutPTotal', q.p, q.kind === 'player');
+  if(q.b) show('tutBCards', 'tutBTotal', q.b, q.kind === 'banker');
   // 点数を答える問題では点数を出さない（答えになるため）
   $('tutArea').classList.toggle('no-total', q.kind === 'score');
   $('tutQ').textContent = info.q;
   const ch = $('tutChoices');
   ch.className = 'choices' + (q.kind === 'score' ? ' choices-score' : '');
-  ch.style.gridTemplateColumns = q.kind === 'score' ? '' : 'repeat(' + info.opts.length + ', 1fr)';
+  // 答えの文字が長いとき（罫線の問題）は1列に並べる
+  const longOpt = info.opts.some(o => String(o[1]).length > 8);
+  ch.style.gridTemplateColumns = q.kind === 'score' ? '' : longOpt ? '1fr' : 'repeat(' + info.opts.length + ', 1fr)';
   ch.innerHTML = info.opts.map(([k, label]) => '<button type="button" class="choice" data-tans="' + k + '">' + label + '</button>').join('');
   requestAnimationFrame(fitCards);
 }
@@ -1278,7 +1390,33 @@ function tutAdvance(){
   saveState();
   tut.mode = 'done'; renderTut();
 }
-function startLesson(i){ tut = { mode:'page', li:i, page:0, qi:0, correct:0, answered:false }; renderTut(); }
+function startLesson(i){
+  if(!tutState.started){ tutState.started = true; saveState(); }
+  tut = { mode:'page', li:i, page:0, qi:0, correct:0, answered:false };
+  if(currentView !== 'tut') showView('tut');
+  renderTut();
+}
+// 入門の案内（アプリを開いたときだけ。背景は暗くせず、外を押したら閉じるだけ）
+let tutPopMode = null;   // 'first'／'resume'
+const tutNextIdx = () => LESSONS.findIndex((L, i) => !tutState.done.includes(i));
+function showTutPop(){
+  const nx = tutNextIdx();
+  if(tutState.dismissed || nx < 0) return;
+  if(tutState.started) tutPopMode = 'resume';
+  else if(tutState.done.length === 0) tutPopMode = 'first';
+  else return;
+  const resume = tutPopMode === 'resume';
+  $('tutPopBadge').textContent = t(resume ? 'popResume' : 'popFirst');
+  $('tutPopTitle').textContent = t('popTitle');
+  $('tutPopText').textContent = resume ? t('popTextResume', { n: tutState.done.length, i: nx + 1, t: t(LESSONS[nx].t) }) : t('popTextFirst');
+  $('tutPopStart').textContent = t(resume ? 'popContinue' : 'popStart');
+  $('tutPop').classList.add('show');
+}
+function hideTutPop(){ $('tutPop').classList.remove('show'); }
+$('tutPopStart').addEventListener('click', () => { hideTutPop(); if(tutPopMode === 'resume') startLesson(tutNextIdx()); else openTutorial(); });
+$('tutPopClose').addEventListener('click', hideTutPop);   // ［あとで］：今回だけ閉じる（次に開いたときにまた出る）
+$('tutPopNever').addEventListener('click', () => { tutState.dismissed = true; saveState(); hideTutPop(); });
+$('tutPop').addEventListener('click', e => { if(!e.target.closest('.tut-pop-box')) hideTutPop(); });
 $('tutBody').addEventListener('click', e => { const b = e.target.closest('[data-li]'); if(b && !b.disabled) startLesson(+b.dataset.li); });
 $('tutFoot').addEventListener('click', e => {
   const b = e.target.closest('[data-tut]'); if(!b) return;
@@ -1286,6 +1424,7 @@ $('tutFoot').addEventListener('click', e => {
   if(k === 'menu') showView('menu');
   else if(k === 'list'){ tut.mode = 'list'; renderTut(); }
   else if(k.startsWith('lesson')) startLesson(+k.slice(6));
+  else if(k === 'third') startPractice('third');
   else if(k === 'next'){
     const L = LESSONS[tut.li];
     if(tut.page < L.pages.length - 1){ tut.page++; renderTut(); }
@@ -1611,7 +1750,7 @@ function deleteRecords(){
   statTotal = statCorrect = currentStreak = bestStreak = questionCounter = 0;
   categoryStats = {}; cellStats = {}; reviewQueue = [];
   roundStats = { rounds:0, answers:0, correct:0 };
-  tutState = { done: [], dismissed: tutState.dismissed };   // 「今後は表示しない」は本人が選んだ設定なので残す
+  tutState = { done: [], started: false, dismissed: tutState.dismissed };   // 「今後は表示しない」は本人が選んだ設定なので残す
   saveState(); location.reload();
 }
 
@@ -1683,6 +1822,8 @@ applyI18n();
 applyTextScale();
 applyShowTotals();
 renderMenu();
+// 入門の案内：アプリを開いたときだけ、描き終わってから出す（すぐに出すとちらつく）
+setTimeout(() => { if(currentView === 'menu') showTutPop(); }, 400);
 </script>
 </body>
 </html>
