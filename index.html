@@ -56,6 +56,7 @@
   .menu-buttons{display:flex;flex-direction:column;gap:10px}
   .menu-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:72px;padding:15px 12px;border-radius:16px;font-size:0.9rem;background:var(--btn-strong);border:1px solid var(--btn-strong-line)}
   .menu-btn.secondary{background:var(--panel);border-color:var(--line)}
+  .menu-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .menu-btn-sub{font-size:0.75rem;color:var(--sub);margin-top:4px}
   .disclaimer{font-size:0.75rem;color:var(--sub);line-height:1.6;margin:18px 0 0;padding:0 8px;font-size:calc(0.75rem * var(--ts))}
 
@@ -88,6 +89,11 @@
   .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .choice{min-height:52px;border-radius:14px;padding:10px 4px;font-size:0.9rem;background:var(--btn);border:1px solid var(--btn-line)}
   .choice:disabled{cursor:default}
+  /* 点数の練習：答えは0〜9の10個（5個×2段） */
+  .choices-score{grid-template-columns:repeat(5,1fr);gap:8px}
+  .choices-score .choice{min-height:48px;padding:8px 0}
+  .table-area.single{--card-max:min(calc(var(--vh) * 22), 150px)}
+  .table-area.single .total-badge{display:none}
   .kbd-hint{display:none;text-align:center;font-size:0.75rem;color:var(--sub);margin-top:10px}
   @media (hover:hover) and (pointer:fine){ .kbd-hint{display:block} }
 
@@ -168,6 +174,8 @@
     .qa{margin-top:0;padding-top:0}
     .question-text{font-size:min(calc(0.85rem * var(--ts)), 0.9rem)}
     .choices{grid-template-columns:1fr}
+    .choices-score{grid-template-columns:repeat(5,1fr)}
+    .table-area.single{--card-max:min(calc(var(--vh) * 100 - 150px), 130px);grid-template-columns:1fr minmax(240px, 1fr)}
     .modal-box{max-width:520px;border-radius:22px 22px 0 0}
     .btn-row,.close-btn{max-width:520px;margin:0 auto}
     #settingsModal .modal-box{max-height:calc(var(--vh) * 96)}
@@ -189,6 +197,7 @@
     <div class="stat-sub">
       <span><span data-i18n="sPlayer">プレイヤー側</span> <b id="menuRatePlayer">-</b></span>
       <span><span data-i18n="sBanker">バンカー側</span> <b id="menuRateBanker">-</b></span>
+      <span><span data-i18n="sScore">点数</span> <b id="menuRateScore">-</b></span>
     </div>
   </div>
   <div class="menu-buttons">
@@ -196,22 +205,28 @@
       <span data-i18n="mThird">3枚目の練習</span>
       <span class="menu-btn-sub" data-i18n="mThirdSub">3枚目を引くかどうかを答える</span>
     </button>
-    <button type="button" class="menu-btn secondary" id="btnGoReview">
-      <span data-i18n="mReview">復習</span>
-      <span class="menu-btn-sub" id="btnReviewSub"></span>
-    </button>
+    <div class="menu-row">
+      <button type="button" class="menu-btn secondary" id="btnGoScore">
+        <span data-i18n="mScore">点数の練習</span>
+        <span class="menu-btn-sub" data-i18n="mScoreSub">カードの点数を答える</span>
+      </button>
+      <button type="button" class="menu-btn secondary" id="btnGoReview">
+        <span data-i18n="mReview">復習</span>
+        <span class="menu-btn-sub" id="btnReviewSub"></span>
+      </button>
+    </div>
   </div>
   <p class="disclaimer" data-i18n="disclaimer">当サイトは、バカラのルールと確率を学ぶための学習サイトです。実際の金銭を賭けるギャンブルを勧めるものではありません。どの賭け方にも控除率があり、続けるほど損をする仕組みです。</p>
 </div>
 
 <!-- 3枚目の練習・復習（同じ画面を使う） -->
-<div class="view" id="thirdView">
+<div class="view" id="practiceView">
   <div class="play-header">
-    <button type="button" class="back-btn" id="backFromThird" data-i18n="menu">メニュー</button>
+    <button type="button" class="back-btn" id="backFromPractice" data-i18n="menu">メニュー</button>
     <button type="button" class="settings-chip" id="openSettingsSheet"><svg class="gear-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-i18n="mSettings">設定</span></button>
     <span class="mode-badge" id="modeBadge"></span>
   </div>
-  <div class="stats" id="thirdStats">
+  <div class="stats" id="practiceStats">
     <span><span data-i18n="sTotal">出題数</span>: <b id="statTotal">0</b></span>
     <span><span data-i18n="sRate">正答率</span>: <b id="statRate">-</b></span>
     <span><span data-i18n="sStreak">連続正解</span>: <b id="statStreak">0</b></span>
@@ -220,7 +235,7 @@
 
   <div class="table-area" id="tableArea">
     <div class="hand" id="handPlayer">
-      <div class="row-label" data-i18n="player">プレイヤー</div>
+      <div class="row-label" id="playerLabel"></div>
       <div class="cards-row" id="playerCards"></div>
       <div class="total-badge" id="playerTotal"></div>
     </div>
@@ -231,11 +246,15 @@
     </div>
     <div class="qa">
       <div class="question-text" id="questionText"></div>
-      <div class="choices">
-        <button type="button" class="choice" data-draw="1" data-i18n="aDraw">引く</button>
-        <button type="button" class="choice" data-draw="0" data-i18n="aStand">引かない</button>
+      <div class="choices" id="choicesThird">
+        <button type="button" class="choice" data-ans="draw" data-i18n="aDraw">引く</button>
+        <button type="button" class="choice" data-ans="stand" data-i18n="aStand">引かない</button>
       </div>
-      <div class="kbd-hint" data-i18n="kbd">キーボード: 1 引く / 2 引かない / Enter 次へ</div>
+      <div class="choices choices-score" id="choicesScore">
+        <button type="button" class="choice" data-ans="0">0</button><button type="button" class="choice" data-ans="1">1</button><button type="button" class="choice" data-ans="2">2</button><button type="button" class="choice" data-ans="3">3</button><button type="button" class="choice" data-ans="4">4</button>
+        <button type="button" class="choice" data-ans="5">5</button><button type="button" class="choice" data-ans="6">6</button><button type="button" class="choice" data-ans="7">7</button><button type="button" class="choice" data-ans="8">8</button><button type="button" class="choice" data-ans="9">9</button>
+      </div>
+      <div class="kbd-hint" id="kbdHint"></div>
     </div>
   </div>
 
@@ -360,6 +379,13 @@ const I18N = {
     reviewNone: '復習待ちの問題はありません。',
     reviewAuto: '間違えた問題はここに自動的に追加されます。',
     reviewAgain: 'もう一度復習する', startThird: '3枚目の練習を始める',
+    mScore: '点数の練習', mScoreSub: 'カードの点数を答える', sScore: '点数',
+    hand: '手札', qScore: 'この手札の点数は？',
+    kbdScore: 'キーボード: 0〜9 点数 / Enter 次へ',
+    scoreHand: '手札: {c}',
+    scoreCalc: '{sum} = {total} → 一の位の {n} が点数。',
+    scoreCalcSmall: '{sum} = {total} なので、そのまま {n} が点数。',
+    scoreRule: '10・J・Q・K は 0、A は 1、2〜9 はそのままの数で数え、合計の一の位が点数になる。',
     mSettings: '設定', close: '閉じる', on: 'オン', off: 'オフ',
     dispTitle: '表示', tsLabel: '文字の大きさ', tsSmall: '文字を小さく', tsLarge: '文字を大きく',
     tsNote: '説明・問題文などの文章が、選んだ大きさになります（ボタンや見出しの大きさは変わりません）。',
@@ -436,7 +462,7 @@ function applyStateObject(s){
     const out = {};
     if(o && typeof o === 'object') Object.keys(o).forEach(k => {
       const v = o[k];
-      if(/^(player|banker)(\|[0-9a-z|]+)?$/.test(k) && v && typeof v === 'object') out[k] = { total: num(v.total), correct: Math.min(num(v.correct), num(v.total)) };
+      if(/^(player|banker|score2|score3)(\|[0-9a-z|]+)?$/.test(k) && v && typeof v === 'object') out[k] = { total: num(v.total), correct: Math.min(num(v.correct), num(v.total)) };
     });
     return out;
   };
@@ -515,6 +541,22 @@ function genQuestion(){
   return { cat, cell, p, b };
 }
 
+// 点数の練習：q = { kind:'score', cat:'score2'|'score3', cell:'点数0〜9', cards:[カード] }
+const SCORE_CATS = ['score2', 'score3'];
+const SCORE_CELLS = ['0','1','2','3','4','5','6','7','8','9'];
+function genScoreQuestion(){
+  const cat = pickWeighted(SCORE_CATS, SCORE_CATS.map(weightForCategory));
+  const cell = pickWeighted(SCORE_CELLS, SCORE_CELLS.map(c => weightForCell(cat, c)));
+  const cards = cat === 'score2' ? twoCardsTotal(+cell) : (() => {
+    const a = makeCard(randInt(1, 13)), b = makeCard(randInt(1, 13));
+    return [a, b, cardOfValue((+cell - B.cardValue(a.r) - B.cardValue(b.r) + 20) % 10)];
+  })();
+  // 最後のカードで点数を合わせているので、並びをランダムにする（いつも最後が決め手にならないように）
+  for(let i = cards.length - 1; i > 0; i--){ const j = randInt(0, i); [cards[i], cards[j]] = [cards[j], cards[i]]; }
+  return { kind:'score', cat, cell, cards };
+}
+const isScore = q => !!q && q.kind === 'score';
+
 // 正解と理由（判定は baccarat.js）
 function judge(q){
   const pt = B.handTotal(ranksOf(q.p.slice(0, 2))), bt = B.handTotal(ranksOf(q.b));
@@ -534,7 +576,11 @@ let answered = false;
 function dayStartAfter(n){ const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + n); return d.getTime(); }
 function validCard(c){ return c && Number.isInteger(c.r) && c.r >= 1 && c.r <= 13 && SUITS.some(s => s.name === c.s); }
 function validQuestion(q){
-  return q && (q.cat === 'player' || q.cat === 'banker') && typeof q.cell === 'string'
+  if(q && q.kind === 'score'){
+    const n = q.cat === 'score2' ? 2 : q.cat === 'score3' ? 3 : 0;
+    return n > 0 && SCORE_CELLS.includes(q.cell) && Array.isArray(q.cards) && q.cards.length === n && q.cards.every(validCard);
+  }
+  return q && !q.kind && (q.cat === 'player' || q.cat === 'banker') && typeof q.cell === 'string'
     && Array.isArray(q.p) && Array.isArray(q.b) && q.p.length >= 2 && q.p.length <= 3 && q.b.length === 2
     && q.p.every(validCard) && q.b.every(validCard);
 }
@@ -604,6 +650,8 @@ function renderMenu(){
   const cr = c => { const s = categoryStats[c]; return s ? pct(s.correct, s.total) : '-'; };
   $('menuRatePlayer').textContent = cr('player');
   $('menuRateBanker').textContent = cr('banker');
+  const sc = ['score2', 'score3'].reduce((a, c) => { const s = categoryStats[c]; if(s){ a.t += s.total; a.c += s.correct; } return a; }, { t:0, c:0 });
+  $('menuRateScore').textContent = pct(sc.c, sc.t);
   $('btnReviewSub').textContent = t('reviewSub', { n: todayCount() });
 }
 function renderStats(){
@@ -613,11 +661,15 @@ function renderStats(){
   $('statReview').textContent = todayCount();
 }
 
-function startThird(review){
+// mode：'third'（3枚目の練習）／'score'（点数の練習）／'review'（復習。両方の問題が出る）
+let practiceMode = 'third';
+function startPractice(mode){
+  practiceMode = mode;
+  const review = mode === 'review';
   isReviewMode = review;
-  $('modeBadge').textContent = t(review ? 'mReview' : 'mThird');
+  $('modeBadge').textContent = t(review ? 'mReview' : mode === 'score' ? 'mScore' : 'mThird');
   if(review){ reviewSession = todayItemsSorted(); reviewSessionTotal = 0; reviewSessionCorrect = 0; }
-  showView('third');
+  showView('practice');
   nextQuestion();
 }
 
@@ -631,8 +683,10 @@ function nextQuestion(){
     if(!item){ showReviewEmpty(); return; }
     currentItem = { question: item.question, refItem: item };
   } else {
-    const due = dueItemsSorted()[0];
-    currentItem = due ? { question: due.question, refItem: due } : { question: genQuestion(), refItem: null };
+    // 練習中は、同じ練習の問題だけを出し直す（点数の練習に3枚目の問題が混ざらないように）
+    const due = dueItemsSorted().find(it => isScore(it.question) === (practiceMode === 'score'));
+    currentItem = due ? { question: due.question, refItem: due }
+      : { question: practiceMode === 'score' ? genScoreQuestion() : genQuestion(), refItem: null };
   }
   renderQuestion();
   saveState();
@@ -645,13 +699,25 @@ function renderHand(rowId, totalId, cards, slot){
   $(totalId).textContent = t('points', { n: B.handTotal(ranksOf(cards)) });
 }
 function renderQuestion(){
-  const q = currentItem.question;
+  const q = currentItem.question, score = isScore(q);
   answered = false;
-  $('tableArea').style.display = '';
+  const ta = $('tableArea');
+  ta.style.display = '';
+  ta.classList.toggle('single', score);
   $('reviewEmpty').classList.remove('show');
-  renderHand('playerCards', 'playerTotal', q.p, q.cat === 'player');
-  renderHand('bankerCards', 'bankerTotal', q.b, q.cat === 'banker');
-  $('questionText').textContent = t(q.cat === 'player' ? 'qPlayer' : 'qBanker');
+  $('handBanker').style.display = score ? 'none' : '';
+  $('choicesThird').style.display = score ? 'none' : '';
+  $('choicesScore').style.display = score ? '' : 'none';
+  $('kbdHint').textContent = t(score ? 'kbdScore' : 'kbd');
+  $('playerLabel').textContent = t(score ? 'hand' : 'player');
+  if(score){
+    renderHand('playerCards', 'playerTotal', q.cards, false);
+    $('questionText').textContent = t('qScore');
+  } else {
+    renderHand('playerCards', 'playerTotal', q.p, q.cat === 'player');
+    renderHand('bankerCards', 'bankerTotal', q.b, q.cat === 'banker');
+    $('questionText').textContent = t(q.cat === 'player' ? 'qPlayer' : 'qBanker');
+  }
   document.querySelectorAll('.choice').forEach(b => { b.disabled = false; });
   renderStats();
   requestAnimationFrame(fitCards);
@@ -668,11 +734,16 @@ function record(q, ok){
   ce.total++; if(ok) ce.correct++;
 }
 
-function answer(draw){
-  if(answered || currentView !== 'third' || !currentItem) return;
+// ans：3枚目の練習は 'draw'／'stand'、点数の練習は '0'〜'9'
+function answer(ans){
+  if(answered || currentView !== 'practice' || !currentItem) return;
+  const q = currentItem.question, score = isScore(q);
+  if(score !== /^\d$/.test(ans)) return;   // 今の問題で使わない答えは無視
   answered = true;
   document.querySelectorAll('.choice').forEach(b => { b.disabled = true; });
-  const q = currentItem.question, j = judge(q), ok = (draw === j.draw);
+  const j = score ? null : judge(q);
+  const total = score ? B.handTotal(ranksOf(q.cards)) : 0;
+  const ok = score ? (+ans === total) : ((ans === 'draw') === j.draw);
   record(q, ok);
   if(isReviewMode){ reviewSessionTotal++; if(ok) reviewSessionCorrect++; }
   let reviewMsg = '';
@@ -681,17 +752,26 @@ function answer(draw){
   saveState();
   renderStats();
 
-  const a = t(j.draw ? 'aDraw' : 'aStand');
+  const a = score ? t('points', { n: total }) : t(j.draw ? 'aDraw' : 'aStand');
   const r = $('modalResult');
   r.className = 'modal-result ' + (ok ? 'correct' : 'wrong');
   r.textContent = t(ok ? 'correct' : 'wrong', { a });
   const lbl = cards => cards.map(c => rankLabel(c.r)).join('・');
-  $('modalHand').textContent = t('handLine', {
-    pt: B.handTotal(ranksOf(q.p)), pc: lbl(q.p), bt: B.handTotal(ranksOf(q.b)), bc: lbl(q.b)
-  });
-  $('modalExplain').textContent = B.ruleText(j.rule, lang);
   const notes = [];
-  if(q.cat === 'banker' && j.rule !== 'natural') notes.push(q.p.length === 3 ? t('noteP3', { v: B.cardValue(q.p[2].r) }) : t('noteNoP3'));
+  if(score){
+    $('modalHand').textContent = t('scoreHand', { c: lbl(q.cards) });
+    // 例：7 + 0（K）+ 8 = 15 → 一の位の 5 が点数
+    const sumText = q.cards.map(c => { const v = B.cardValue(c.r); return (c.r === 1 || c.r >= 10) ? v + '（' + rankLabel(c.r) + '）' : String(v); }).join(' + ');
+    const sum = q.cards.reduce((x, c) => x + B.cardValue(c.r), 0);
+    $('modalExplain').textContent = t(sum >= 10 ? 'scoreCalc' : 'scoreCalcSmall', { sum: sumText, total: sum, n: total });
+    notes.push(t('scoreRule'));
+  } else {
+    $('modalHand').textContent = t('handLine', {
+      pt: B.handTotal(ranksOf(q.p)), pc: lbl(q.p), bt: B.handTotal(ranksOf(q.b)), bc: lbl(q.b)
+    });
+    $('modalExplain').textContent = B.ruleText(j.rule, lang);
+  }
+  if(!score && q.cat === 'banker' && j.rule !== 'natural') notes.push(q.p.length === 3 ? t('noteP3', { v: B.cardValue(q.p[2].r) }) : t('noteNoP3'));
   if(reviewMsg) notes.push(reviewMsg);
   const note = $('modalNote');
   note.textContent = '';
@@ -742,7 +822,7 @@ function lockStatsRows(){
 function fitCards(){
   lockStatsRows();
   const ta = $('tableArea');
-  if(currentView !== 'third' || ta.style.display === 'none') return;
+  if(currentView !== 'practice' || ta.style.display === 'none') return;
   const hands = [...ta.querySelectorAll('.hand')];
   hands.forEach(h => h.style.removeProperty('--card-h'));
   ta.querySelectorAll('.cards-row').forEach(r => r.style.removeProperty('--ov'));
@@ -759,7 +839,7 @@ function fitCards(){
       .reduce((s, k) => s + k.scrollHeight + parseFloat(getComputedStyle(k).marginTop === 'auto' ? 0 : getComputedStyle(k).marginTop || 0), 0) - inner;
   }
   if(over > 0.5){
-    const n = FIT_LAND.matches ? 1 : hands.length;
+    const n = FIT_LAND.matches ? 1 : hands.filter(h => h.style.display !== 'none').length;
     const h = Math.max(FIT_LAND.matches ? CARD_MIN_LAND : CARD_MIN_PORTRAIT, Math.floor(cardH() - over / n - 2));
     hands.forEach(x => x.style.setProperty('--card-h', h + 'px'));
   }
@@ -850,9 +930,10 @@ function deleteRecords(){
 }
 
 // ---------- 操作 ----------
-$('btnGoThird').addEventListener('click', () => startThird(false));
-$('btnGoReview').addEventListener('click', () => startThird(true));
-$('backFromThird').addEventListener('click', () => showView('menu'));
+$('btnGoThird').addEventListener('click', () => startPractice('third'));
+$('btnGoScore').addEventListener('click', () => startPractice('score'));
+$('btnGoReview').addEventListener('click', () => startPractice('review'));
+$('backFromPractice').addEventListener('click', () => showView('menu'));
 $('btnGoSettings').addEventListener('click', () => showView('settings'));
 $('backFromSettings').addEventListener('click', () => showView('menu'));
 $('openSettingsSheet').addEventListener('click', openSettingsSheet);
@@ -871,13 +952,15 @@ $('importBtn').addEventListener('click', () => $('importFile').click());
 $('importFile').addEventListener('change', e => { const f = e.target.files[0]; if(f) importProgress(f); e.target.value = ''; });
 $('deleteBtn').addEventListener('click', deleteRecords);
 document.querySelectorAll('[data-go-menu]').forEach(b => b.addEventListener('click', () => showView('menu')));
-document.querySelectorAll('.choice').forEach(b => b.addEventListener('click', () => answer(b.dataset.draw === '1')));
+document.querySelectorAll('.choice').forEach(b => b.addEventListener('click', () => answer(b.dataset.ans)));
 $('nextBtn').addEventListener('click', nextQuestion);
-$('reviewEmptyMainBtn').addEventListener('click', e => startThird(e.currentTarget.dataset.go === 'review'));
+$('reviewEmptyMainBtn').addEventListener('click', e => startPractice(e.currentTarget.dataset.go));
 document.addEventListener('keydown', e => {
-  if(currentView !== 'third' || $('settingsModal').classList.contains('show')) return;
-  if(e.key === '1') answer(true);
-  else if(e.key === '2') answer(false);
+  if(currentView !== 'practice' || $('settingsModal').classList.contains('show')) return;
+  const score = !!currentItem && isScore(currentItem.question);
+  if(score && /^\d$/.test(e.key)) answer(e.key);
+  else if(!score && e.key === '1') answer('draw');
+  else if(!score && e.key === '2') answer('stand');
   else if(e.key === 'Enter' && $('resultModal').classList.contains('show')){ e.preventDefault(); nextQuestion(); }
 });
 const onResize = () => { setVh(); requestAnimationFrame(fitCards); };
