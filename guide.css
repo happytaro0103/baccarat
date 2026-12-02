@@ -237,3 +237,8 @@ main h1, main h2, main h3, dl.glossary dt, details.series .series-title{ color:#
 header.site .tut-prog{ display:flex; gap:5px; }
 header.site .tut-prog i{ width:18px; height:5px; border-radius:3px; background:rgba(255,255,255,0.18); }
 header.site .tut-prog i.d{ background:var(--link); }
+
+/* ===== バカラ版の追加 ===== */
+/* 3枚目のルール表は11列あるので、文字を大きくしても表のマスは上限で止め、幅320pxでも横にはみ出さないようにする */
+table.bs-chart{ font-size:min(calc(0.78rem * var(--ts)), 0.82rem); }
+@media (max-width:420px){ table.bs-chart{ font-size:min(calc(0.7rem * var(--ts)), 0.72rem); } }
