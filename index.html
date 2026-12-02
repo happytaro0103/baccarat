@@ -162,6 +162,8 @@
     #roundArea,#tableArea:not(.single),#tutArea:not(.single):not(.board-q){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:8px;--card-max:min(calc(var(--vh) * 16), 104px)}
     #roundArea > .hand,#tableArea:not(.single) > .hand,#tutArea:not(.single):not(.board-q) > .hand{margin:0;align-self:center;min-width:0}
     #roundArea > .qa,#tableArea:not(.single) > .qa,#tutArea:not(.single):not(.board-q) > .qa{grid-column:1 / -1}
+    /* 左右に並べたときは重なりを深くする（1枚ごとにカードの高さの0.3ずつ右へ。左上の数字とマークは見える）。半分の幅でもカードを大きくするため */
+    #roundArea .card + .card:not(.slot-card),#tableArea:not(.single) .card + .card:not(.slot-card),#tutArea:not(.single):not(.board-q) .card + .card:not(.slot-card){margin-left:var(--ov, calc(var(--ch) * -0.4))}
   }
   /* 通し練習：上から「間違いの表示・結果」「問い・まとめ」「ボタン」。高さは先に確保して、カードを動かさない */
   .round-msg{text-align:center;font-size:min(calc(0.75rem * var(--ts)), 0.95rem);line-height:1.5;margin:0 0 6px}
@@ -1519,9 +1521,9 @@ function fitCards(){
   // 縦画面で手札を左右に並べているとき（通し練習・3枚目の練習・入門）：高いほうの手札＋その下の問題とボタン
   const duo = !FIT_LAND.matches && currentView !== 'live' && getComputedStyle(ta).display === 'grid';
   if(duo){
-    // 勝負の途中でカードの大きさが変わらないよう、いちばん横に長い形（2枚＋3枚目の点線の枠＝カード幅0.7×3 − 重なり22px ＋ 間8px）が半分の幅に入る大きさを先に上限にする
+    // 勝負の途中でカードの大きさが変わらないよう、いちばん横に長い形（2枚＋3枚目の点線の枠＝0.7 ＋ 0.3 ＋ 間8px ＋ 0.7）が半分の幅に入る大きさを先に上限にする
     const hw = Math.min(...hands.filter(h => h.style.display !== 'none').map(h => h.clientWidth)) - 4;
-    const cap = Math.floor((hw + 14) / 2.1);
+    const cap = Math.floor((hw - 8) / 1.7);
     if(cardH() > cap){ hands.forEach(x => x.style.setProperty('--card-h', Math.max(CARD_MIN_PORTRAIT, cap) + 'px')); }
     over = Math.max(...hands.filter(h => h.style.display !== 'none').map(h => h.scrollHeight))
       + [...ta.children].filter(k => !k.classList.contains('hand') && getComputedStyle(k).display !== 'none').reduce((s, k) => s + k.scrollHeight, 0) - inner;
