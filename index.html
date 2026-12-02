@@ -114,6 +114,46 @@
   .modal-explain{background:var(--panel);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:calc(0.85rem * var(--ts));line-height:1.6}
   .modal-note{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:calc(0.75rem * var(--ts));color:var(--sub)}
 
+  /* ===== 歯車（設定）：絵文字は端末で絵が変わるので線画の SVG ===== */
+  .gear-ico{width:1.15em;height:1.15em;display:block}
+  .menu-top{display:flex;justify-content:flex-end;margin-bottom:6px}
+  .menu-gear{width:40px;height:40px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:0;font-size:1rem}
+  .settings-chip{grid-column:2;display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:0.75rem}
+
+  /* ===== 設定（設定画面と、練習中の設定の小窓で同じ部品を使う） ===== */
+  #settingsView .settings-scroll{flex:1;min-height:0;overflow-y:auto;padding:6px 4px 24px}
+  .settings-title{font-size:0.75rem;color:var(--sub);margin:14px 4px 6px}
+  .settings-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:4px 14px}
+  .rule-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0}
+  .rule-row + .rule-note{padding-top:0}
+  .rule-label{font-size:0.85rem}
+  .rule-note{margin:0;padding:0 0 10px;font-size:calc(0.75rem * var(--ts));line-height:1.55;color:var(--sub)}
+  .sep{border-top:1px solid var(--line)}
+  .toggle-group{display:flex;gap:4px;padding:3px;border-radius:10px;background:rgba(0,0,0,0.22);margin-left:auto}
+  .toggle-btn{font-size:0.85rem;padding:5px 12px;border-radius:8px;border:0;background:transparent;color:var(--sub)}
+  .toggle-btn.active{background:#f4f1e8;color:#123d2f}
+  .ts-control{display:flex;align-items:center;gap:2px;padding:3px;border-radius:10px;background:rgba(0,0,0,0.22);margin-left:auto}
+  .ts-step{font-size:0.85rem;padding:6px 12px;border-radius:8px;border:0;background:transparent}
+  .ts-step:disabled{opacity:0.35;cursor:default}
+  .ts-value{font-size:0.85rem;min-width:3.2em;text-align:center}
+  .settings-defaults{text-align:center;margin:16px 0 4px}
+  .text-link{font-size:0.85rem;color:var(--link);background:none;border:0;padding:6px 10px}
+  .data-btns{display:flex;justify-content:flex-end;gap:8px;margin:0 0 12px}
+  .data-btn{font-size:0.85rem;padding:9px 16px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+  .data-btn.danger{color:var(--danger);border-color:rgba(240,138,134,0.6)}
+
+  /* 練習中の設定の小窓：外を押したら閉じるだけ */
+  .sheet-title{text-align:center;font-size:1rem;font-weight:bold;margin:0 0 4px}
+  #settingsModal .modal-scroll{padding-bottom:12px}
+  #settingsModal .settings-title:first-child{margin-top:6px}
+  .close-btn{width:100%;min-height:52px;border-radius:14px;font-size:0.9rem;background:#2f5e50;border:1px solid var(--btn-strong-line)}
+
+  /* 点数の表示をオフにしたとき：場所は残し（カードの位置を変えない）、文字だけ消す */
+  body.hide-totals .total-badge{visibility:hidden}
+
+  /* ===== 幅340px以下：設定の選択ボタンだけ小さく ===== */
+  @media (max-width:340px){ .toggle-btn,.ts-step,.ts-value{font-size:0.75rem} }
+
   /* ===== 高さの低い縦画面（iPhone SE など） ===== */
   @media (orientation:portrait) and (max-height:700px){
     .question-text{font-size:min(calc(0.85rem * var(--ts)), 1rem);margin-bottom:8px}
@@ -129,7 +169,8 @@
     .question-text{font-size:min(calc(0.85rem * var(--ts)), 0.9rem)}
     .choices{grid-template-columns:1fr}
     .modal-box{max-width:520px;border-radius:22px 22px 0 0}
-    .btn-row{max-width:520px;margin:0 auto}
+    .btn-row,.close-btn{max-width:520px;margin:0 auto}
+    #settingsModal .modal-box{max-height:calc(var(--vh) * 96)}
   }
 </style>
 </head>
@@ -138,6 +179,7 @@
 
 <!-- メニュー -->
 <div class="view active" id="menuView">
+  <div class="menu-top"><button type="button" class="menu-gear" id="btnGoSettings" aria-label="設定" data-i18n-label="mSettings"><svg class="gear-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
   <div class="stat-card">
     <div class="stat-main">
       <div class="stat"><b id="menuStatTotal">0</b><span data-i18n="sTotal">出題数</span></div>
@@ -166,6 +208,7 @@
 <div class="view" id="thirdView">
   <div class="play-header">
     <button type="button" class="back-btn" id="backFromThird" data-i18n="menu">メニュー</button>
+    <button type="button" class="settings-chip" id="openSettingsSheet"><svg class="gear-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-i18n="mSettings">設定</span></button>
     <span class="mode-badge" id="modeBadge"></span>
   </div>
   <div class="stats" id="thirdStats">
@@ -202,6 +245,68 @@
       <button type="button" class="btn-menu" data-go-menu data-i18n="menu">メニュー</button>
       <button type="button" class="next-btn" id="reviewEmptyMainBtn"></button>
     </div>
+  </div>
+</div>
+
+<!-- 設定 -->
+<div class="view" id="settingsView">
+  <div class="play-header">
+    <button type="button" class="back-btn" id="backFromSettings" data-i18n="menu">メニュー</button>
+    <span class="mode-badge" data-i18n="mSettings">設定</span>
+  </div>
+  <div class="settings-scroll">
+    <div class="settings-title" data-i18n="dispTitle">表示</div>
+    <!-- 表示の欄と「初期値に戻す」は、練習中の設定の小窓に移して表示する（同じ部品を2つ作らない） -->
+    <div id="dispHome"><div id="dispBlock">
+      <div class="settings-card">
+        <div class="rule-row">
+          <span class="rule-label" data-i18n="tsLabel">文字の大きさ</span>
+          <div class="ts-control" role="group">
+            <button type="button" class="ts-step" data-ts="-1" aria-label="文字を小さく" data-i18n-label="tsSmall">A<span aria-hidden="true">−</span></button>
+            <span class="ts-value" id="tsValue">100%</span>
+            <button type="button" class="ts-step" data-ts="1" aria-label="文字を大きく" data-i18n-label="tsLarge">A<span aria-hidden="true">+</span></button>
+          </div>
+        </div>
+        <p class="rule-note" data-i18n="tsNote">説明・問題文などの文章が、選んだ大きさになります（ボタンや見出しの大きさは変わりません）。</p>
+        <div class="sep"></div>
+        <div class="rule-row">
+          <span class="rule-label" data-i18n="totLabel">点数を表示</span>
+          <div class="toggle-group">
+            <button type="button" class="toggle-btn" data-tot="on" data-i18n="on">オン</button>
+            <button type="button" class="toggle-btn" data-tot="off" data-i18n="off">オフ</button>
+          </div>
+        </div>
+        <p class="rule-note" data-i18n="totNote">手札の下に点数（合計の一の位）を出します。オフにすると、自分で点数を数えながら答える練習になります。</p>
+      </div>
+      <div class="settings-defaults"><button type="button" class="text-link" id="resetSettingsBtn" data-i18n="resetSettings">設定を初期値に戻す</button></div>
+    </div></div>
+
+    <div class="settings-title" data-i18n="dataTitle">学習記録</div>
+    <div class="settings-card">
+      <div class="rule-row"><span class="rule-label" data-i18n="dataMove">別の端末に移す</span></div>
+      <p class="rule-note" data-i18n="dataNote">成績と復習リストは、この端末のブラウザに保存されています。機種変更などで別の端末に移すときは、エクスポートしたファイルを新しい端末でインポートしてください。</p>
+      <div class="data-btns">
+        <button type="button" class="data-btn" id="exportBtn" data-i18n="export">エクスポート</button>
+        <button type="button" class="data-btn" id="importBtn" data-i18n="import">インポート</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+      <div class="sep"></div>
+      <div class="rule-row"><span class="rule-label" data-i18n="delTitle">学習記録を削除</span></div>
+      <p class="rule-note" data-i18n="delNote">出題数・正答率・苦手なマス・復習リストを消します。元に戻せません。表示の設定は残ります。</p>
+      <div class="data-btns"><button type="button" class="data-btn danger" id="deleteBtn" data-i18n="delBtn">削除する</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 練習中の設定の小窓（設定画面の「表示」の部品をここに移して表示する） -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <div class="modal-scroll">
+      <div class="sheet-title" data-i18n="mSettings">設定</div>
+      <div class="settings-title" data-i18n="dispTitle">表示</div>
+      <div id="sheetDisp"></div>
+    </div>
+    <button type="button" class="close-btn" id="closeSettingsSheet" data-i18n="close">閉じる</button>
   </div>
 </div>
 
@@ -254,7 +359,23 @@ const I18N = {
     reviewNoneToday: '今日の復習はありません。次の確認日になると、ここに問題が出てきます（確認待ち {n}問）。',
     reviewNone: '復習待ちの問題はありません。',
     reviewAuto: '間違えた問題はここに自動的に追加されます。',
-    reviewAgain: 'もう一度復習する', startThird: '3枚目の練習を始める'
+    reviewAgain: 'もう一度復習する', startThird: '3枚目の練習を始める',
+    mSettings: '設定', close: '閉じる', on: 'オン', off: 'オフ',
+    dispTitle: '表示', tsLabel: '文字の大きさ', tsSmall: '文字を小さく', tsLarge: '文字を大きく',
+    tsNote: '説明・問題文などの文章が、選んだ大きさになります（ボタンや見出しの大きさは変わりません）。',
+    totLabel: '点数を表示',
+    totNote: '手札の下に点数（合計の一の位）を出します。オフにすると、自分で点数を数えながら答える練習になります。',
+    resetSettings: '設定を初期値に戻す',
+    resetConfirm: '設定を初期値に戻しますか？\n文字の大きさと点数の表示が最初の状態に戻ります。学習記録はそのままです。',
+    dataTitle: '学習記録', dataMove: '別の端末に移す',
+    dataNote: '成績と復習リストは、この端末のブラウザに保存されています。機種変更などで別の端末に移すときは、エクスポートしたファイルを新しい端末でインポートしてください。',
+    export: 'エクスポート', import: 'インポート',
+    importConfirm: 'ファイルの学習記録を読み込みますか？\nこの端末の今の学習記録は、ファイルの内容に置き換わります。',
+    importBad: 'このファイルは読み込めませんでした。このアプリでエクスポートしたファイルを選んでください。',
+    delTitle: '学習記録を削除',
+    delNote: '出題数・正答率・苦手なマス・復習リストを消します。元に戻せません。表示の設定は残ります。',
+    delBtn: '削除する',
+    delConfirm: '学習記録を削除しますか？\n出題数・正答率・苦手なマス・復習リストが消えます。元に戻せません。'
   }
 };
 let lang = 'ja';
@@ -265,6 +386,7 @@ function t(key, vars){
 }
 function applyI18n(){
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-label]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nLabel)); });
 }
 
 // ---------- カード ----------
@@ -304,28 +426,42 @@ let categoryStats = {};   // { player:{total,correct}, banker:{...} }
 let cellStats = {};       // { "種類|マス": {total,correct} }
 let reviewQueue = [];
 let questionCounter = 0;
+let showTotals = true;    // 手札の下に点数を出すか
+
+// 読み込んだ値を確かめて当てはめる（保存データ・インポートしたファイルで共通）。形が違えば false
+function applyStateObject(s){
+  if(!s || typeof s !== 'object') return false;
+  const num = v => (typeof v === 'number' && isFinite(v) && v >= 0 ? v : 0);
+  const stats = o => {
+    const out = {};
+    if(o && typeof o === 'object') Object.keys(o).forEach(k => {
+      const v = o[k];
+      if(/^(player|banker)(\|[0-9a-z|]+)?$/.test(k) && v && typeof v === 'object') out[k] = { total: num(v.total), correct: Math.min(num(v.correct), num(v.total)) };
+    });
+    return out;
+  };
+  statTotal = num(s.statTotal); statCorrect = Math.min(num(s.statCorrect), statTotal);
+  currentStreak = num(s.currentStreak); bestStreak = num(s.bestStreak);
+  questionCounter = num(s.questionCounter);
+  categoryStats = stats(s.categoryStats);
+  cellStats = stats(s.cellStats);
+  reviewQueue = normalizeQueue(s.reviewQueue);
+  showTotals = s.showTotals !== false;
+  return true;
+}
+function buildStateObject(){
+  return { app:'baccarat-trainer', v:1, statTotal, statCorrect, currentStreak, bestStreak, questionCounter, categoryStats, cellStats, reviewQueue, showTotals };
+}
 
 function loadState(){
   if(!storageOK) return;
   let s = null;
   try{ s = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); }catch(e){}
-  if(!s || typeof s !== 'object') return;
-  const num = v => (typeof v === 'number' && isFinite(v) && v >= 0 ? v : 0);
-  statTotal = num(s.statTotal); statCorrect = num(s.statCorrect);
-  currentStreak = num(s.currentStreak); bestStreak = num(s.bestStreak);
-  questionCounter = num(s.questionCounter);
-  categoryStats = (s.categoryStats && typeof s.categoryStats === 'object') ? s.categoryStats : {};
-  cellStats = (s.cellStats && typeof s.cellStats === 'object') ? s.cellStats : {};
-  reviewQueue = normalizeQueue(s.reviewQueue);
+  applyStateObject(s);
 }
 function saveState(){
   if(!storageOK) return;
-  try{
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      statTotal, statCorrect, currentStreak, bestStreak, questionCounter,
-      categoryStats, cellStats, reviewQueue
-    }));
-  }catch(e){}
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(buildStateObject())); }catch(e){}
 }
 
 // ---------- 問題 ----------
@@ -456,6 +592,7 @@ function showView(name){
   currentView = name;
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === name + 'View'));
   $('resultModal').classList.remove('show');
+  if($('settingsModal').classList.contains('show')) closeSettingsSheet();
   if(name === 'menu') renderMenu();
   requestAnimationFrame(fitCards);
 }
@@ -645,16 +782,100 @@ function fitCards(){
   });
 }
 
+// ---------- 設定 ----------
+// 文字の大きさ：読む文章（--ts）だけに効かせる。ボタン・見出しは変えない
+const TS_STEPS = [0.9, 1, 1.15, 1.3, 1.5, 1.7];
+const TS_KEY = 'bacTextScale';
+let textScale = 1;
+function loadTextScale(){
+  let v = 1;
+  try{ v = parseFloat(localStorage.getItem(TS_KEY)); }catch(e){}
+  textScale = TS_STEPS.includes(v) ? v : 1;
+}
+function applyTextScale(){
+  document.documentElement.style.setProperty('--ts', textScale);
+  $('tsValue').textContent = Math.round(textScale * 100) + '%';
+  const i = TS_STEPS.indexOf(textScale);
+  document.querySelector('.ts-step[data-ts="-1"]').disabled = i <= 0;
+  document.querySelector('.ts-step[data-ts="1"]').disabled = i >= TS_STEPS.length - 1;
+  requestAnimationFrame(fitCards);
+}
+function setTextScale(v){
+  textScale = v;
+  try{ if(v === 1) localStorage.removeItem(TS_KEY); else localStorage.setItem(TS_KEY, String(v)); }catch(e){}
+  applyTextScale();
+}
+function applyShowTotals(){
+  document.body.classList.toggle('hide-totals', !showTotals);
+  document.querySelectorAll('[data-tot]').forEach(b => b.classList.toggle('active', (b.dataset.tot === 'on') === showTotals));
+}
+function resetSettings(){
+  if(!confirm(t('resetConfirm'))) return;
+  showTotals = true; saveState(); applyShowTotals();
+  setTextScale(1);
+}
+// 練習中の設定の小窓：設定画面の「表示」の部品を移して表示し、閉じたら元の場所に戻す
+function openSettingsSheet(){
+  $('sheetDisp').appendChild($('dispBlock'));
+  $('settingsModal').classList.add('show');
+}
+function closeSettingsSheet(){
+  $('dispHome').appendChild($('dispBlock'));
+  $('settingsModal').classList.remove('show');
+  requestAnimationFrame(fitCards);
+}
+function exportProgress(){
+  const blob = new Blob([JSON.stringify(buildStateObject(), null, 2)], { type:'application/json' });
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = 'baccarat-trainer-progress-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function importProgress(file){
+  const reader = new FileReader();
+  reader.onload = () => {
+    let s = null;
+    try{ s = JSON.parse(reader.result); }catch(e){}
+    if(!s || s.app !== 'baccarat-trainer'){ alert(t('importBad')); return; }
+    if(!confirm(t('importConfirm'))) return;
+    applyStateObject(s); saveState(); location.reload();
+  };
+  reader.readAsText(file);
+}
+function deleteRecords(){
+  if(!confirm(t('delConfirm'))) return;
+  statTotal = statCorrect = currentStreak = bestStreak = questionCounter = 0;
+  categoryStats = {}; cellStats = {}; reviewQueue = [];
+  saveState(); location.reload();
+}
+
 // ---------- 操作 ----------
 $('btnGoThird').addEventListener('click', () => startThird(false));
 $('btnGoReview').addEventListener('click', () => startThird(true));
 $('backFromThird').addEventListener('click', () => showView('menu'));
+$('btnGoSettings').addEventListener('click', () => showView('settings'));
+$('backFromSettings').addEventListener('click', () => showView('menu'));
+$('openSettingsSheet').addEventListener('click', openSettingsSheet);
+$('closeSettingsSheet').addEventListener('click', closeSettingsSheet);
+$('settingsModal').addEventListener('click', e => { if(e.target === e.currentTarget) closeSettingsSheet(); });
+document.querySelectorAll('.ts-step').forEach(b => b.addEventListener('click', () => {
+  const i = TS_STEPS.indexOf(textScale) + Number(b.dataset.ts);
+  if(i >= 0 && i < TS_STEPS.length) setTextScale(TS_STEPS[i]);
+}));
+document.querySelectorAll('[data-tot]').forEach(b => b.addEventListener('click', () => {
+  showTotals = b.dataset.tot === 'on'; saveState(); applyShowTotals();
+}));
+$('resetSettingsBtn').addEventListener('click', resetSettings);
+$('exportBtn').addEventListener('click', exportProgress);
+$('importBtn').addEventListener('click', () => $('importFile').click());
+$('importFile').addEventListener('change', e => { const f = e.target.files[0]; if(f) importProgress(f); e.target.value = ''; });
+$('deleteBtn').addEventListener('click', deleteRecords);
 document.querySelectorAll('[data-go-menu]').forEach(b => b.addEventListener('click', () => showView('menu')));
 document.querySelectorAll('.choice').forEach(b => b.addEventListener('click', () => answer(b.dataset.draw === '1')));
 $('nextBtn').addEventListener('click', nextQuestion);
 $('reviewEmptyMainBtn').addEventListener('click', e => startThird(e.currentTarget.dataset.go === 'review'));
 document.addEventListener('keydown', e => {
-  if(currentView !== 'third') return;
+  if(currentView !== 'third' || $('settingsModal').classList.contains('show')) return;
   if(e.key === '1') answer(true);
   else if(e.key === '2') answer(false);
   else if(e.key === 'Enter' && $('resultModal').classList.contains('show')){ e.preventDefault(); nextQuestion(); }
@@ -666,7 +887,10 @@ if(window.visualViewport) window.visualViewport.addEventListener('resize', onRes
 
 setVh();
 loadState();
+loadTextScale();
 applyI18n();
+applyTextScale();
+applyShowTotals();
 renderMenu();
 </script>
 </body>
