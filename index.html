@@ -138,27 +138,35 @@
   .live-rates b{color:var(--text);font-weight:normal}
   .live-rates i{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:3px;font-style:normal;font-size:0.6rem;font-weight:bold;color:#fff;margin-right:3px;vertical-align:-2px}
   .live-rates i.b{background:var(--bd-b)} .live-rates i.p{background:var(--bd-p)} .live-rates i.t{background:var(--bd-t)}
-  /* 手札は実際の台と同じく左右に並べる（左プレイヤー・右バンカー）。どの画面の大きさでも同じ並び */
-  .live-hands{display:flex;flex-direction:row;gap:8px;margin-top:auto}
-  .live-hands .hand{flex:1;min-width:0;margin-top:0;padding:2px 0 4px}
-  #liveArea{--card-max:min(calc(var(--vh) * 14), 104px)}
-  /* 予想する前：左右の場そのものが予想のボタン（左プレイヤー・右バンカー、タイは下の横長）。押した側にそのまま配る */
-  .live-pick{display:none;flex:1;min-height:0;flex-direction:column;gap:10px}
-  #liveArea.asking .live-pick{display:flex}
-  #liveArea.asking .live-hands,#liveArea.asking .qa{display:none}
-  .live-pick .question-text{margin:4px 0 0}
-  .pick-note{font-size:0.85rem;color:var(--sub);text-align:center}
+  /* 実戦形式は「上の行・左右の場・下の行」の3段。予想する前・配っている間・終わったときで、どの段の大きさも変えない（カードが動かない） */
+  #liveArea{--card-max:min(calc(var(--vh) * 14), 104px);gap:10px}
+  .live-top{text-align:center}
+  .pick-note{font-size:0.85rem;color:var(--sub);text-align:center;margin-bottom:2px}
   .pick-note:empty{display:none}
-  .pick-zones{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;gap:10px}
+  /* 問いの行と結果の行は同じ場所に重ねる（高さは長いほうに合わせる） */
+  .live-line{display:grid}
+  .live-line > *{grid-area:1 / 1;margin:0;align-self:center}
+  #liveMsg{visibility:hidden} #liveArea.ended #liveMsg{visibility:visible} #liveArea.ended #liveQ{visibility:hidden}
+  /* 左右の場：予想のボタンと手札は同じ升に重ねる（同じ場所・同じ大きさ） */
+  .live-field{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:10px}
+  .live-field > [data-lv="player"],#lvHandP{grid-area:1 / 1} .live-field > [data-lv="banker"],#lvHandB{grid-area:1 / 2}
+  .live-field .hand{min-width:0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:14px;border:1.5px solid rgba(255,255,255,0.1);padding:4px 2px}
+  #liveArea.asking .live-field .hand{display:none}
+  #liveArea:not(.asking) .pick-zone{display:none}
+  /* 下の行：タイのボタンと終わったときのボタンを重ねる */
+  .live-bottom{display:grid}
+  .live-bottom > *{grid-area:1 / 1}
+  #liveEnd{visibility:hidden} #liveArea.ended #liveEnd{visibility:visible}
   .pick-zone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:96px;border-radius:14px;border:1.5px solid rgba(143,214,180,0.55);background:rgba(255,255,255,0.05);color:var(--text);font-size:1.1rem;padding:8px 4px}
   .pick-zone:active{background:rgba(143,214,180,0.16)}
   .pick-zone small{font-size:0.85rem;color:var(--sub)}
   .pick-zone i{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:6px;font-style:normal;font-weight:bold;font-size:0.9rem;color:#fff}
   .pick-zone i.p{background:var(--bd-p)} .pick-zone i.b{background:var(--bd-b)} .pick-zone i.t{background:var(--bd-t);width:24px;height:24px;font-size:0.75rem}
-  .pick-zone.pick-tie{grid-column:1 / -1;flex-direction:row;min-height:52px}
+  .pick-zone.pick-tie{flex-direction:row;min-height:52px}
+  #liveArea:not(.asking) .pick-zone.pick-tie{display:flex;visibility:hidden}
   @media (orientation:portrait) and (max-height:600px){ .pick-zone{min-height:72px;gap:4px} .pick-zone small{display:none} .pick-zone.pick-tie{min-height:44px} }
   /* めくるモード：予想した側の手札をタップしてめくる（光らせて知らせる） */
-  .hand.tap-me{cursor:pointer;border-radius:14px;box-shadow:0 0 0 2px var(--link);animation:tapGlow 1.2s ease-in-out infinite}
+  .hand.tap-me{cursor:pointer;border-radius:14px;border-color:transparent!important;box-shadow:0 0 0 2px var(--link);animation:tapGlow 1.2s ease-in-out infinite}
   @keyframes tapGlow{50%{box-shadow:0 0 0 2px rgba(143,214,180,0.35)}}
   /* 「タップしてめくる」はいつも場所をとり（見えないだけ）、出たり消えたりしてもカードが動かないようにする */
   .hand .tap-hint{visibility:hidden;font-size:0.75rem;line-height:1.3;color:var(--link)}
@@ -166,20 +174,17 @@
   #practiceView .tap-hint,#roundView .tap-hint{display:none}
   .total-badge.is-empty{visibility:hidden}
   .round-msg .mk-ok{color:var(--ok)} .round-msg .mk-ng{color:var(--ng)}
-  /* 終わったときのボタンの場所は、配っている間も空けておく（ボタンが出てもカードが動かないように） */
-  #liveEnd{visibility:hidden}
   /* 裏向きのカード（ブラックジャック版の伏せ札と同じ：緑のしま模様に白い縁） */
   .card.back{background:repeating-linear-gradient(45deg,#1f6d53 0,#1f6d53 6px,#185a43 6px,#185a43 12px);border:4px solid #f7f4ec;padding:0}
   /* 表に返すとき：横に縮めて、表の絵に替えて広げる（くるっと裏返る見え方） */
   .card.turning{transform:scaleX(0);transition:transform .14s ease-in}
   .card.turned{animation:turnOpen .16s ease-out}
   @keyframes turnOpen{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-  #liveArea.ended #liveEnd{visibility:visible}
   .round-msg.ok{color:var(--ok)}
   .slot.empty{color:transparent}
   @media (orientation:portrait) and (max-height:700px){ .live-board .board{--bd:15px} .live-board .board i{font-size:0.55rem} }
   @media (orientation:portrait) and (max-height:500px){ .live-board .board{--bd:11px} .live-board .board i{font-size:0.45rem} .live-rates{margin-bottom:3px} }
-  @media (orientation:landscape) and (max-height:520px){ #liveArea.asking .live-pick{grid-column:1 / -1;align-self:stretch} .pick-zone{min-height:0} .pick-zone small{display:none} #liveArea{display:grid;grid-template-columns:2fr minmax(290px,1.2fr);gap:10px;align-items:center;padding:10px;--card-max:min(calc(var(--vh) * 100 - 230px), 110px)} .live-hands,#liveArea .qa{margin-top:0;padding-top:0} .live-board .board{--bd:13px} }
+  @media (orientation:landscape) and (max-height:520px){ #liveArea{display:grid;grid-template-columns:2fr minmax(260px,1.2fr);grid-template-rows:1fr auto;grid-template-areas:'field top' 'field bottom';gap:10px;align-items:stretch;padding:10px;--card-max:min(calc(var(--vh) * 100 - 230px), 110px)} .live-top{grid-area:top;align-self:center} .live-field{grid-area:field} .live-bottom{grid-area:bottom} .pick-zone{min-height:0} .pick-zone small{display:none} .live-board .board{--bd:13px} }
   /* 復習の一覧 */
   .rv-switch{display:none;text-align:center;margin:-2px 0 4px}
   .rv-switch .text-link{font-size:0.75rem;padding:2px 8px}
@@ -531,18 +536,18 @@
   <div class="live-board" id="liveBoard"></div>
   <div class="live-rates" id="liveRates"></div>
   <div class="table-area" id="liveArea">
-    <!-- 予想する前：左右の場を押して予想する（押した側にそのまま配る） -->
-    <div class="live-pick">
-      <div class="question-text" data-i18n="lvQ">どちらが勝つと思う？</div>
+    <!-- 上の行：問い → 予想と進み具合 → 結果（同じ場所に重ねて、高さを変えない） -->
+    <div class="live-top">
       <div class="pick-note" id="livePickNote"></div>
-      <div class="pick-zones" id="liveChoices">
-        <button type="button" class="pick-zone" data-lv="player"><i class="p" aria-hidden="true">P</i><span data-i18n="player">プレイヤー</span><small data-i18n="lvPickHint">タップして予想</small></button>
-        <button type="button" class="pick-zone" data-lv="banker"><i class="b" aria-hidden="true">B</i><span data-i18n="banker">バンカー</span><small data-i18n="lvPickHint">タップして予想</small></button>
-        <button type="button" class="pick-zone pick-tie" data-lv="tie"><i class="t" aria-hidden="true">T</i><span data-i18n="lvTieLong">タイ（引き分け）</span></button>
+      <div class="live-line">
+        <div class="question-text" id="liveQ"></div>
+        <div class="round-msg" id="liveMsg"></div>
       </div>
     </div>
-    <!-- 実際の台と同じく、プレイヤーとバンカーを左右に並べる -->
-    <div class="live-hands">
+    <!-- 左右の場：予想する前は予想のボタン、予想したあとは同じ場所・同じ大きさの手札（めくるときは、押した場をそのまま押す） -->
+    <div class="live-field" id="liveChoices">
+      <button type="button" class="pick-zone" data-lv="player"><i class="p" aria-hidden="true">P</i><span data-i18n="player">プレイヤー</span><small data-i18n="lvPickHint">タップして予想</small></button>
+      <button type="button" class="pick-zone" data-lv="banker"><i class="b" aria-hidden="true">B</i><span data-i18n="banker">バンカー</span><small data-i18n="lvPickHint">タップして予想</small></button>
       <div class="hand" id="lvHandP" data-side="p">
         <div class="row-label" data-i18n="player">プレイヤー</div>
         <div class="cards-row" id="lvPCards"></div>
@@ -556,9 +561,9 @@
         <div class="tap-hint" data-i18n="lvTapHint">タップしてめくる</div>
       </div>
     </div>
-    <div class="qa">
-      <div class="round-msg" id="liveMsg"></div>
-      <div class="question-text" id="liveQ"></div>
+    <!-- 下の行：予想する前はタイのボタン、終わったら［メニュー］［次の勝負］（同じ場所） -->
+    <div class="live-bottom">
+      <button type="button" class="pick-zone pick-tie" data-lv="tie"><i class="t" aria-hidden="true">T</i><span data-i18n="lvTieLong">タイ（引き分け）</span></button>
       <div class="btn-row" id="liveEnd">
         <button type="button" class="btn-menu" data-go-menu data-i18n="menu">メニュー</button>
         <button type="button" class="next-btn" id="nextLiveBtn" data-i18n="nextRound">次の勝負</button>
@@ -1381,8 +1386,8 @@ function lockLiveBottom(){
   const sm = [msg.className, msg.textContent], sq = q.textContent;
   msg.style.minHeight = ''; q.style.minHeight = '';
   let hm = 0, hq = 0;
-  [['round-msg', t('lvShuffled')], ['round-msg result ok', t('lvRes', { r: t('rResBanker', { p: 8, b: 9 }) + t('rNatTag'), m: '✕' })]].forEach(([c, x]) => { msg.className = c; msg.textContent = x; hm = Math.max(hm, msg.scrollHeight); });
-  [t('lvDealing', { g: t('player') }), t('lvFlipQ', { g: t('player') }), t('lvFlipQTie')].forEach(x => { q.textContent = x; hq = Math.max(hq, q.scrollHeight); });
+  [['round-msg', t('lvShuffled')], ['round-msg result ok', t('lvRes', { r: t('rResPlayer', { p: 9, b: 8 }) + t('rNatTag'), m: '✕' })]].forEach(([c, x]) => { msg.className = c; msg.textContent = x; hm = Math.max(hm, msg.scrollHeight); });
+  [t('lvQ'), t('lvDealing', { g: t('player') }), t('lvFlipQ', { g: t('player') }), t('lvFlipQTie')].forEach(x => { q.textContent = x; hq = Math.max(hq, q.scrollHeight); });
   msg.className = sm[0]; msg.textContent = sm[1]; q.textContent = sq;
   msg.style.minHeight = hm + 'px'; q.style.minHeight = hq + 'px';
   // 出た割合の行：数字がいちばん長いとき（100%）の高さを先に確保する（折り返しで罫線の下がずれないように）
@@ -1417,8 +1422,7 @@ function fitCards(){
   }
   if(over > 0.5){
     // 手札が左右に並んでいるとき（横画面・実戦形式の低い画面）は、カードを小さくする量を2つで分けない
-    const lh = ta.querySelector('.live-hands');
-    const sideBySide = FIT_LAND.matches || (lh && getComputedStyle(lh).flexDirection === 'row');
+    const sideBySide = FIT_LAND.matches || currentView === 'live';
     const n = sideBySide ? 1 : hands.filter(h => h.style.display !== 'none').length;
     const h = Math.max(FIT_LAND.matches ? CARD_MIN_LAND : CARD_MIN_PORTRAIT, Math.floor(cardH() - over / n - 2));
     hands.forEach(x => x.style.setProperty('--card-h', h + 'px'));
@@ -2047,11 +2051,11 @@ function nextLive(){
   $('liveArea').classList.remove('ended', 'flipping');
   $('liveArea').classList.add('asking');
   ['lvHandP', 'lvHandB'].forEach(id => $(id).classList.remove('tap-me'));
-  $('liveChoices').querySelectorAll('.pick-zone').forEach(b => { b.disabled = false; });
+  $('liveArea').querySelectorAll('.pick-zone').forEach(b => { b.disabled = false; });
   // 山札を混ぜ直したお知らせは、予想の問いの下に出す
   $('livePickNote').textContent = shuffled ? t('lvShuffled') : '';
   const msg = $('liveMsg'); msg.className = 'round-msg'; msg.textContent = '';
-  $('liveQ').textContent = '';
+  $('liveQ').textContent = t('lvQ');
   renderLiveHands(); renderLiveBoard(); renderLiveStats();
   requestAnimationFrame(fitCards);
 }
@@ -2059,7 +2063,7 @@ function liveGuess(k, btn){
   if(!live || live.guess || liveBusy) return;
   live.guess = k; liveBusy = true;
   // 予想の場を閉じて、左右の手札に配る。選んだ予想は問いの行に出しておく
-  $('liveChoices').querySelectorAll('.pick-zone').forEach(b => { b.disabled = true; });
+  $('liveArea').querySelectorAll('.pick-zone').forEach(b => { b.disabled = true; });
   $('liveArea').classList.remove('asking');
   $('liveQ').textContent = t('lvDealing', { g: t(k) });
   $('liveMsg').className = 'round-msg'; $('liveMsg').textContent = '';
@@ -2327,7 +2331,7 @@ $('backFromLive').addEventListener('click', () => showView('menu'));
 $('nextLiveBtn').addEventListener('click', nextLive);
 ['lvHandP', 'lvHandB'].forEach(id => $(id).addEventListener('click', () => { const sd = $(id).dataset.side; if(live && live.order && live.order[0] && live.order[0][0] === sd && sd === live.mine) liveReveal(sd); }));
 document.querySelectorAll('[data-lvmode]').forEach(b => b.addEventListener('click', () => { liveFlipMode = b.dataset.lvmode === 'flip'; saveState(); applyLiveMode(); }));
-$('liveChoices').addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if(b && !b.disabled) liveGuess(b.dataset.lv, b); });
+$('liveArea').addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if(b && !b.disabled) liveGuess(b.dataset.lv, b); });
 $('backFromRound').addEventListener('click', () => showView('menu'));
 $('nextRoundBtn').addEventListener('click', nextRound);
 $('roundChoices').addEventListener('click', e => { const b = e.target.closest('[data-rans]'); if(b && !b.disabled) roundAnswer(b.dataset.rans, b); });
@@ -2368,7 +2372,7 @@ document.addEventListener('keydown', e => {
     const ended = $('liveArea').classList.contains('ended');
     if(e.key === 'Enter' && ended){ e.preventDefault(); nextLive(); return; }
     if((e.key === 'Enter' || e.key === ' ') && $('liveArea').classList.contains('flipping')){ e.preventDefault(); if(live.order && live.order[0] && live.order[0][0] === live.mine) liveReveal(live.mine); return; }
-    const bs = [...$('liveChoices').querySelectorAll('.pick-zone')], i = +e.key - 1;
+    const bs = [...$('liveArea').querySelectorAll('.pick-zone')], i = +e.key - 1;
     if(!ended && i >= 0 && i < bs.length && !bs[i].disabled) liveGuess(bs[i].dataset.lv, bs[i]);
     return;
   }
