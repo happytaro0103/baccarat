@@ -239,21 +239,21 @@
   #tutView.quiz #tutQuiz{display:flex}
   #tutView.quiz .tut-body,#tutView.quiz .tut-foot{display:none}
   #tutArea.no-total .total-badge{visibility:hidden}
-  /* 罫線（これまでの結果の記録）：上から下へ6段、いっぱいになったら右の列へ。色はカジノで一般的な B＝赤・P＝青・T＝緑を落ち着かせたもの（表と同じく色の例外） */
+  /* 罫線（これまでの結果の記録）：上から下へ6段、いっぱいになったら右の列へ。見た目は3枚目のルール表にそろえる（背景なし・角の丸い四角のマス・空きは薄い白）。色はカジノで一般的な B＝赤・P＝青・T＝緑を落ち着かせたもの（表と同じく色の例外） */
   :root{--bd-b:#a0645a;--bd-p:#3d6f9e;--bd-t:#3c9a6a}
   .tut-board-wrap{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px}
-  .board{display:grid;width:max-content;grid-auto-flow:column;grid-template-rows:repeat(6, var(--bd, 24px));grid-auto-columns:var(--bd, 24px);gap:3px;padding:6px;background:#f4f1e8;border-radius:8px}
-  .board i{display:flex;align-items:center;justify-content:center;border-radius:50%;font-style:normal;font-size:0.75rem;font-weight:bold;color:#fff;background:rgba(0,0,0,0.06)}
+  .board{display:grid;width:max-content;grid-auto-flow:column;grid-template-rows:repeat(6, var(--bd, 24px));grid-auto-columns:var(--bd, 24px);gap:2px}
+  .board i{display:flex;align-items:center;justify-content:center;border-radius:4px;font-style:normal;font-size:0.75rem;font-weight:bold;color:#fff;background:rgba(255,255,255,0.1)}
   .board i.b{background:var(--bd-b)} .board i.p{background:var(--bd-p)} .board i.t{background:var(--bd-t)}
   .board-legend{display:flex;gap:12px;font-size:0.75rem;color:var(--sub);flex-wrap:wrap;justify-content:center}
   .board-legend span{display:inline-flex;align-items:center;gap:4px}
-  .board-legend i{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;font-style:normal;font-size:0.65rem;font-weight:bold;color:#fff}
+  .board-legend i{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:4px;font-style:normal;font-size:0.65rem;font-weight:bold;color:#fff}
   .board-legend i.b{background:var(--bd-b)} .board-legend i.p{background:var(--bd-p)} .board-legend i.t{background:var(--bd-t)}
   .tut-card .board{margin:0 auto 6px}
   .tut-card .board-legend{margin-bottom:10px}
   /* 低い画面では罫線のマスを小さくする（表と同じく、収まらないときだけ文字も小さく） */
   @media (orientation:portrait) and (max-height:700px){ .tut-board-wrap .board{--bd:19px} .tut-board-wrap .board i{font-size:0.65rem} }
-  @media (orientation:portrait) and (max-height:500px){ .tut-board-wrap .board{--bd:14px;gap:2px;padding:4px} .tut-board-wrap .board i{font-size:0.55rem} .tut-board-wrap{gap:4px} }
+  @media (orientation:portrait) and (max-height:500px){ .tut-board-wrap .board{--bd:14px;gap:2px} .tut-board-wrap .board i{font-size:0.55rem} .tut-board-wrap{gap:4px} }
   .tut-pop{position:fixed;inset:0;z-index:30;display:none;align-items:flex-end;justify-content:center;padding:0 12px calc(env(safe-area-inset-bottom) + 12px);background:transparent}
   .tut-pop.show{display:flex}
   .tut-pop-box{width:100%;max-width:440px;background:var(--sheet);border:1px solid rgba(143,214,180,0.55);border-radius:20px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,0.5)}
