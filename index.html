@@ -36,22 +36,26 @@
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-  html,body{margin:0}
+  /* スクロールの端で、後ろの画面まで伸びたり動いたりしないようにする（ブラックジャック版と同じ） */
+  html,body{margin:0;overscroll-behavior:none}
   body{
     position:fixed;inset:0;overflow:hidden;
     background:linear-gradient(var(--bg) 0%,var(--bg2) 100%);background-color:var(--bg);color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Segoe UI","Yu Gothic UI",Meiryo,sans-serif;
-    padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(10px + env(safe-area-inset-left));
+    padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left));   /* 下の余白はフッターの内側でとる（ホーム画面から開いたときにフッターが浮かないように） */
     display:flex;flex-direction:column;
   }
   button{font:inherit;color:inherit;cursor:pointer}
   h1{font-size:0.85rem;font-weight:normal;text-align:center;margin:0 0 6px;letter-spacing:0.02em}
 
   .view{display:none;flex:1;min-height:0;flex-direction:column}
+  /* 下のフッターの手前で、中身がだんだん消えていくようにする（ブラックジャック版と同じ。下の14pxは空けておく） */
+  .view{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 14px),transparent);padding-bottom:14px}
+  .view,.modal-overlay,.modal-scroll,.settings-scroll,.chart-scroll,.tut-body,.rv-body{overscroll-behavior:contain}
   .view.active{display:flex}
 
   /* ===== メニュー ===== */
-  #menuView{overflow-y:auto;padding-bottom:16px}
+  #menuView{overflow-y:auto}
   .stat-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 8px 10px;margin:8px 0 14px}
   .stat-main{display:flex;justify-content:space-around;text-align:center}
   .stat b{display:block;font-size:1.33rem;font-weight:bold;line-height:1.15}
@@ -67,7 +71,11 @@
   .disclaimer{font-size:0.75rem;color:var(--sub);line-height:1.6;margin:18px 0 0;padding:0 8px;font-size:calc(0.75rem * var(--ts))}
 
   /* ===== 練習画面の上段 ===== */
-  .play-header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:0 0 6px;padding-bottom:4px}
+  .play-header{position:relative;z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:0 0 6px;padding-bottom:4px}
+  /* スクロールした中身が上の行に重ならないよう、上の行のすぐ下で中身がだんだん消えていく帯。スクロールしたときだけ出す（止まっているときに成績の行が薄く見えないように） */
+  .play-header::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;pointer-events:none;background:linear-gradient(180deg,var(--bg),rgba(10,61,46,0));opacity:0;transition:opacity .18s ease}
+  .view.is-scrolled .play-header::after{opacity:1}
+  @media (prefers-reduced-motion:reduce){ .play-header::after{transition:none} }
   .back-btn{justify-self:start;font-size:0.75rem;background:rgba(255,255,255,0.1);border:0;border-radius:999px;padding:7px 14px 7px 10px}
   .back-btn::before{content:"‹ "}
   .mode-badge{grid-column:3;justify-self:end;font-size:0.75rem;padding:5px 2px}
@@ -75,7 +83,7 @@
   .stats b{color:var(--text);font-weight:normal}
 
   /* ===== 問題の枠（縦画面：余った高さは手札の上と間に回し、問題文とボタンは下にそろえる） ===== */
-  .table-area{flex:1;min-height:0;display:flex;flex-direction:column;align-items:stretch;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:12px;margin-bottom:10px;overflow:hidden}
+  .table-area{flex:1;min-height:0;display:flex;flex-direction:column;align-items:stretch;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:12px;overflow:hidden}
   .hand{--ch:var(--card-h, var(--card-max));display:flex;flex-direction:column;align-items:center;margin-top:auto}
   .table-area{--card-max:min(calc(var(--vh) * 14), 132px)}
   .row-label{font-size:0.75rem;color:var(--sub);letter-spacing:0.04em;margin-bottom:4px}
@@ -116,7 +124,8 @@
   /* 低い縦画面：点数のボタン（0〜9）を低くして、カードを下限より小さくせずに収める */
   @media (orientation:portrait) and (max-height:700px){ .choices-score{gap:6px} .choices-score .choice{min-height:40px;padding:6px 0} }
   @media (orientation:portrait) and (max-height:600px){ .choices-score .choice{min-height:34px;padding:4px 0} }
-  @media (orientation:portrait) and (max-height:500px){ #roundChoices.choices-score{grid-template-columns:repeat(10,1fr);gap:4px} #roundChoices.choices-score .choice{min-height:38px} }
+  /* 高さ600px以下（SE＋Safari のバーなど）は、下のフッターの分だけ高さが足りないので、点数のボタンを1段に10個並べる */
+  @media (orientation:portrait) and (max-height:600px){ #roundChoices.choices-score{grid-template-columns:repeat(10,1fr);gap:4px} #roundChoices.choices-score .choice{min-height:38px} }
   #roundArea.ended #roundEnd{min-height:var(--rc-h, auto);align-items:flex-end}
   #roundArea.ended #roundChoices{display:none}
   #roundArea.ended #roundEnd{display:flex}
@@ -366,9 +375,15 @@
   @media (orientation:landscape) and (max-height:520px){ .tut-pop{justify-content:flex-end} .tut-pop-box{max-width:360px;padding:10px 14px} }
   .info-links{display:flex;justify-content:center;gap:8px;margin-top:14px}
   .info-links .info-link{margin:0;text-decoration:none}
-  /* フッターのリンク：灰色・矢印なし（見た目のルールの例外） */
-  .menu-footer{display:flex;justify-content:center;gap:24px;margin:16px 0 0;font-size:0.75rem}
-  .menu-footer a{color:var(--sub);text-decoration:none}
+  /* フッター：どの画面でもいちばん下に置く（ブラックジャック版と同じ）。リンクは灰色・矢印なし（見た目のルールの例外） */
+  footer{flex-shrink:0;width:100%;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:14px;row-gap:4px;border-top:1px solid var(--line);margin-top:6px;padding:8px 12px max(16px, env(safe-area-inset-bottom));font-size:0.75rem}
+  .footer-links{display:flex;justify-content:center;align-items:center;margin:0}
+  .footer-links a{color:var(--sub);text-decoration:none;white-space:nowrap}
+  .footer-links a + a{border-left:1px solid var(--line);padding-left:12px;margin-left:12px}
+  @media (orientation:landscape) and (max-height:300px){ footer{padding-top:4px;padding-bottom:calc(env(safe-area-inset-bottom) + 4px)} }
+  /* 保存ができない端末（プライベートブラウズなど）への知らせ */
+  .storage-warning{display:none;flex-shrink:0;background:rgba(232,99,95,0.25);border:1px solid rgba(232,99,95,0.6);border-radius:8px;padding:5px 10px;font-size:0.75rem;text-align:center;margin-bottom:6px}
+  .storage-warning.show{display:block}
   .info-link{display:block;margin:14px auto 0;font-size:0.85rem;color:var(--link);background:none;border:0;padding:6px 10px}
 
   /* ===== とても低い縦画面（幅320px・Safari のバーが出た高さなど）：カードを下限より小さくせず、表示を減らして収める ===== */
@@ -410,6 +425,7 @@
 </head>
 <body>
 <h1 data-i18n="appName">バカラ トレーナー</h1>
+<div class="storage-warning" id="storageWarning" data-i18n="storageWarning">この端末ではデータ保存が無効になっています（プライベートブラウズ中など）。進捗は記録されません。</div>
 
 <!-- メニュー -->
 <div class="view active" id="menuView">
@@ -455,7 +471,6 @@
     <button type="button" class="info-link" id="tutLink"><span data-i18n="tutLink">バカラ入門</span> ›</button>
     <a class="info-link" href="./how-to-use.html"><span data-i18n="howTo">使い方</span> ›</a>
   </div>
-  <p class="menu-footer"><a href="./privacy-policy.html" data-i18n="privacy">プライバシーポリシー</a><a href="./contact.html" data-i18n="contact">お問い合わせ</a></p>
   <p class="disclaimer" data-i18n="disclaimer">当サイトは、バカラのルールと確率を学ぶための学習サイトです。実際の金銭を賭けるギャンブルを勧めるものではありません。どの賭け方にも控除率があり、続けるほど損をする仕組みです。</p>
 </div>
 
@@ -720,6 +735,10 @@
   </div>
 </div>
 
+<footer>
+  <p class="footer-links"><a href="./privacy-policy.html" data-i18n="privacy">プライバシーポリシー</a><a href="./contact.html" data-i18n="contact">お問い合わせ</a></p>
+</footer>
+
 <!-- 練習中の設定の小窓（設定画面の「表示」の部品をここに移して表示する） -->
 <div class="modal-overlay" id="settingsModal">
   <div class="modal-box" role="dialog" aria-modal="true">
@@ -890,6 +909,7 @@ const I18N = {
     resetConfirm: '設定を初期値に戻しますか？\n文字の大きさと点数の表示が最初の状態に戻ります。学習記録はそのままです。',
     dataTitle: '学習記録', dataMove: '別の端末に移す',
     dataNote: '成績と復習リストは、この端末のブラウザに保存されています。機種変更などで別の端末に移すときは、エクスポートしたファイルを新しい端末でインポートしてください。',
+    storageWarning: 'この端末ではデータ保存が無効になっています（プライベートブラウズ中など）。進捗は記録されません。',
     export: 'エクスポート', import: 'インポート',
     importConfirm: 'ファイルの学習記録を読み込みますか？\nこの端末の今の学習記録は、ファイルの内容に置き換わります。',
     importBad: 'このファイルは読み込めませんでした。このアプリでエクスポートしたファイルを選んでください。',
@@ -1155,6 +1175,7 @@ function showView(name){
   $('resultModal').classList.remove('show');
   if($('settingsModal').classList.contains('show')) closeSettingsSheet();
   if(name === 'menu') renderMenu();
+  const nv = $(name + 'View'); if(nv) nv.classList.remove('is-scrolled');
   requestAnimationFrame(fitCards);
 }
 function pct(c, n){ return n ? Math.round(c / n * 100) + '%' : '-'; }
@@ -2397,6 +2418,18 @@ window.addEventListener('resize', onResize);
 window.addEventListener('orientationchange', onResize);
 if(window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
 
+// 上の行の下の帯：画面の中のどこか（メニュー・設定・表・入門の本文など）が縦にスクロールしたら、その画面に印を付ける
+document.addEventListener('scroll', e => {
+  const el = e.target === document ? null : e.target;
+  if(!el || !el.closest) return;
+  const view = el.closest('.view');
+  if(!view || el.scrollHeight <= el.clientHeight + 1) return;   // 罫線のような横スクロールだけのものは対象外
+  view.classList.toggle('is-scrolled', el.scrollTop > 0);
+}, true);
+// ピンチでの拡大をしない（ダブルタップの拡大は CSS の touch-action で止める）
+['gesturestart', 'gesturechange', 'gestureend'].forEach(ty => document.addEventListener(ty, e => e.preventDefault(), { passive:false }));
+document.addEventListener('touchmove', e => { if(e.touches.length > 1) e.preventDefault(); }, { passive:false });
+if(!storageOK) $('storageWarning').classList.add('show');
 setVh();
 loadState();
 loadTextScale();
