@@ -16,12 +16,12 @@ function check(cond, msg) {
 }
 
 // --- 1. 表との照合 ---
-// 行：バンカーの点数 0〜7、列：プレイヤーの3枚目 0〜9。D=引く、S=止まる。
+// 行：バンカーの点数 0〜7、列：プレイヤーの3枚目 0〜9。D=引く、S=引かない。
 const BANKER_TABLE = [
   'DDDDDDDDDD', // 0
   'DDDDDDDDDD', // 1
   'DDDDDDDDDD', // 2
-  'DDDDDDDDSD', // 3：8 のときだけ止まる
+  'DDDDDDDDSD', // 3：8 のときだけ引かない
   'SSDDDDDDSS', // 4：2〜7
   'SSSSDDDDSS', // 5：4〜7
   'SSSSSSDDSS', // 6：6・7
@@ -33,8 +33,8 @@ for (let b = 0; b <= 7; b++) {
     check(r.draw === (BANKER_TABLE[b][p3] === 'D'), `バンカー ${b} × 3枚目 ${p3}`);
     check(typeof B.ruleText(r.rule, 'ja') === 'string', `理由の文章がない: ${r.rule}`);
   }
-  // プレイヤー側が止まったとき
-  check(B.bankerRule(b, null).draw === (b <= 5), `バンカー ${b}（プレイヤー側は止まった）`);
+  // プレイヤー側が引かなかったとき
+  check(B.bankerRule(b, null).draw === (b <= 5), `バンカー ${b}（プレイヤー側は引かなかった）`);
 }
 for (let p = 0; p <= 7; p++) check(B.playerRule(p).draw === (p <= 5), `プレイヤー ${p}`);
 check(B.cardValue(1) === 1 && B.cardValue(9) === 9 && B.cardValue(10) === 0 && B.cardValue(13) === 0, 'cardValue');

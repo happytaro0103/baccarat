@@ -32,6 +32,6 @@ Claude が作業を始めるときに読むメモ。このファイルは GitHub
 
 ## 変更時に必ずやること
 - baccarat.js（判定）を変えたら、`python3 tools/enumerate.py && node tools/test_baccarat.js` を回して「OK」を確かめる。
-- 仮のトップページの `noindex` は、中身ができたら外す（外す時期は相談）。
+- index.html の `noindex` は、公開の準備ができたら外す（外す時期は相談）。
 - sw.js を作ったら、変更のたびにキャッシュ名の番号を上げる。CSS を別ファイルにしたら `?v=` を上げる。
 - 用語を変えたら、古い言い方で全文検索して0件を確かめる。
