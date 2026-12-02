@@ -103,8 +103,10 @@
   #roundEnd{display:none}
   #roundArea.ended #roundChoices{display:none}
   #roundArea.ended #roundEnd{display:flex}
-  .choice.flash-ok{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok) inset}
-  .choice.flash-ng{border-color:var(--ng);box-shadow:0 0 0 2px var(--ng) inset}
+  /* 答えた直後の合図（ブラックジャック版の実戦練習と同じ）：正解＝緑で塗る、不正解＝押したボタンを赤で塗り、正解のボタンを緑＋白い内枠 */
+  .choice.flash-ok{background:var(--ok)!important;color:#08301c!important;opacity:1!important}
+  .choice.flash-ng{background:var(--ng)!important;color:#fff!important;opacity:1!important}
+  .choice.flash-answer{background:var(--ok)!important;color:#08301c!important;opacity:1!important;box-shadow:0 0 0 2px #fff inset}
   .review-list{margin:0;padding:0;list-style:none}
   .review-list li{padding:6px 0;border-top:1px solid var(--line)}
   .review-list li:first-child{border-top:0;padding-top:0}
@@ -1138,7 +1140,7 @@ function roundAnswer(key, btn){
   const right = $('roundChoices').querySelector('[data-rans="' + info.ans + '"]');
   if(ok){ btn && btn.classList.add('flash-ok'); }
   else {
-    btn && btn.classList.add('flash-ng'); right && right.classList.add('flash-ok');
+    btn && btn.classList.add('flash-ng'); right && right.classList.add('flash-answer');
     const msg = $('roundMsg'); msg.className = 'round-msg ng'; msg.textContent = t('rWrong', { a: label(info.ans), r: info.reason });
   }
   if(ok){ const msg = $('roundMsg'); if(msg.classList.contains('ng') || msg.textContent === t('rShuffled')){ msg.className = 'round-msg'; msg.textContent = ''; } }
