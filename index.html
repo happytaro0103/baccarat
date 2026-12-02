@@ -265,6 +265,11 @@
   .tut-pop-text{margin:0 0 12px;font-size:calc(0.85rem * var(--ts));line-height:1.6}
   .tut-pop-never{display:block;margin:8px auto 0}
   @media (orientation:landscape) and (max-height:520px){ .tut-pop{justify-content:flex-end} .tut-pop-box{max-width:360px;padding:10px 14px} }
+  .info-links{display:flex;justify-content:center;gap:8px;margin-top:14px}
+  .info-links .info-link{margin:0;text-decoration:none}
+  /* フッターのリンク：灰色・矢印なし（見た目のルールの例外） */
+  .menu-footer{display:flex;justify-content:center;gap:24px;margin:16px 0 0;font-size:0.75rem}
+  .menu-footer a{color:var(--sub);text-decoration:none}
   .info-link{display:block;margin:14px auto 0;font-size:0.85rem;color:var(--link);background:none;border:0;padding:6px 10px}
 
   /* ===== とても低い縦画面（幅320px・Safari のバーが出た高さなど）：カードを下限より小さくせず、表示を減らして収める ===== */
@@ -352,7 +357,11 @@
       <span class="menu-btn-sub" data-i18n="mGuideSub">ルールと確率を記事で読む</span>
     </a>
   </div>
-  <button type="button" class="info-link" id="tutLink"><span data-i18n="tutLink">バカラ入門</span> ›</button>
+  <div class="info-links">
+    <button type="button" class="info-link" id="tutLink"><span data-i18n="tutLink">バカラ入門</span> ›</button>
+    <a class="info-link" href="./how-to-use.html"><span data-i18n="howTo">使い方</span> ›</a>
+  </div>
+  <p class="menu-footer"><a href="./privacy-policy.html" data-i18n="privacy">プライバシーポリシー</a><a href="./contact.html" data-i18n="contact">お問い合わせ</a></p>
   <p class="disclaimer" data-i18n="disclaimer">当サイトは、バカラのルールと確率を学ぶための学習サイトです。実際の金銭を賭けるギャンブルを勧めるものではありません。どの賭け方にも控除率があり、続けるほど損をする仕組みです。</p>
 </div>
 
@@ -642,6 +651,7 @@ const I18N = {
     tutExNatNo: 'どちらも7以下（{p}点と{b}点）なので、ナチュラルではない。このあと3枚目のルールに進む。',
     tutWinP: '9に近いプレイヤーの勝ち', tutWinB: '9に近いバンカーの勝ち',
     tutExScore: '{sum} = {total} → 一の位の {n} が点数。', tutExScoreSmall: '{sum} = {total} なので、そのまま {n} が点数。',
+    howTo: '使い方', privacy: 'プライバシーポリシー', contact: 'お問い合わせ',
     mGuide: '解説ガイド', mGuideSub: 'ルールと確率を記事で読む', guideRead: '解説を読む',
     mRound: '通し練習', mRoundSub: '勝負を最後まで進める', nextRound: '次の勝負',
     sRounds: '勝負', sAnsRate: '答えの正解率', sShoe: '山札', sDecks: 'デッキ',

@@ -24,16 +24,24 @@ NOINDEX = True         # 公開の準備ができるまで、検索に載せな�
 HUB = "guide.html"     # 解説ガイドの目次
 # 順に読む記事（上から順に。まだ書いていない記事は content にないので、自動で飛ばす）
 ARTICLES = ["rules.html", "points.html", "third-card.html", "house-edge.html", "variants.html"]
+EXTRA = ["myths.html", "glossary.html", "chemin-de-fer.html"]   # さらに学ぶ（目次の下の一覧。左上は「目次」）
+HOWTO = "how-to-use.html"
+PRIVACY, CONTACT = "privacy-policy.html", "contact.html"
 ORDER = ["ja"]
 LANG = {
     "ja": {
         "dir": "", "site": "バカラ トレーナー", "short": "バカラ トレーナー", "locale": "ja_JP",
         "menu": "メニュー", "toc": "目次", "guide": "解説ガイド", "next": "次に読む",
-        "finish": "トレーナーで練習しましょう", "index": "解説ガイドの目次", "order": "順番に読む", "list": "一覧で見る",
+        "finish": "トレーナーで練習しましょう", "index": "解説ガイドの目次", "order": "順番に読む", "list": "一覧で見る", "more": "さらに学ぶ",
+        "howto": "使い方", "privacy": "プライバシーポリシー", "contact": "お問い合わせ", "toguide": "解説ガイドへ",
         "disc": "当サイトは、バカラのルールと確率を学ぶための学習サイトです。実際の金銭を賭けるギャンブルを勧めるものではありません。どの賭け方にも控除率があり、続けるほど損をする仕組みです。",
     },
 }
 CONTENT = {"ja": content_ja.PAGES}
+
+TABLE_ICON = ('<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">'
+              '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg>')
+GEAR_SVG = '<svg class="gear-inline" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'
 
 # 控除率・確率は数え上げの結果（tools/odds.json）から差し込む。本文では {{edge.banker_5pct}} のように書く
 ODDS = json.load(open(os.path.join(NS, "odds.json"), encoding="utf-8"))
@@ -90,9 +98,13 @@ def hub_body(lang):
         f'<span class="gi-desc">{c[f][1]}</span></span></a></li>' for i, f in enumerate(arts))
     chart = ""
     if CHART in c:
-        chart = (f'\n<h2>{L["list"]}</h2>\n<a class="next-card" href="./{CHART}"><span class="next-title">{c[CHART][0]}</span>'
-                 f'<span class="next-label">{c[CHART][1]}</span></a>')
-    return c[HUB][2] + f'\n<h2>{L["order"]}</h2>\n<ol class="guide-index">{lis}</ol>' + chart
+        # 見出しの下線と「次に読む」形の上線が重なって線が2本になるので、ほかの一覧と同じ行の形にする（番号の代わりに表のアイコン）
+        chart = (f'\n<h2>{L["list"]}</h2>\n<ol class="guide-index"><li><a href="./{CHART}"><span class="gi-num">{TABLE_ICON}</span>'
+                 f'<span><span class="gi-title">{c[CHART][0]}</span><span class="gi-desc">{c[CHART][1]}</span></span></a></li></ol>')
+    more = "".join(f'<li><a href="./{f}"><span class="gi-num">+</span><span><span class="gi-title">{c[f][0]}</span>'
+                   f'<span class="gi-desc">{c[f][1]}</span></span></a></li>' for f in EXTRA if f in c)
+    more = f'\n<h2>{L["more"]}</h2>\n<ol class="guide-index guide-more">{more}</ol>' if more else ""
+    return c[HUB][2] + f'\n<h2>{L["order"]}</h2>\n<ol class="guide-index">{lis}</ol>' + chart + more
 
 
 def page(lang, fn):
@@ -108,7 +120,7 @@ def page(lang, fn):
     up = "./" if L["dir"] == "" else "../"
     trainer = up
     arts, _ = pages_for(lang)
-    in_guide = fn in arts or fn == CHART
+    in_guide = fn in arts or fn == CHART or fn in EXTRA
     back_href = f"./{HUB}" if in_guide else trainer
     back_label = L["toc"] if in_guide else L["menu"]
     prog = ""
@@ -125,22 +137,30 @@ def page(lang, fn):
         else:
             after += f'\n<a class="next-card" href="{trainer}"><span class="next-title">{L["finish"]}</span></a>'
         after += f'\n<p class="back-link"><a class="series-back" href="./{HUB}">{L["index"]}</a></p>'
-    if fn == CHART:
+    if fn in EXTRA:
+        others = "".join(f'<li><a href="./{f}">{c[f][0]}</a></li>' for f in EXTRA if f != fn and f in c)
+        after += f'\n<h2>{L["more"]}</h2>\n<ul class="more-list">{others}</ul>'
+    if fn == HOWTO:
+        after += f'\n<a class="next-card" href="./{HUB}"><span class="next-title">{L["toguide"]}</span></a>'
+    if fn == CHART or fn in EXTRA:
         after += f'\n<p class="back-link"><a class="series-back" href="./{HUB}">{L["index"]}</a></p>'
     # 構造化データ: パンくず（トレーナー > 解説ガイド > 記事）と記事の情報
     crumbs = [(L["site"], BASE)]
-    if fn != HUB:
+    if fn not in (HUB, PRIVACY, CONTACT, HOWTO):
         crumbs.append((L["guide"], BASE + L["dir"] + HUB))
     crumbs.append((title, url))
     graph = [{"@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": k + 1, "name": nm, "item": u} for k, (nm, u) in enumerate(crumbs)]}]
     person = {"@type": "Person", "name": "happytaro0103", "url": "https://github.com/happytaro0103"}
-    if fn in arts or fn == CHART:
+    if fn in arts or fn in EXTRA or fn in (CHART, HOWTO):
         graph.append({"@type": "Article", "headline": title, "description": desc, "inLanguage": lang, "url": url,
                       "mainEntityOfPage": url, "author": person, "publisher": person})
     elif fn == HUB:
         graph.append({"@type": "CollectionPage", "name": title, "description": desc, "inLanguage": lang, "url": url})
     ld = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
+    # フッター：プライバシーポリシー・お問い合わせ（表示中のページは除く。灰色・矢印なし）
+    footer = "".join(f'<a href="./{f}">{L[k]}</a>' for f, k in ((PRIVACY, "privacy"), (CONTACT, "contact")) if f != fn)
+    badge = L["howto"] if fn == HOWTO else L["privacy"] if fn == PRIVACY else L["contact"] if fn == CONTACT else L["guide"]
     robots = '\n<meta name="robots" content="noindex">' if NOINDEX else ""
     return f'''<!DOCTYPE html>
 <html lang="{lang}">
@@ -164,7 +184,7 @@ def page(lang, fn):
 <body>
 <header class="site">
   <div class="site-title">{L['site']}</div>
-  <div class="play-header"><a class="back-btn" href="{back_href}">{back_label}</a>{prog}<span class="mode-badge">{L['guide']}</span></div>
+  <div class="play-header"><a class="back-btn" href="{back_href}">{back_label}</a>{prog}<span class="mode-badge">{badge}</span></div>
 </header>
 <div class="page-content">
 <main>
@@ -175,6 +195,9 @@ def page(lang, fn):
 </main>
 <p class="disclaimer">{L['disc']}</p>
 </div>
+<footer>
+  <p class="footer-links">{footer}</p>
+</footer>
 </body>
 </html>
 '''
@@ -188,7 +211,8 @@ def main():
         arts, others = pages_for(lang)
         for fn in arts + others:
             with open(os.path.join(d, fn), "w", encoding="utf-8") as f:
-                f.write(page(lang, fn))
+                # 本文の歯車の絵文字「⚙」は、トレーナーと同じ線画の SVG に置き換える（絵文字は端末で絵が変わるため）
+                f.write(page(lang, fn).replace("\u2699", GEAR_SVG))
             count += 1
     print("generated", count, "pages")
 
