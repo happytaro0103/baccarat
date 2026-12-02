@@ -236,6 +236,7 @@
   .chart-table.has-sel td{opacity:0.4}
   .chart-table.has-sel td.on{opacity:1}
   .chart-table td.cross{opacity:1;outline:3px solid #fff;outline-offset:-3px}
+  .chart-practice{text-align:center;margin:12px 0 0}
   .chart-tip{font-size:min(calc(0.75rem * var(--ts)), 0.95rem);color:var(--sub);line-height:1.6;margin:10px 4px 0}
 
   /* ===== 幅340px以下：設定の選択ボタンと表のマスだけ小さく ===== */
@@ -354,35 +355,25 @@
   <div class="menu-top"><img class="menu-icon" src="./icon-menu.png" alt="" width="512" height="512"><button type="button" class="menu-gear" id="btnGoSettings" aria-label="設定" data-i18n-label="mSettings"><svg class="gear-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
   <div class="stat-card">
     <div class="stat-main">
-      <div class="stat"><b id="menuStatTotal">0</b><span data-i18n="sTotal">出題数</span></div>
-      <div class="stat"><b id="menuStatRate">-</b><span data-i18n="sRate">正答率</span></div>
-      <div class="stat"><b id="menuStatBest">0</b><span data-i18n="sBest">最高連続</span></div>
+      <div class="stat"><b id="menuStatRounds">0</b><span data-i18n="sRoundsDone">通し練習の勝負</span></div>
+      <div class="stat"><b id="menuStatRate">-</b><span data-i18n="sAnsRate">答えの正解率</span></div>
+      <div class="stat"><b id="menuStatToday">0</b><span data-i18n="sToday">今日の復習</span></div>
     </div>
     <div class="stat-sub">
-      <span><span data-i18n="sPlayer">プレイヤー側</span> <b id="menuRatePlayer">-</b></span>
-      <span><span data-i18n="sBanker">バンカー側</span> <b id="menuRateBanker">-</b></span>
-      <span><span data-i18n="sScore">点数</span> <b id="menuRateScore">-</b></span>
+      <span><span data-i18n="sParts">3枚目・点数の練習</span> <b id="menuRateParts">-</b></span>
+      <span><span data-i18n="mLive">実戦形式</span> <b id="menuLive">0</b><span data-i18n="sRoundsUnit">勝負</span></span>
     </div>
   </div>
+  <!-- 中心は通し練習（勝負の流れを自分で読めるようにする）。3枚目の練習は「ルール表」と「復習」から、点数の練習は「入門のレッスン1」と「点数の数え方」の記事から入る -->
   <div class="menu-buttons">
-    <button type="button" class="menu-btn" id="btnGoThird">
-      <span data-i18n="mThird">3枚目の練習</span>
-      <span class="menu-btn-sub" data-i18n="mThirdSub">3枚目を引くかどうかを答える</span>
+    <button type="button" class="menu-btn" id="btnGoRound">
+      <span data-i18n="mRound">通し練習</span>
+      <span class="menu-btn-sub" data-i18n="mRoundSub">ナチュラル→3枚目→勝ち負けを順に読む</span>
     </button>
     <div class="menu-row">
-      <button type="button" class="menu-btn secondary" id="btnGoRound">
-        <span data-i18n="mRound">通し練習</span>
-        <span class="menu-btn-sub" data-i18n="mRoundSub">勝負を最後まで進める</span>
-      </button>
       <button type="button" class="menu-btn secondary" id="btnGoLive">
         <span data-i18n="mLive">実戦形式</span>
         <span class="menu-btn-sub" data-i18n="mLiveSub">予想して罫線に記録</span>
-      </button>
-    </div>
-    <div class="menu-row">
-      <button type="button" class="menu-btn secondary" id="btnGoScore">
-        <span data-i18n="mScore">点数の練習</span>
-        <span class="menu-btn-sub" data-i18n="mScoreSub">カードの点数を答える</span>
       </button>
       <button type="button" class="menu-btn secondary" id="btnGoReview">
         <span data-i18n="mReview">復習</span>
@@ -583,6 +574,7 @@
     <div class="chart-axis" data-i18n="cAxis">上：プレイヤーの3枚目の点数（なし＝引かなかった）</div>
     <table class="chart-table" id="chartTable"></table>
     <p class="chart-tip" data-i18n="cTip"></p>
+    <div class="chart-practice"><button type="button" class="text-link" id="chartPracticeBtn"><span data-i18n="chartPractice">この表の組み合わせを全部練習</span> ›</button></div>
   </div>
 </div>
 
@@ -630,7 +622,7 @@
       </div>
       <div class="sep"></div>
       <div class="rule-row"><span class="rule-label" data-i18n="delTitle">学習記録を削除</span></div>
-      <p class="rule-note" data-i18n="delNote">出題数・正答率・苦手なマス・復習リスト・通し練習の成績・入門の進み具合を消します。元に戻せません。表示の設定は残ります。</p>
+      <p class="rule-note" data-i18n="delNote">出題数・正答率・苦手なマス・復習リスト・通し練習と実戦形式の成績・入門の進み具合を消します。元に戻せません。表示の設定は残ります。</p>
       <div class="data-btns"><button type="button" class="data-btn danger" id="deleteBtn" data-i18n="delBtn">削除する</button></div>
     </div>
   </div>
@@ -740,11 +732,13 @@ const I18N = {
     tutExScore: '{sum} = {total} → 一の位の {n} が点数。', tutExScoreSmall: '{sum} = {total} なので、そのまま {n} が点数。',
     howTo: '使い方', privacy: 'プライバシーポリシー', contact: 'お問い合わせ',
     mGuide: '解説ガイド', mGuideSub: 'ルールと確率を記事で読む', guideRead: '解説を読む',
+    sRoundsDone: '通し練習の勝負', sParts: '3枚目・点数の練習', sRoundsUnit: '勝負',
+    chartPractice: 'この表の組み合わせを全部練習', scorePractice: '点数の練習',
     mLive: '実戦形式', mLiveSub: '予想して罫線に記録', sHit: '予想の当たり',
     lvQ: 'どちらが勝つと思う？', lvDealing: '配っています…',
     lvRes: '{r}　予想 {m}', lvRates: '出た割合（理論）',
     lvShuffled: '山札を混ぜ直しました（罫線も新しくなります）',
-    mRound: '通し練習', mRoundSub: '勝負を最後まで進める', nextRound: '次の勝負',
+    mRound: '通し練習', mRoundSub: 'ナチュラル→3枚目→勝ち負けを順に読む', nextRound: '次の勝負',
     sRounds: '勝負', sAnsRate: '答えの正解率', sShoe: '山札', sDecks: 'デッキ',
     rQNatural: 'どちらかがナチュラル（最初の2枚で8か9）？', rQWinner: '勝ったのは？',
     yes: 'はい', no: 'いいえ', tie: 'タイ',
@@ -790,9 +784,9 @@ const I18N = {
     importConfirm: 'ファイルの学習記録を読み込みますか？\nこの端末の今の学習記録は、ファイルの内容に置き換わります。',
     importBad: 'このファイルは読み込めませんでした。このアプリでエクスポートしたファイルを選んでください。',
     delTitle: '学習記録を削除',
-    delNote: '出題数・正答率・苦手なマス・復習リスト・通し練習の成績・入門の進み具合を消します。元に戻せません。表示の設定は残ります。',
+    delNote: '出題数・正答率・苦手なマス・復習リスト・通し練習と実戦形式の成績・入門の進み具合を消します。元に戻せません。表示の設定は残ります。',
     delBtn: '削除する',
-    delConfirm: '学習記録を削除しますか？\n出題数・正答率・苦手なマス・復習リスト・通し練習の成績・入門の進み具合が消えます。元に戻せません。'
+    delConfirm: '学習記録を削除しますか？\n出題数・正答率・苦手なマス・復習リスト・通し練習と実戦形式の成績・入門の進み具合が消えます。元に戻せません。'
   }
 };
 let lang = 'ja';
@@ -1051,14 +1045,12 @@ function showView(name){
 }
 function pct(c, n){ return n ? Math.round(c / n * 100) + '%' : '-'; }
 function renderMenu(){
-  $('menuStatTotal').textContent = statTotal;
-  $('menuStatRate').textContent = pct(statCorrect, statTotal);
-  $('menuStatBest').textContent = bestStreak;
-  const cr = c => { const s = categoryStats[c]; return s ? pct(s.correct, s.total) : '-'; };
-  $('menuRatePlayer').textContent = cr('player');
-  $('menuRateBanker').textContent = cr('banker');
-  const sc = ['score2', 'score3'].reduce((a, c) => { const s = categoryStats[c]; if(s){ a.t += s.total; a.c += s.correct; } return a; }, { t:0, c:0 });
-  $('menuRateScore').textContent = pct(sc.c, sc.t);
+  // 中心は通し練習の成績。3枚目・点数の練習（ルール表・復習・入門から）はまとめて下の行に
+  $('menuStatRounds').textContent = roundStats.rounds;
+  $('menuStatRate').textContent = pct(roundStats.correct, roundStats.answers);
+  $('menuStatToday').textContent = todayCount();
+  $('menuRateParts').textContent = pct(statCorrect, statTotal);
+  $('menuLive').textContent = liveStats.rounds;
   $('btnReviewSub').textContent = t('reviewSub', { n: todayCount() });
 }
 function renderStats(){
@@ -1387,7 +1379,8 @@ Object.assign(I18N.ja, {
   bdW3:'どちらとも言えない。交互に出ていても、次の確率はいつもと同じ（バンカー約45.9%・プレイヤー約44.6%・タイ約9.5%）。',
   bdW4:'約10%（9.5%）。出にくいので、8倍払いでもタイの控除率は約14.36%と、3つの賭け方のうちでいちばん高い。',
   tutQP:'プレイヤー側は3枚目を引く？', tutQB:'バンカー側は3枚目を引く？',
-  tutAllDone:'入門はこれで終わりです。次は「3枚目の練習」で、ルールを体で覚えましょう。', tutGoThird:'3枚目の練習へ',
+  tutAllDone:'入門はこれで終わりです。次は「通し練習」で、勝負の流れを自分で読めるようにしましょう。', tutGoThird:'通し練習へ',
+  tutScoreMore:'数え方に自信がないときは、点数の練習で慣れておきましょう。',
   popFirst:'はじめての方へ', popResume:'入門の続き', popTitle:'バカラ入門',
   popTextFirst:'ルールと確率を、5つの短いレッスンで学べます（約10分）。メニューの「バカラ入門」からも、いつでも開けます。',
   popTextResume:'{n}/5 完了。次は「{i}. {t}」です。',
@@ -1444,7 +1437,9 @@ function renderTut(){
     const L = LESSONS[tut.li], m = L.quiz.length;
     const nextL = LESSONS.findIndex((x, i) => i > tut.li && !x.soon);
     body.innerHTML = '<h2 class="tut-h">' + t('tutCompleteH', { n: tut.li + 1, t: t(L.t) }) + '</h2><div class="tut-card"><p>'
-      + t('tutCompleteScore', { m, c: tut.correct }) + '</p>' + (nextL < 0 ? '<p>' + t('tutAllDone') + '</p>' : '') + '</div>';
+      + t('tutCompleteScore', { m, c: tut.correct }) + '</p>' + (nextL < 0 ? '<p>' + t('tutAllDone') + '</p>' : '')
+      // レッスン1（点数の数え方）のあとだけ、点数の練習への入口を出す（数え方に自信がない人向け）
+      + (tut.li === 0 ? '<p>' + t('tutScoreMore') + '</p><p><button type="button" class="text-link" data-tut-go="score" style="padding:0">' + t('scorePractice') + ' ›</button></p>' : '') + '</div>';
     tutFoot(nextL < 0 ? [['third', t('tutGoThird')]] : [['lesson' + nextL, t('tutNextLesson')]]);
   }
 }
@@ -1562,14 +1557,18 @@ $('tutPopStart').addEventListener('click', () => { hideTutPop(); if(tutPopMode =
 $('tutPopClose').addEventListener('click', hideTutPop);   // ［あとで］：今回だけ閉じる（次に開いたときにまた出る）
 $('tutPopNever').addEventListener('click', () => { tutState.dismissed = true; saveState(); hideTutPop(); });
 $('tutPop').addEventListener('click', e => { if(!e.target.closest('.tut-pop-box')) hideTutPop(); });
-$('tutBody').addEventListener('click', e => { const b = e.target.closest('[data-li]'); if(b && !b.disabled) startLesson(+b.dataset.li); });
+$('tutBody').addEventListener('click', e => {
+  const g = e.target.closest('[data-tut-go="score"]'); if(g){ startPractice('score'); return; }
+  const b = e.target.closest('[data-li]'); if(b && !b.disabled) startLesson(+b.dataset.li);
+});
 $('tutFoot').addEventListener('click', e => {
   const b = e.target.closest('[data-tut]'); if(!b) return;
   const k = b.dataset.tut;
   if(k === 'menu') showView('menu');
   else if(k === 'list'){ tut.mode = 'list'; renderTut(); }
   else if(k.startsWith('lesson')) startLesson(+k.slice(6));
-  else if(k === 'third') startPractice('third');
+  else if(k === 'third') startRound();
+  else if(k === 'score') startPractice('score');
   else if(k === 'next'){
     const L = LESSONS[tut.li];
     if(tut.page < L.pages.length - 1){ tut.page++; renderTut(); }
@@ -2006,8 +2005,8 @@ function deleteRecords(){
 }
 
 // ---------- 操作 ----------
-$('btnGoThird').addEventListener('click', () => startPractice('third'));
-$('btnGoScore').addEventListener('click', () => startPractice('score'));
+$('chartPracticeBtn').addEventListener('click', () => startPractice('third'));
+// 点数の練習の入口：入門のレッスン1の完了画面と、解説ガイドの「点数の数え方」（./#score）
 $('btnGoReview').addEventListener('click', () => startPractice('review'));
 $('btnGoChart').addEventListener('click', openChart);
 $('btnGoRound').addEventListener('click', startRound);
@@ -2084,6 +2083,9 @@ applyI18n();
 applyTextScale();
 applyShowTotals();
 renderMenu();
+// 解説ガイドから開いたとき：#score は点数の練習、#chart は3枚目のルール表から始める
+if(location.hash === '#score') startPractice('score');
+else if(location.hash === '#chart') openChart();
 // 入門の案内：アプリを開いたときだけ、描き終わってから出す（すぐに出すとちらつく）
 setTimeout(() => { if(currentView === 'menu') showTutPop(); }, 400);
 </script>
