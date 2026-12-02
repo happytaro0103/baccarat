@@ -455,8 +455,8 @@
         <button type="button" class="choice" data-ans="stand" data-i18n="aStand">引かない</button>
       </div>
       <div class="choices choices-score" id="choicesScore">
-        <button type="button" class="choice" data-ans="0">0</button><button type="button" class="choice" data-ans="1">1</button><button type="button" class="choice" data-ans="2">2</button><button type="button" class="choice" data-ans="3">3</button><button type="button" class="choice" data-ans="4">4</button>
-        <button type="button" class="choice" data-ans="5">5</button><button type="button" class="choice" data-ans="6">6</button><button type="button" class="choice" data-ans="7">7</button><button type="button" class="choice" data-ans="8">8</button><button type="button" class="choice" data-ans="9">9</button>
+        <button type="button" class="choice" data-ans="1">1</button><button type="button" class="choice" data-ans="2">2</button><button type="button" class="choice" data-ans="3">3</button><button type="button" class="choice" data-ans="4">4</button><button type="button" class="choice" data-ans="5">5</button>
+        <button type="button" class="choice" data-ans="6">6</button><button type="button" class="choice" data-ans="7">7</button><button type="button" class="choice" data-ans="8">8</button><button type="button" class="choice" data-ans="9">9</button><button type="button" class="choice" data-ans="0">0</button>
       </div>
       <div class="kbd-hint" id="kbdHint"></div>
     </div>
@@ -992,6 +992,8 @@ function genQuestion(){
 // 点数の練習：q = { kind:'score', cat:'score2'|'score3', cell:'点数0〜9', cards:[カード] }
 const SCORE_CATS = ['score2', 'score3'];
 const SCORE_CELLS = ['0','1','2','3','4','5','6','7','8','9'];
+// 点数の答えのボタンの並び：キーボードや電話と同じ「1〜5／6〜9・0」（0は最後）
+const SCORE_KEYS = ['1','2','3','4','5','6','7','8','9','0'];
 function genScoreQuestion(){
   const cat = pickWeighted(SCORE_CATS, SCORE_CATS.map(weightForCategory));
   const cell = pickWeighted(SCORE_CELLS, SCORE_CELLS.map(c => weightForCell(cat, c)));
@@ -1299,7 +1301,7 @@ function lockRoundBottom(){
   // 答えのボタンの欄：0〜9（2段）のときの高さを確保し、2〜3個のときは下にそろえる（段階が変わってもカードが動かないように）
   const ch = $('roundChoices'), sc = ch.className, sh = ch.innerHTML, sg = ch.style.gridTemplateColumns;
   ch.style.minHeight = ''; ch.className = 'choices choices-score'; ch.style.gridTemplateColumns = '';
-  ch.innerHTML = SCORE_CELLS.map(x => '<button type="button" class="choice">' + x + '</button>').join('');
+  ch.innerHTML = SCORE_KEYS.map(x => '<button type="button" class="choice">' + x + '</button>').join('');
   const hc = ch.getBoundingClientRect().height;
   ch.className = sc; ch.innerHTML = sh; ch.style.gridTemplateColumns = sg;
   ch.style.minHeight = hc + 'px';
@@ -1518,7 +1520,7 @@ function tutQuizInfo(q){
   if(q.kind === 'score'){
     const sumText = q.p.map(c => { const v = B.cardValue(c.r); return (c.r === 1 || c.r >= 10) ? v + '（' + rankLabel(c.r) + '）' : String(v); }).join(' + ');
     const sum = q.p.reduce((x, c) => x + B.cardValue(c.r), 0);
-    return { q: t('L1Q'), opts: SCORE_CELLS.map(v => [v, v]), ans: String(pt), a: t('points', { n: pt }),
+    return { q: t('L1Q'), opts: SCORE_KEYS.map(v => [v, v]), ans: String(pt), a: t('points', { n: pt }),
       why: t(sum >= 10 ? 'tutExScore' : 'tutExScoreSmall', { sum: sumText, total: sum, n: pt }) };
   }
   if(q.kind === 'board'){
@@ -1685,7 +1687,7 @@ function stageInfo(st){
     const cards = st === 'ptotal' ? round.p : round.b, v = B.handTotal(ranksOf(cards));
     const sumText = cards.map(c => { const x = B.cardValue(c.r); return (c.r === 1 || c.r >= 10) ? x + '（' + rankLabel(c.r) + '）' : String(x); }).join(' + ');
     const sum = cards.reduce((x, c) => x + B.cardValue(c.r), 0);
-    return { q: t(st === 'ptotal' ? 'rQPTotal' : 'rQBTotal'), opts: SCORE_CELLS.map(x => [x, x]), ans: String(v), score: true,
+    return { q: t(st === 'ptotal' ? 'rQPTotal' : 'rQBTotal'), opts: SCORE_KEYS.map(x => [x, x]), ans: String(v), score: true,
       reason: t(sum >= 10 ? 'scoreCalc' : 'scoreCalcSmall', { sum: sumText, total: sum, n: v }) };
   }
   if(st === 'player'){
@@ -2222,7 +2224,7 @@ document.addEventListener('keydown', e => {
     if(tut.mode !== 'quiz') return;
     if(e.key === 'Enter' && $('resultModal').classList.contains('show')){ e.preventDefault(); tutAdvance(); return; }
     const bs = [...$('tutChoices').querySelectorAll('.choice')];
-    const b = /^\d$/.test(e.key) && bs.length === 10 ? bs[+e.key] : bs[+e.key - 1];
+    const b = /^\d$/.test(e.key) && bs.length === 10 ? bs.find(x => x.dataset.tans === e.key) : bs[+e.key - 1];
     if(b && !b.disabled) tutAnswer(b.dataset.tans);
     return;
   }
@@ -2237,7 +2239,9 @@ document.addEventListener('keydown', e => {
     const ended = $('roundArea').classList.contains('ended');
     if(e.key === 'Enter' && ended){ e.preventDefault(); nextRound(); return; }
     const bs = [...$('roundChoices').querySelectorAll('.choice')], i = +e.key - 1;
-    if(!ended && i >= 0 && i < bs.length) roundAnswer(bs[i].dataset.rans, bs[i]);
+    // 点数の問い（0〜9）は押した数字のボタン、それ以外は左から 1・2・3
+    const hit = bs.length === 10 ? bs.find(x => x.dataset.rans === e.key) : (i >= 0 && i < bs.length ? bs[i] : null);
+    if(!ended && hit && !hit.disabled) roundAnswer(hit.dataset.rans, hit);
     return;
   }
   if(currentView !== 'practice') return;
