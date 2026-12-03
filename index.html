@@ -7,6 +7,9 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8958269603705149" crossorigin="anonymous"></script>
 <meta name="description" content="バカラのルールと確率を無料で学べるトレーナー。点数の数え方と3枚目のルール（ドロー・スタンド）を判断練習で身につけ、間違えた問題は忘却曲線に基づいて復習できます。実戦練習・3枚目のルール表・解説ガイドつき。">
 <link rel="canonical" href="https://happytaro0103.github.io/baccarat-trainer/">
+<link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/">
+<link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://happytaro0103.github.io/baccarat-trainer/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ゲーム学習トレーナー">
 <meta property="og:locale" content="ja_JP">
@@ -494,6 +497,11 @@
   .footer-links{display:flex;justify-content:center;align-items:center;margin:0}
   .footer-links a{color:var(--sub);text-decoration:none;white-space:nowrap}
   .footer-links a + a{border-left:1px solid var(--line);padding-left:12px;margin-left:12px}
+  /* 言語の選択（ブラックジャック版と同じ見た目）。幅375pxでもフッターが1行に収まるよう、項目の間隔を詰める（ブラックジャック版と同じ値） */
+  footer{column-gap:10px} .footer-links a + a{padding-left:8px;margin-left:8px}
+  .lang-picker{display:inline-flex;align-items:center;gap:5px;color:var(--sub);font-size:0.75rem;cursor:pointer}
+  .lang-picker select{background:rgba(255,255,255,0.06);color:#fff;border:1px solid var(--line);border-radius:8px;padding:3px 6px;font-size:0.75rem;font-family:inherit}
+  .lang-picker select option{color:#000}
   @media (orientation:landscape) and (max-height:300px){ h1{display:none} footer{padding-top:4px;padding-bottom:calc(env(safe-area-inset-bottom) + 4px)} }
   /* 保存ができない端末（プライベートブラウズなど）への知らせ */
   .storage-warning{display:none;flex-shrink:0;background:rgba(232,99,95,0.25);border:1px solid rgba(232,99,95,0.6);border-radius:8px;padding:5px 10px;font-size:0.75rem;text-align:center;margin-bottom:6px}
@@ -861,6 +869,13 @@
 
 <footer>
   <p class="footer-links"><a href="https://happytaro0103.github.io/privacy-policy.html" data-i18n="privacy">プライバシーポリシー</a><a href="https://happytaro0103.github.io/contact.html" data-i18n="contact">お問い合わせ</a></p>
+  <label class="lang-picker" title="Language">
+    <svg class="globe" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2 12h20M12 2c2.8 2.9 4.2 6.2 4.2 10S14.8 19.1 12 22M12 2C9.2 4.9 7.8 8.2 7.8 12s1.4 7.1 4.2 10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+    <select id="langSelect" aria-label="Language / 言語">
+      <option value="ja" lang="ja">日本語</option>
+      <option value="en" lang="en">English</option>
+    </select>
+  </label>
 </footer>
 
 <!-- 練習中の設定の小窓（設定画面の「表示」の部品をここに移して表示する） -->
@@ -907,10 +922,11 @@
 'use strict';
 const B = window.Baccarat;
 
-// ---------- 文章（多言語にしやすいよう、画面の文字はここに集める。今は日本語のみ） ----------
+// ---------- 文章（画面の文字はここに集める。日本語・英語。訳が無い言葉は英語、それも無ければ日本語を使う） ----------
 const I18N = {
   ja: {
     appName: 'バカラ トレーナー', siteParent: 'ゲーム学習トレーナー', h1: 'バカラ',
+    listSep: '・', rangeSep: '〜', cardFmt: '{v}（{r}）', sentJoin: '。', gap: '　', pctParen: '（{v}%）',   // 言葉ごとに違う区切り・かっこ
     menu: 'メニュー', next: '次の問題',
     sTotal: '出題数', sRate: '正答率', sBest: '最高連続', sStreak: '連続正解', sToday: '今日の復習',
     sPlayer: 'プレイヤー側', sBanker: 'バンカー側',
@@ -1039,15 +1055,177 @@ const I18N = {
     delNote: '出題数・正答率・苦手なマス・復習リスト・判断練習と実戦練習の成績・入門の進み具合を消します。元に戻せません。表示の設定は残ります。',
     delBtn: '削除する',
     delConfirm: '学習記録を削除しますか？\n出題数・正答率・苦手なマス・復習リスト・判断練習と実戦練習の成績・入門の進み具合が消えます。元に戻せません。'
+  },
+  en: {
+    appName: 'Baccarat Trainer', siteParent: 'Game Learning Trainer', h1: 'Baccarat',
+    listSep: ', ', rangeSep: '–', cardFmt: '{v} ({r})', sentJoin: '. ', gap: '  ', pctParen: '\u00a0({v}%)',
+    menu: 'Menu', next: 'Next question',
+    sTotal: 'Questions', sRate: 'Accuracy', sBest: 'Best streak', sStreak: 'Streak', sToday: 'Due today',
+    sPlayer: 'Player', sBanker: 'Banker',
+    mThird: 'Draw decisions', mThirdSub: 'Answer draw or stand', mReview: 'Review',
+    reviewSub: '{n} due today',
+    rvToday: 'Due today', rvPending: 'Waiting', rvMastered: '',
+    rvKindPlayer: 'Player', rvKindBanker: 'Banker', rvKindNat: 'Natural', rvKindScore: 'Points',
+    rvDescPlayer: 'Player {p} ({pc})',
+    rvDescBanker: 'Banker {b} ({bc}), Player\'s third card {v}',
+    rvDescBankerNo: 'Banker {b} ({bc}), Player stood',
+    rvDescNat: 'Player {p}, Banker {b}',
+    rvDescScore: 'Hand {c}',
+    rvWhenShort: 'Relearning', rvWhenLong: 'Step {l}/{m}',
+    rvEmptyNote: 'Questions you miss are added here automatically. When you get one right, it comes back after 1 day, 3 days, 7 days and so on, and it leaves the list once you also get it right after 30 days.',
+    rvStartRound: 'Start the decision drill', rvChoose: 'Choose how to practice again.', rvRoundBtn: 'Replay in the decision drill', rvRoundSub: 'From the missed hand to the end · {n}', rvScoreBtn: 'Points only', rvScoreSub: 'Counting · {n}', rvThirdBtn: 'Draw decisions only', rvThirdSub: 'Including naturals · {n}', rvDoneToday: 'Today\'s review is done.', mReviewRound: 'Review',
+    rvRoundDone: 'Review round finished ({c} of {t} correct).',
+    disclaimer: 'This site is for learning the rules and odds of baccarat. It does not encourage gambling with real money. Every bet has a house edge, so the longer you play, the more you lose on average.',
+    player: 'Player', banker: 'Banker',
+    aDraw: 'Draw', aStand: 'Stand',
+    kbd: 'Keyboard: 1 Draw / 2 Stand / Enter Next',
+    qPlayer: 'Player side? (third card)', qBanker: 'Banker side? (third card)',
+    points: '{n} pts',
+    correct: 'Correct! {a}.', wrong: 'Incorrect. The answer is "{a}".',
+    handLine: 'Player: {pt} ({pc}) / Banker: {bt} ({bc})',
+    noteP3: 'Player\'s third card: {v}',
+    noteNoP3: 'Player stood (no third card)',
+    reviewShort: 'This question goes on your review list and comes back after {n} more questions. If you get it right then, it comes back after 1 day, 3 days, 7 days and so on.',
+    reviewNext: 'Next check in {d} days (step {l}/{m}).',
+    reviewDone: 'You also got it right after 30 days. This question is learned and leaves the review list.',
+    reviewRound: 'Review round finished ({c} of {t} correct).',
+    reviewLeft: '{n} missed questions remain. Review again to continue where you left off.',
+    reviewTodayDone: 'Today\'s review is done. Questions you got right come back after a break (1 day or more).',
+    reviewAllDone: 'Your review list is empty. Well done!',
+    reviewNoneToday: 'Nothing to review today. Questions appear here when their next check day comes ({n} waiting).',
+    reviewNone: 'No questions waiting for review.',
+    reviewAuto: 'Questions you miss are added here automatically.',
+    reviewAgain: 'Review again', backReview: 'Back to review',
+    mChart: 'Third-card chart', mChartSub: 'Draw or stand at a glance',
+    mTut: 'Basics', tutLink: 'Baccarat basics', backList: 'Lessons',
+    tutTitle: 'Baccarat basics', tutLead: 'Go from top to bottom. Read a short explanation, then answer a few questions right away.',
+    tutDone: 'Done', tutNow: 'Start here', tutNext: 'Next', tutSoon: 'Coming soon',
+    tutGo: 'Next', tutStartQuiz: 'To the quiz', tutQuizSub: '{n}. {t}  Quiz: {i}/{m}',
+    tutCompleteH: '{n}. {t} complete', tutCompleteScore: '{c} of {m} quiz questions correct.',
+    tutNextLesson: 'Next lesson', tutToList: 'Back to lessons',
+    nextQ: 'Next question', tutResult: 'See results',
+    L1t: 'Counting points', L1s: 'A, 2–9, tens and face cards, last digit',
+    L1p1: 'In baccarat, a hand tries to get as close to **9** as possible. First, learn how to count points.',
+    L1p2: 'An **A** (ace) counts as **1**.', L1p3: '**2–9** count as the number shown.',
+    L1p4: '**10, J, Q and K** all count as **0**.',
+    L1q1: 'If the total is 10 or more, only the **last digit** counts.', L1q2: 'So a hand is always worth **0–9**. However high the total, a hand never goes bust.',
+    L1e1: '= 1', L1e2: '= 7', L1e3: '= all 0', L1e4: '7 + 8 = 15 → 5 pts', L1e5: '9 + 0 = 9 → 9 pts', L1e6: '5 + 5 = 10 → 0 pts',
+    L1Q: 'How many points is this hand?',
+    L2t: 'How a round goes', L2s: 'Two hands, closest to 9 wins, natural, tie',
+    L2p1: 'Two cards each are dealt to two hands: **Player** and **Banker**. These are just the names of the hands, not the people at the table or the casino.',
+    L2p2: 'The hand **closest to 9 wins**. If both have the same points, it is a **tie**.',
+    L2p3: 'Nobody chooses whether to take a card. Whether a third card is drawn is decided automatically by fixed rules (lessons 3 and 4).',
+    L2q1: 'If either hand has **8 or 9** with its first two cards, it is a **natural**. Neither hand draws a third card, and the round ends right there.',
+    L2e1: 'Player 8 (natural) / Banker 6 → Player wins',
+    L2Qwin: 'Who won?', L2Qnat: 'Does either hand have a natural?',
+    tutExWin: 'There is a natural, so the round ends here. {p} vs {b}: {w}.',
+    tutExTie: '{p} vs {b}: the same points, so it is a tie.',
+    tutExNatYes: '{x} has {v} with the first two cards, so it is a natural. Neither hand draws, and the round is decided.',
+    tutExNatNo: 'Both are 7 or less ({p} and {b}), so there is no natural. Next come the third-card rules.',
+    tutWinP: 'Player is closer to 9 and wins', tutWinB: 'Banker is closer to 9 and wins',
+    tutExScore: '{sum} = {total} → the last digit, {n}, is the points.', tutExScoreSmall: '{sum} = {total}, so the points are simply {n}.',
+    howTo: 'How to use', privacy: 'Privacy policy', contact: 'Contact',
+    mGuide: 'Guide', mGuideSub: 'Read about the rules and odds', guideRead: 'Read the guide',
+    sKindScore: 'Points', sKindDraw: 'Draw decisions',
+    mLive: 'Live play', mLiveSub: 'Predict and record on the scoreboard',
+    lvModeLabel: 'Revealing cards', lvModeAuto: 'Auto', lvModeFlip: 'Flip',
+    lvModeNote: 'Each hand\'s first card is face up and the second face down. With "Flip", you tap the hand you predicted to turn its face-down card over. The dealer turns over the other hand automatically.',
+    lvTapHint: 'Tap to flip', lvPickHint: 'Tap to predict', lvTieLong: 'Tie', sHit: 'Correct picks',
+    lvQ: 'Who do you think will win?', lvGuessed: 'Your pick: {g}',
+    lvRes: '{r}  Pick {m}', lvRates: 'Results (theory)',
+    lvShuffled: 'The shoe was reshuffled (the scoreboard starts over)',
+    mRound: 'Decision drill', mRoundSub: 'Count the points and decide on the third card', nextRound: 'Next round',
+    sRounds: 'Rounds', sShoe: 'Shoe', sDecks: '\u00a0decks',
+    rQNatural: 'Natural? (8 or 9 with the first two cards)',
+    rQPTotal: 'Player\'s points?', rQBTotal: 'Banker\'s points?',
+    rNatInfo: '{x} has a natural {v}. Both hands stand (no third card).',
+    rStepPTotal: 'Player\'s points', rStepBTotal: 'Banker\'s points', rQWinner: 'Who won?',
+    yes: 'Yes', no: 'No', tie: 'Tie',
+    rShuffled: 'The shoe was reshuffled',
+    rWrong: '✕ The answer is "{a}" {r}',
+    rNatYes: 'One hand has 8 or 9, so it is a natural. Neither hand draws, and the round is decided.',
+    rNatNo: 'Both are 7 or less, so there is no natural. Go on to the third-card rule, starting with the Player.',
+    rWinPlayer: 'Player {p}, Banker {b}. Player is closer to 9 and wins.',
+    rWinBanker: 'Player {p}, Banker {b}. Banker is closer to 9 and wins.',
+    rWinTie: 'Player {p}, Banker {b}. The same points, so it is a tie.',
+    rResPlayer: 'Player wins ({p}–{b})', rResBanker: 'Banker wins ({b}–{p})', rResTie: 'Tie ({p}–{b})',
+    rNatTag: ', natural',
+    rSummary: 'This round: {c}/{n} correct', rReview: 'Look back ›',
+    rReviewTitle: 'Looking back on this round',
+    rStepNatural: 'Natural?', rStepPlayer: 'Player\'s third card', rStepBanker: 'Banker\'s third card', rStepWinner: 'Result',
+    rLine: '{ok} {step}: {a}',
+    cDrawMark: 'D', cDrawLegend: 'Draw (take a third card)', cStandMark: 'S', cStandLegend: 'Stand (no card)', cNone: 'None', cCorner: 'Banker',
+    cTitle: 'Banker\'s third card', cAxis: 'Top: Player\'s third card (None = Player stood)',
+    cPlayerRule: 'Player: draws on 0–5, stands on 6 or 7.\nIf either hand has 8 or 9 with its first two cards (a natural), both stand.',
+    cHint: 'Tap a number on top (Player\'s third card) or on the left (Banker\'s points) to see why.',
+    cRowNone: ' (When the Player stands, the Banker draws on 0–5 and stands on 6 or 7.)',
+    cCol: 'When the Player\'s third card is {v}, the Banker draws on {list}.',
+    cColNone: 'When the Player stands, the Banker draws on 0–5 and stands on 6 or 7.',
+    cCell: 'Banker {b} / Player\'s third card {v}: {a}.',
+    cTip: 'Tip: for Banker 4, 5 and 6, the drawing range starts at 2, 4 and 6 (going up by two) and always ends at 7. On 3, the Banker stands only against an 8. On 0–2 it always draws, and on 7 it stands.',
+    mScore: 'Point practice', mScoreSub: 'Answer the points of a hand', sScore: 'Points',
+    hand: 'Hand', qScore: 'How many points is this hand?',
+    kbdScore: 'Keyboard: 0–9 points / Enter Next',
+    scoreHand: 'Hand: {c}',
+    scoreCalc: '{sum} = {total} → the last digit, {n}, is the points.',
+    scoreCalcSmall: '{sum} = {total}, so the points are simply {n}.',
+    scoreRule: '10, J, Q and K count as 0, A as 1, and 2–9 as shown. The last digit of the total is the points.',
+    mSettings: 'Settings', close: 'Close', on: 'On', off: 'Off',
+    dispTitle: 'Display', tsLabel: 'Text size', tsSmall: 'Smaller text', tsLarge: 'Larger text',
+    tsNote: 'Explanations and questions use the size you choose (buttons and headings stay the same).',
+    totLabel: 'Show points',
+    totNote: 'Shows each hand\'s points (the last digit of the total) under the cards. In the decision drill, they appear after you answer. Turn this off to practice counting the points yourself.',
+    resetSettings: 'Restore default settings',
+    resetConfirm: 'Restore default settings?\nText size, points display and how cards are revealed go back to their defaults. Learning records and language stay.',
+    dataTitle: 'Learning records', dataMove: 'Move to another device',
+    dataNote: 'Your stats and review list are saved in this browser on this device. To move them to another device, export a file and import it on the new device.',
+    storageWarning: 'Saving data is disabled on this device (for example, in private browsing). Your progress will not be recorded.',
+    export: 'Export', import: 'Import',
+    importConfirm: 'Import the learning records from this file?\nThe learning records on this device will be replaced with the file\'s contents.',
+    importBad: 'This file could not be imported. Please choose a file exported from this app.',
+    delTitle: 'Delete learning records',
+    delNote: 'Deletes questions, accuracy, weak spots, the review list, decision drill and live play results, and lesson progress. This cannot be undone. Display settings stay.',
+    delBtn: 'Delete',
+    delConfirm: 'Delete your learning records?\nQuestions, accuracy, weak spots, the review list, decision drill and live play results, and lesson progress will be deleted. This cannot be undone.'
   }
 };
-let lang = 'ja';
+// ---------- 言語（ブラックジャック版と同じ決め方） ----------
+// 1) アドレスの ?lang=… 2) この端末で前に選んだ言語（バカラ版の bacLang、なければブラックジャック版の bjLang） 3) 端末の言語
+// 今ある言語は日本語と英語。ほかの言語の端末は英語にする
+const LANG_KEY = 'bacLang';
+const LANGS = ['ja', 'en'];
+function langFromNavigator(){
+  const nav = ((navigator.languages && navigator.languages[0]) || navigator.language || 'ja').toLowerCase();
+  return nav.indexOf('ja') === 0 ? 'ja' : 'en';
+}
+function detectLang(){
+  const param = new URLSearchParams(location.search).get('lang');
+  if(LANGS.includes(param)){ try{ localStorage.setItem(LANG_KEY, param); }catch(e){} return param; }
+  try{
+    const saved = localStorage.getItem(LANG_KEY); if(LANGS.includes(saved)) return saved;
+    const bj = localStorage.getItem('bjLang'); if(LANGS.includes(bj)) return bj;
+  }catch(e){}
+  // 検索ロボットには元の日本語ページを見せる（ほかの言語は ?lang=… で提供。ブラックジャック版と同じ）
+  if(/bot|crawl|spider|slurp|mediapartners|google-inspectiontool|lighthouse/i.test(navigator.userAgent)) return 'ja';
+  return langFromNavigator();
+}
+let lang = detectLang();
+// 言語を変えたら、選んだ言語を覚えてページを読み直す（画面の文字を全部作り直すため。学習記録はこの端末に保存済み）
+function setLang(l){
+  if(!LANGS.includes(l) || l === lang) return;
+  try{ localStorage.setItem(LANG_KEY, l); }catch(e){}
+  const url = new URL(location.href);
+  if(url.searchParams.has('lang')) url.searchParams.set('lang', l);
+  location.replace(url.href);
+}
 function t(key, vars){
-  let s = (I18N[lang] && I18N[lang][key]) || I18N.ja[key] || key;
+  let s = (I18N[lang] && I18N[lang][key]) ?? I18N.en[key] ?? I18N.ja[key] ?? key;
   if(vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
   return s;
 }
 function applyI18n(){
+  document.documentElement.lang = lang;
+  const sel = $('langSelect'); if(sel) sel.value = lang;
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-label]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nLabel)); });
 }
@@ -1428,12 +1606,12 @@ function answer(ans){
   const r = $('modalResult');
   r.className = 'modal-result ' + (ok ? 'correct' : 'wrong');
   r.textContent = t(ok ? 'correct' : 'wrong', { a });
-  const lbl = cards => cards.map(c => rankLabel(c.r)).join('・');
+  const lbl = cards => cards.map(c => rankLabel(c.r)).join(t('listSep'));
   const notes = [];
   if(score){
     $('modalHand').textContent = t('scoreHand', { c: lbl(q.cards) });
     // 例：7 + 0（K）+ 8 = 15 → 一の位の 5 が点数
-    const sumText = q.cards.map(c => { const v = B.cardValue(c.r); return (c.r === 1 || c.r >= 10) ? v + '（' + rankLabel(c.r) + '）' : String(v); }).join(' + ');
+    const sumText = q.cards.map(c => { const v = B.cardValue(c.r); return (c.r === 1 || c.r >= 10) ? t('cardFmt', { v, r: rankLabel(c.r) }) : String(v); }).join(' + ');
     const sum = q.cards.reduce((x, c) => x + B.cardValue(c.r), 0);
     $('modalExplain').textContent = t(sum >= 10 ? 'scoreCalc' : 'scoreCalcSmall', { sum: sumText, total: sum, n: total });
     notes.push(t('scoreRule'));
@@ -1511,7 +1689,7 @@ function lockRoundBottom(){
   msg.className = 'round-msg result'; msg.textContent = t('rResBanker', { p: 8, b: 9 }) + t('rNatTag'); hm = Math.max(hm, msg.scrollHeight);
   let hq = 0;
   [t('rQPTotal'), t('rQBTotal'), t('qPlayer'), t('qBanker'), t('rQWinner')].forEach(x => { q.textContent = x; hq = Math.max(hq, q.scrollHeight); });
-  q.innerHTML = '<span class="round-sum">' + t('rResBanker', { p: 8, b: 9 }) + t('rNatTag') + '　' + t('rSummary', { c: 3, n: 4 }) + '<button type="button" class="text-link">' + t('rReview') + '</button></span>';
+  q.innerHTML = '<span class="round-sum">' + t('rResBanker', { p: 8, b: 9 }) + t('rNatTag') + t('gap') + t('rSummary', { c: 3, n: 4 }) + '<button type="button" class="text-link">' + t('rReview') + '</button></span>';
   hq = Math.max(hq, q.scrollHeight);
   msg.className = sm[0]; msg.textContent = sm[1]; q.innerHTML = sq;
   msg.style.setProperty('--rmsg-h', hm + 'px'); q.style.minHeight = hq + 'px';
@@ -1546,7 +1724,7 @@ function lockLiveBottom(){
   // 出た割合の行：数字がいちばん長いとき（100%）の高さを先に確保する（折り返しで罫線の下がずれないように）
   const rt = $('liveRates'), saved = rt.innerHTML;
   rt.style.minHeight = '';
-  const one = k => '<span><i class="' + k + '">' + k.toUpperCase() + '</i><b>100%</b>（45.9%）</span>';
+  const one = k => '<span><i class="' + k + '">' + k.toUpperCase() + '</i><b>100%</b>' + t('pctParen', { v: '45.9' }) + '</span>';
   rt.innerHTML = '<span>' + t('lvRates') + '</span>' + one('b') + one('p') + one('t');
   rt.style.minHeight = rt.getBoundingClientRect().height + 'px';
   rt.innerHTML = saved;
@@ -1700,6 +1878,40 @@ Object.assign(I18N.ja, {
   popTextResume:'{n}/5 完了。次は「{i}. {t}」です。',
   popStart:'入門を始める', popContinue:'続きから', popLater:'あとで', popNever:'今後は表示しない'
 });
+Object.assign(I18N.en, {
+  L3t:'Player\'s third card', L3s:'Draw on 0–5, stand on 6 or 7',
+  L3p1:'If there is no natural, the **Player** side is decided first. Taking a third card is called a **draw**, and not taking one is called a **stand**.',
+  L3p2:'The Player **draws on 0–5** and **stands on 6 or 7**. That is all there is to remember.',
+  L3e1:'5 → Draw', L3e2:'6 → Stand',
+  L3p3:'But if either hand has a **natural** (8 or 9), both hands stand.',
+  L4t:'Banker\'s third card', L4s:'Depends on the Player\'s third card, plus a memory tip',
+  L4p1:'When the Player **stands**, the Banker follows the same rule as the Player: **draw on 0–5**, stand on 6 or 7.',
+  L4p2:'When the Player **draws**, the Banker\'s move depends on its own points and **the value of the Player\'s third card** (next page).',
+  L4r0:'**0–2**: always draw', L4r3:'**3**: stand **only when** the Player\'s third card is **8**', L4r4:'**4**: draw when the Player\'s third card is **2–7**',
+  L4r5:'**5**: draw when the Player\'s third card is **4–7**', L4r6:'**6**: draw when the Player\'s third card is **6 or 7**', L4r7:'**7**: stand',
+  L4tip:'Tip: for 4, 5 and 6, the drawing range starts at **2, 4 and 6** (going up by two) and always ends at **7**. You can see every combination anytime in the "Third-card chart" on the menu.',
+  L5t:'Reading the scoreboard and the "streak" myth', L5s:'Past results do not predict the next one, house edge',
+  L5p1:'Casinos often show past results on a table called a **scoreboard** (bead road). Each round is recorded from top to bottom, moving to the next column on the right when one is full.',
+  L5p2:'The scoreboard is a **record of the past**. On the next page, let\'s check whether it can predict the next round.',
+  L5q1:'Each round\'s result **does not depend on earlier results**. However many times one side wins in a row, or if they alternate, the chances for the next round stay almost the same (the effect of cards leaving the shoe is tiny and cannot be used to predict).',
+  L5q2:'Every bet has a **house edge** (the share you lose on average over the long run). With 8 decks: Banker **about 1.06%** (5% commission on wins), Player **about 1.24%**, Tie **about 14.36%** (paid 8 to 1).',
+  L5q3:'As long as there is a house edge, the longer you play, the more you lose on average. Neither scoreboard "streaks" nor changing how much you bet can remove the house edge.',
+  bdAria:'Scoreboard', bdQ1:'How many times did the Banker win on this scoreboard?', bdQ2:'The Banker won 5 times in a row. What is the chance the Banker wins the next round?',
+  bdQ3:'Player and Banker have been alternating. What about the next round?', bdQ4:'About how often does a tie happen per round?',
+  bdO_n5:'5', bdO_n6:'6', bdO_n7:'7', bdO_same:'Unchanged', bdO_up:'Higher', bdO_down:'Lower',
+  bdO_pnext:'They alternate, so the Player is more likely next', bdO_same2:'The usual chances, so neither is more likely',
+  bdO_t1:'About 1%', bdO_t10:'About 10%', bdO_t30:'About 30%',
+  bdW1:'Count the red B circles: there are 6. Read the scoreboard from top to bottom, moving to the next column on the right when one is full.',
+  bdW2:'Unchanged (Banker about 45.9%). Results do not depend on earlier ones, so the chance barely changes even after 5 in a row.',
+  bdW3:'Neither is more likely. Even when results alternate, the chances for the next round are the usual ones (Banker about 45.9%, Player about 44.6%, Tie about 9.5%).',
+  bdW4:'About 10% (9.5%). Ties are rare, so even at 8 to 1 the tie bet has a house edge of about 14.36%, the highest of the three bets.',
+  tutQP:'Player side? (third card)', tutQB:'Banker side? (third card)',
+  tutAllDone:'That is the end of the basics. Next, use the "Decision drill" to learn to follow a round yourself.', tutGoThird:'To the decision drill',
+  popFirst:'New here?', popResume:'Continue the basics', popTitle:'Baccarat basics',
+  popTextFirst:'Learn the rules and odds in 5 short lessons (about 10 minutes). You can also open them anytime from "Baccarat basics" on the menu.',
+  popTextResume:'{n}/5 done. Next: "{i}. {t}".',
+  popStart:'Start the basics', popContinue:'Continue', popLater:'Later', popNever:'Don\'t show again'
+});
 let tut = { mode:'list', li:0, page:0, qi:0, correct:0, answered:false };
 
 // 文章を安全に HTML にする（**…** だけ太字にする）
@@ -1767,7 +1979,7 @@ function boardHTML(seq, cols){
 function tutQuizInfo(q){
   const pt = q.p ? B.handTotal(ranksOf(q.p)) : 0, bt = q.b ? B.handTotal(ranksOf(q.b)) : 0;
   if(q.kind === 'score'){
-    const sumText = q.p.map(c => { const v = B.cardValue(c.r); return (c.r === 1 || c.r >= 10) ? v + '（' + rankLabel(c.r) + '）' : String(v); }).join(' + ');
+    const sumText = q.p.map(c => { const v = B.cardValue(c.r); return (c.r === 1 || c.r >= 10) ? t('cardFmt', { v, r: rankLabel(c.r) }) : String(v); }).join(' + ');
     const sum = q.p.reduce((x, c) => x + B.cardValue(c.r), 0);
     return { q: t('L1Q'), opts: SCORE_KEYS.map(v => [v, v]), ans: String(pt), a: t('points', { n: pt }),
       why: t(sum >= 10 ? 'tutExScore' : 'tutExScoreSmall', { sum: sumText, total: sum, n: pt }) };
@@ -1783,7 +1995,7 @@ function tutQuizInfo(q){
     else if(q.kind === 'player') r = B.playerRule(p2);
     else r = B.bankerRule(bt, q.p.length === 3 ? B.cardValue(q.p[2].r) : null);
     let why = B.ruleText(r.rule, lang);
-    if(q.kind === 'banker' && r.rule !== 'natural') why = (q.p.length === 3 ? t('noteP3', { v: B.cardValue(q.p[2].r) }) : t('noteNoP3')) + '。' + why;
+    if(q.kind === 'banker' && r.rule !== 'natural') why = (q.p.length === 3 ? t('noteP3', { v: B.cardValue(q.p[2].r) }) : t('noteNoP3')) + t('sentJoin') + why;
     return { q: t(q.kind === 'player' ? 'tutQP' : 'tutQB'), opts: [['draw', t('aDraw')], ['stand', t('aStand')]], ans: r.draw ? 'draw' : 'stand', a: t(r.draw ? 'aDraw' : 'aStand'), why };
   }
   if(q.kind === 'natural'){
@@ -1936,7 +2148,7 @@ function stageInfo(st){
   if(st === 'ptotal' || st === 'btotal'){
     // 最初の2枚の点数を答える（数え方の練習。これでナチュラルかどうかも分かる）
     const cards = st === 'ptotal' ? round.p : round.b, v = B.handTotal(ranksOf(cards));
-    const sumText = cards.map(c => { const x = B.cardValue(c.r); return (c.r === 1 || c.r >= 10) ? x + '（' + rankLabel(c.r) + '）' : String(x); }).join(' + ');
+    const sumText = cards.map(c => { const x = B.cardValue(c.r); return (c.r === 1 || c.r >= 10) ? t('cardFmt', { v: x, r: rankLabel(c.r) }) : String(x); }).join(' + ');
     const sum = cards.reduce((x, c) => x + B.cardValue(c.r), 0);
     return { q: t(st === 'ptotal' ? 'rQPTotal' : 'rQBTotal'), opts: SCORE_KEYS.map(x => [x, x]), ans: String(v), score: true,
       reason: t(sum >= 10 ? 'scoreCalc' : 'scoreCalcSmall', { sum: sumText, total: sum, n: v }) };
@@ -2109,7 +2321,7 @@ function endRound(){
   const q = $('roundQ');
   q.textContent = '';
   const sum = document.createElement('span'); sum.className = 'round-sum';
-  sum.textContent = (lastWrong ? resultText + '　' : '') + t('rSummary', { c, n });
+  sum.textContent = (lastWrong ? resultText + t('gap') : '') + t('rSummary', { c, n });
   const link = document.createElement('button'); link.type = 'button'; link.className = 'text-link'; link.textContent = t('rReview');
   link.addEventListener('click', showRoundReview);
   sum.appendChild(link); q.appendChild(sum);
@@ -2118,7 +2330,7 @@ function endRound(){
 }
 function showRoundReview(){
   const r = $('modalResult'); r.className = 'modal-result'; r.textContent = t('rReviewTitle');
-  const lbl = cards => cards.map(c => rankLabel(c.r)).join('・');
+  const lbl = cards => cards.map(c => rankLabel(c.r)).join(t('listSep'));
   $('modalHand').textContent = t('handLine', { pt: B.handTotal(ranksOf(round.p)), pc: lbl(round.p), bt: B.handTotal(ranksOf(round.b)), bc: lbl(round.b) });
   const ex = $('modalExplain'); ex.textContent = '';
   const ul = document.createElement('ul'); ul.className = 'review-list';
@@ -2141,7 +2353,7 @@ function showRoundReview(){
 // 判断練習を中心にしたので、3枚目・点数の単品の練習は、間違えたものを復習するときに選べるようにする
 let rvMsg = '';   // 1周終わったときの案内
 function rvDesc(q){
-  const lbl = cards => cards.map(c => rankLabel(c.r)).join('・');
+  const lbl = cards => cards.map(c => rankLabel(c.r)).join(t('listSep'));
   if(isScore(q)) return [t('rvKindScore'), t('rvDescScore', { c: lbl(q.cards) })];
   const pt = B.handTotal(ranksOf(q.p.slice(0, 2))), bt = B.handTotal(ranksOf(q.b));
   if(q.cat === 'player' && q.cell === 'nat') return [t('rvKindNat'), t('rvDescNat', { p: pt, b: bt })];
@@ -2224,7 +2436,7 @@ function renderLiveStats(){
   $('lvHit').textContent = pct(L.hits, L.rounds);
   $('lvShoe').textContent = (liveShoe.length / 52).toFixed(1);
   const th = { b: ODDS_PROB.banker, p: ODDS_PROB.player, t: ODDS_PROB.tie };
-  const one = k => '<span><i class="' + k + '">' + k.toUpperCase() + '</i><b>' + pct(L[k], n) + '</b>（' + (th[k] * 100).toFixed(1) + '%）</span>';
+  const one = k => '<span><i class="' + k + '">' + k.toUpperCase() + '</i><b>' + pct(L[k], n) + '</b>' + t('pctParen', { v: (th[k] * 100).toFixed(1) }) + '</span>';
   $('liveRates').innerHTML = '<span>' + t('lvRates') + '</span>' + one('b') + one('p') + one('t');
 }
 // 理論の確率（8デッキ。tools/odds.json の数え上げの結果と同じ値）
@@ -2390,8 +2602,8 @@ let chartSelRow = null, chartSelCol;   // chartSelCol は undefined＝選んで�
 function rangeText(list){
   // [0,1,2,3,4,5,6] → 「0〜6」、[0,1,2,4] → 「0〜2・4」
   const parts = []; let i = 0;
-  while(i < list.length){ let j = i; while(j + 1 < list.length && list[j + 1] === list[j] + 1) j++; parts.push(j > i ? list[i] + '〜' + list[j] : String(list[i])); i = j + 1; }
-  return parts.join('・');
+  while(i < list.length){ let j = i; while(j + 1 < list.length && list[j + 1] === list[j] + 1) j++; parts.push(j > i ? list[i] + t('rangeSep') + list[j] : String(list[i])); i = j + 1; }
+  return parts.join(t('listSep'));
 }
 function renderChart(){
   const tb = $('chartTable');
@@ -2628,6 +2840,7 @@ setVh();
 loadState();
 loadTextScale();
 applyI18n();
+$('langSelect').addEventListener('change', e => setLang(e.target.value));
 applyTextScale();
 applyShowTotals();
 applyLiveMode();

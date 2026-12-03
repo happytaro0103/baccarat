@@ -1,7 +1,7 @@
 /*
  * バカラ（プント・バンコ）の判定。
  * ブラウザでは window.Baccarat、Node では require('./baccarat.js') で使う。
- * 理由の文章は RULE_TEXT に言語ごとに持つ（今は日本語のみ。多言語化のときに足す）。
+ * 理由の文章は RULE_TEXT に言語ごとに持つ（日本語・英語。無い言語は英語、それも無ければ日本語）。
  */
 (function (root) {
   'use strict';
@@ -36,12 +36,25 @@
       b_5: 'バンカー側が5なら、プレイヤーの3枚目が4〜7のときにドロー。',
       b_6: 'バンカー側が6なら、プレイヤーの3枚目が6・7のときだけドロー。',
       b_7: 'バンカー側が7ならスタンド。'
+    },
+    en: {
+      natural: 'One hand has 8 or 9 with its first two cards (a natural), so both hands stand (no third card).',
+      p_draw: 'The Player draws on 0–5.',
+      p_stand: 'The Player stands on 6 or 7.',
+      b_ps_draw: 'When the Player stands, the Banker draws on 0–5.',
+      b_ps_stand: 'When the Player stands, the Banker also stands on 6 or 7.',
+      b_0_2: 'On 0–2, the Banker always draws.',
+      b_3: 'On 3, the Banker stands only when the Player\'s third card is 8 (otherwise draws).',
+      b_4: 'On 4, the Banker draws when the Player\'s third card is 2–7.',
+      b_5: 'On 5, the Banker draws when the Player\'s third card is 4–7.',
+      b_6: 'On 6, the Banker draws only when the Player\'s third card is 6 or 7.',
+      b_7: 'On 7, the Banker stands.'
     }
   };
 
   function ruleText(id, lang) {
-    var t = RULE_TEXT[lang] || RULE_TEXT.ja;
-    return t[id] || RULE_TEXT.ja[id];
+    var t = RULE_TEXT[lang] || RULE_TEXT.en;
+    return t[id] || RULE_TEXT.en[id] || RULE_TEXT.ja[id];
   }
 
   // プレイヤー側の3枚目（ナチュラルでないときだけ呼ぶ）。total は 0〜7。
