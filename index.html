@@ -260,9 +260,6 @@
   @media (orientation:portrait) and (max-height:500px){ .live-board .board{--bd:11px} .live-board .board i{font-size:0.45rem} .live-rates{margin-bottom:3px} }
   @media (orientation:landscape) and (max-height:520px){ #liveArea{display:grid;grid-template-columns:2fr minmax(260px,1.2fr);grid-template-rows:1fr auto;grid-template-areas:'field top' 'field bottom';gap:10px;align-items:stretch;padding:10px;--card-max:min(calc(var(--vh) * 100 - 230px), 110px);min-height:180px;flex-shrink:0} #liveView{overflow-y:auto} #liveView > *{flex-shrink:0}   /* 場の升の高さを確保する。入りきらない低い横画面では、盤面をつぶさずに画面をスクロールする */ .live-top{grid-area:top;align-self:center} .live-field{grid-area:field} .live-bottom{grid-area:bottom} .pick-zone{min-height:0} .pick-zone.pick-tie,#liveEnd .next-btn,#liveEnd .btn-menu{min-height:42px} #liveEnd .next-btn{padding-top:8px;padding-bottom:8px} .pick-zone small{display:none} .live-board .board{--bd:11px} }
   /* 復習の一覧 */
-  .rv-switch{display:none;text-align:center;margin:-2px 0 4px}
-  .rv-switch .text-link{font-size:0.75rem;padding:2px 8px}
-  #roundView.reviewing .rv-switch{display:block}
   .rv-body{flex:1;min-height:0;overflow-y:auto;padding:4px 2px 8px}
   .rv-summary{display:flex;justify-content:space-around;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 8px 10px;margin:4px 0 12px}
   .rv-summary b{display:block;font-size:1.33rem;font-weight:bold;line-height:1.15}
@@ -276,6 +273,11 @@
   .rv-item .rv-when{flex:none;font-size:0.75rem;color:var(--sub);white-space:nowrap}
   .rv-note{font-size:calc(0.75rem * var(--ts));color:var(--sub);line-height:1.6;margin:10px 4px 0}
   .rv-foot{padding:8px 0 10px}
+  /* 復習の始め方を選ぶボタン（メニューと同じ並び：大きいボタン1つ＋小さいボタン2つ、その下に［メニュー］） */
+  .rv-foot .menu-buttons{margin-bottom:10px}
+  .rv-foot .menu-btn:disabled{opacity:0.35;cursor:default}
+  .rv-foot .rv-menu-row{display:flex;justify-content:center}
+  @media (orientation:landscape) and (max-height:520px){ .rv-foot .menu-buttons{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin-bottom:8px} .rv-foot .menu-row{display:contents} .rv-foot .menu-btn{padding:8px 6px} }   /* 横画面は3つを1行に並べ、上の数が隠れないようにする */
   .rv-foot .btn-row .next-btn{flex:1}
   .rv-foot .rv-alt{background:transparent;border:1px solid var(--btn-strong-line)}
   .kbd-hint{display:none;text-align:center;font-size:0.75rem;color:var(--sub);margin-top:10px}
@@ -525,7 +527,7 @@
       <span><span data-i18n="mLive">実戦練習</span> <b id="menuLive">0</b><span data-i18n="sRoundsUnit">勝負</span></span>
     </div>
   </div>
-  <!-- 中心は判断練習（点数を数え、3枚目を判断して、勝負の流れを自分で読む）。3枚目・点数の単品の練習は、復習の「その場面だけで解く」からだけ使う -->
+  <!-- 中心は判断練習（点数を数え、3枚目を判断して、勝負の流れを自分で読む）。3枚目・点数の単品の練習は、復習の「点数だけ」「3枚目だけ」からだけ使う -->
   <div class="menu-buttons">
     <button type="button" class="menu-btn" id="btnGoRound">
       <span data-i18n="mRound">判断練習</span>
@@ -605,7 +607,7 @@
   </div>
 </div>
 
-<!-- 復習：今日の分の一覧と、解き直し方（通しで／その場面だけ）を選ぶ -->
+<!-- 復習：今日の分の数と、解き直し方（判断練習で／点数だけ／3枚目だけ）を選ぶ。一覧は出さない（手札と答えが見えてしまうため） -->
 <div class="view" id="reviewView">
   <div class="play-header">
     <button type="button" class="back-btn" id="backFromReview" data-i18n="menu">メニュー</button>
@@ -714,7 +716,6 @@
     <span><span data-i18n="sShoe">山札</span>: <b id="rStatShoe">8.0</b><span data-i18n="sDecks">デッキ</span></span>
   </div>
   <div class="live-board" id="roundBoard"></div>
-  <div class="rv-switch" id="rvSwitch"><button type="button" class="text-link" id="rvSceneBtn"><span data-i18n="rvSceneLink">その場面だけで解く</span> ›</button></div>
   <div class="table-area" id="roundArea">
     <div class="hand">
       <div class="row-label" data-i18n="player">プレイヤー</div>
@@ -889,7 +890,7 @@ const I18N = {
     rvDescScore: '手札 {c}',
     rvWhenShort: '覚え直し中', rvWhenLong: '{l}/{m}段階目',
     rvEmptyNote: '間違えた問題は、ここに自動的に入ります。正解すると、1日後・3日後・7日後…と間隔を広げて確認し、30日後にも正解したら一覧から外れます。',
-    rvStartRound: '判断練習を始める', rvSceneLink: 'その場面だけで解く', rvDoneToday: '今日の復習は終わりです。', mReviewRound: '復習',
+    rvStartRound: '判断練習を始める', rvChoose: 'どの形で解き直すか選んでください。', rvRoundBtn: '判断練習で解き直す', rvRoundSub: '間違えた手札から最後まで　{n}問', rvScoreBtn: '点数だけ', rvScoreSub: '数え方　{n}問', rvThirdBtn: '3枚目だけ', rvThirdSub: '引くかどうか　{n}問', rvDoneToday: '今日の復習は終わりです。', mReviewRound: '復習',
     rvRoundDone: '復習が1周終わりました（{t}問中 {c}問正解）。',
     disclaimer: '当サイトは、バカラのルールと確率を学ぶための学習サイトです。実際の金銭を賭けるギャンブルを勧めるものではありません。どの賭け方にも控除率があり、続けるほど損をする仕組みです。',
     player: 'プレイヤー', banker: 'バンカー',
@@ -1282,12 +1283,12 @@ function renderStats(){
 
 // mode：'third'（3枚目の練習）／'score'（点数の練習）／'review'（復習。両方の問題が出る）
 let practiceMode = 'third';
-function startPractice(mode){
+function startPractice(mode, only){   // only（復習のとき）：'score'＝点数だけ、'third'＝3枚目だけ、なし＝全部
   practiceMode = mode;
   const review = mode === 'review';
   isReviewMode = review;
   $('modeBadge').textContent = t(review ? 'mReview' : mode === 'score' ? 'mScore' : 'mThird');
-  if(review){ reviewSession = todayItemsSorted(); reviewSessionTotal = 0; reviewSessionCorrect = 0; }
+  if(review){ reviewSession = todayItemsSorted().filter(it => !only || isScore(it.question) === (only === 'score')); reviewSessionTotal = 0; reviewSessionCorrect = 0; }
   showView('practice');
   nextQuestion();
 }
@@ -1941,8 +1942,8 @@ function nextRound(){
     while(it && !reviewQueue.includes(it)) it = roundReview.items.shift();
     if(!it){
       const rr = roundReview; roundReview = null;
-      // 通しの分が終わった。点数の問題が残っていれば、その場面だけの形で続ける
-      if(todayItemsSorted().some(x => isScore(x.question))){ startPractice('review'); return; }
+      // 勝負の形の分が終わった。点数の問題が残っていれば、点数だけの形で続ける
+      if(todayItemsSorted().some(x => isScore(x.question))){ startPractice('review', 'score'); return; }
       openReview(rr.total ? t('rvRoundDone', { t: rr.total, c: rr.correct }) : ''); return;
     }
     target = it;
@@ -1962,7 +1963,6 @@ function nextRound(){
   round = { p, b, stage:'ptotal', answers: [], draw, target, fixedP3, shownP: false, shownB: false,
     targetStage: target ? (target.question.cat === 'banker' ? 'banker' : target.question.cell === 'nat' ? natStage(target.question) : 'player') : null };
   $('roundView').querySelector('.mode-badge').textContent = t(roundReview ? 'mReviewRound' : 'mRound');
-  $('roundView').classList.toggle('reviewing', !!roundReview);
   $('roundArea').classList.remove('ended');
   const msg = $('roundMsg');
   msg.className = 'round-msg'; msg.textContent = shuffled ? t('rShuffled') : '';
@@ -2112,25 +2112,34 @@ function renderReview(){
   $('rvSummary').innerHTML = '<div><b>' + n + '</b><span>' + t('rvToday') + '</span></div><div><b>' + longPendingCount() + '</b><span>' + t('rvPending') + '</span></div>';
   $('rvList').textContent = '';   // 一覧は出さない（解く前に手札と答えが見えてしまうため）
   const note = $('rvNote');
-  note.textContent = (rvMsg ? rvMsg + ' ' : '') + (n ? t('reviewLeft', { n }) : t('rvDoneToday') + ' ' + t('rvEmptyNote'));
-  if(!n && !rvMsg) note.textContent = (longPendingCount() > 0 ? t('reviewNoneToday', { n: longPendingCount() }) : t('reviewNone')) + ' ' + t('rvEmptyNote');
-  // この画面は、今日の分が終わったときと、今日の分がないときだけ出る（残っていれば続きを始められる）
+  if(n){
+    // 今日の分があるとき：どの形で解き直すかを選ぶ（判断練習で＝全部。点数の問題は勝負の形にできないので、最後に点数だけの形で続ける）
+    const ns = items.filter(it => isScore(it.question)).length;
+    note.textContent = (rvMsg ? rvMsg + ' ' : '') + t('rvChoose');
+    const btn = (k, cls, name, sub, cnt) => '<button type="button" class="menu-btn' + cls + '" data-rv="' + k + '"' + (cnt ? '' : ' disabled') + '><span>' + t(name) + '</span><span class="menu-btn-sub">' + t(sub, { n: cnt }) + '</span></button>';
+    $('rvFoot').innerHTML = '<div class="menu-buttons">' + btn('round', '', 'rvRoundBtn', 'rvRoundSub', n)
+      + '<div class="menu-row">' + btn('score', ' secondary', 'rvScoreBtn', 'rvScoreSub', ns) + btn('third', ' secondary', 'rvThirdBtn', 'rvThirdSub', n - ns) + '</div></div>'
+      + '<div class="rv-menu-row"><button type="button" class="btn-menu" data-rv="menu">' + t('menu') + '</button></div>';
+    return;
+  }
+  note.textContent = (rvMsg ? rvMsg + ' ' : '') + t('rvDoneToday') + ' ' + t('rvEmptyNote');
+  if(!rvMsg) note.textContent = (longPendingCount() > 0 ? t('reviewNoneToday', { n: longPendingCount() }) : t('reviewNone')) + ' ' + t('rvEmptyNote');
+  // 今日の分がないとき（終わったとき）
   $('rvFoot').innerHTML = '<div class="btn-row"><button type="button" class="btn-menu" data-rv="menu">' + t('menu') + '</button>'
-    + (n ? '<button type="button" class="next-btn" data-rv="again">' + t('reviewAgain') + '</button>' : '<button type="button" class="next-btn" data-rv="startround">' + t('rvStartRound') + '</button>') + '</div>';
+    + '<button type="button" class="next-btn" data-rv="startround">' + t('rvStartRound') + '</button></div>';
 }
 $('rvFoot').addEventListener('click', e => {
   const b = e.target.closest('[data-rv]'); if(!b) return;
   const k = b.dataset.rv;
   if(k === 'menu') showView('menu');
-  else if(k === 'again') startReviewAuto();
+  else if(k === 'round') startReviewAuto();
+  else if(k === 'score' || k === 'third') startPractice('review', k);
   else if(k === 'startround') startRound();
 });
 $('backFromReview').addEventListener('click', () => showView('menu'));
-// 復習（通し）の途中で「その場面だけで解く」：残りを3枚目・点数の練習の形ですばやく解く
-$('rvSceneBtn').addEventListener('click', () => { roundReview = null; startPractice('review'); });
 
-// メニューの［復習］：一覧は出さず（手札と答えが見えてしまうため）、今日の分を順番に、通しで始める。
-// 点数の問題（通しにできないもの）は、そのあと「その場面だけ」の形で続けて出す
+// 「判断練習で解き直す」：今日の分を順番に、勝負の形で始める。
+// 点数の問題（勝負の形にできないもの）は、そのあと点数だけの形で続けて出す
 function startReviewAuto(){
   if(!todayCount()){ openReview(); return; }
   if(!todayItemsSorted().some(it => !isScore(it.question))){ startPractice('review'); return; }
@@ -2469,8 +2478,8 @@ function deleteRecords(){
 }
 
 // ---------- 操作 ----------
-// 3枚目の練習・点数の練習は単品では出さず、復習の「その場面だけで解く」からだけ使う
-$('btnGoReview').addEventListener('click', startReviewAuto);
+// 3枚目の練習・点数の練習は単品では出さず、復習の「点数だけ」「3枚目だけ」からだけ使う
+$('btnGoReview').addEventListener('click', () => openReview());   // まず解き直し方を選ぶ画面
 $('btnGoChart').addEventListener('click', openChart);
 $('btnGoRound').addEventListener('click', startRound);
 $('btnGoLive').addEventListener('click', startLive);
@@ -2504,7 +2513,7 @@ $('deleteBtn').addEventListener('click', deleteRecords);
 document.querySelectorAll('[data-go-menu]').forEach(b => b.addEventListener('click', () => showView('menu')));
 document.querySelectorAll('.choice').forEach(b => b.addEventListener('click', () => answer(b.dataset.ans)));
 $('nextBtn').addEventListener('click', () => { if(currentView === 'round') nextRound(); else if(currentView === 'tut') tutAdvance(); else nextQuestion(); });
-$('reviewEmptyMainBtn').addEventListener('click', e => { const g = e.currentTarget.dataset.go; if(g === 'reviewagain') startReviewAuto(); else if(g === 'round') startRound(); else startPractice(g); });
+$('reviewEmptyMainBtn').addEventListener('click', e => { const g = e.currentTarget.dataset.go; if(g === 'reviewagain') openReview(); else if(g === 'round') startRound(); else startPractice(g); });
 document.addEventListener('keydown', e => {
   if($('settingsModal').classList.contains('show')) return;
   if(currentView === 'tut'){
