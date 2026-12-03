@@ -29,11 +29,11 @@ Claude が作業を始めるときに読むメモ。このファイルは GitHub
 
 ## 触らないもの
 - blackjack-trainer リポジトリは変更しない。
-- 親ページ（happytaro0103.github.io）からバカラへのリンクは、中身ができるまで置かない（AdSense の審査中のため）。置く時期は依頼者と相談する。
+- 親ページ（happytaro0103.github.io）はブラックジャック版と共通（サイト名「カードゲーム学習トレーナー」）。親ページを変えるときは、ブラックジャック版の作業とぶつからないよう依頼者に確かめる。
 
 ## 変更時に必ずやること
 - baccarat.js（判定）を変えたら、`python3 tools/enumerate.py && node tools/test_baccarat.js` を回して「OK」を確かめる。
-- index.html の `noindex` は、公開の準備ができたら外す（外す時期は相談）。
+- 公開中（検索に出し、広告を表示）。ページを足したら `python3 tools/build_pages.py` で sitemap.xml も作り直す。
 - sw.js を作ったら、変更のたびにキャッシュ名の番号を上げる。CSS を別ファイルにしたら `?v=` を上げる。
 - 用語を変えたら、古い言い方で全文検索して0件を確かめる。
 - 解説ガイドの本文（tools/content_ja.py）や生成ツールを変えたら、`python3 tools/build_pages.py` でページを作り直す（HTML を手で直さない）。guide.css を変えたら build_pages.py の `CSS_VER` を上げる。

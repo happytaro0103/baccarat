@@ -6,6 +6,7 @@
 
 使い方: python3 tools/build_pages.py
 """
+import datetime
 import html
 import json
 import os
@@ -19,7 +20,7 @@ import content_ja  # noqa: E402
 
 BASE = "https://happytaro0103.github.io/baccarat-trainer/"
 CSS_VER = "3"          # guide.css を変えたら上げる（古い見た目が残らないように）
-NOINDEX = True         # 公開の準備ができるまで、検索に載せない（外す時期は依頼者と相談）
+NOINDEX = False        # True にすると全ページに noindex（検索に載せない）を付ける
 
 HUB = "guide.html"     # 解説ガイドの目次
 # 順に読む記事（上から順に。まだ書いていない記事は content にないので、自動で飛ばす）
@@ -167,6 +168,7 @@ def page(lang, fn):
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">{robots}
+<meta name="google-adsense-account" content="ca-pub-8958269603705149">
 <script>/* トレーナーで選んだ文字の大きさを、表示前に反映する */try{{var t=parseFloat(localStorage.getItem('bacTextScale'));if(t>=0.85&&t<=1.8)document.documentElement.style.setProperty('--ts',t);}}catch(e){{}}</script>
 <title>{full_title}</title>
 <meta name="description" content="{html.escape(desc, quote=True)}">
@@ -183,6 +185,7 @@ def page(lang, fn):
 <meta property="og:image" content="{BASE}icon-512.png">
 <link rel="stylesheet" href="{up}guide.css?v={CSS_VER}">
 <script type="application/ld+json">{ld}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8958269603705149" crossorigin="anonymous"></script>
 </head>
 <body>
 <header class="site">
@@ -208,6 +211,7 @@ def page(lang, fn):
 
 def main():
     count = 0
+    urls = []
     for lang in ORDER:
         d = os.path.join(REPO, LANG[lang]["dir"])
         os.makedirs(d, exist_ok=True)
@@ -217,7 +221,16 @@ def main():
                 # 本文の歯車の絵文字「⚙」は、トレーナーと同じ線画の SVG に置き換える（絵文字は端末で絵が変わるため）
                 f.write(page(lang, fn).replace("\u2699", GEAR_SVG))
             count += 1
-    print("generated", count, "pages")
+            urls.append(BASE + LANG[lang]["dir"] + fn)
+    # サイトマップ（トレーナーと全ページ。親ページの「サイトマップの目次」から読まれる）
+    today = datetime.date.today().isoformat()
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for u in [BASE] + urls:
+        sm.append(f"  <url>\n    <loc>{html.escape(u)}</loc>\n    <lastmod>{today}</lastmod>\n  </url>")
+    sm.append("</urlset>\n")
+    with open(os.path.join(REPO, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write("\n".join(sm))
+    print("generated", count, "pages,", len(urls) + 1, "sitemap urls")
 
 
 if __name__ == "__main__":
