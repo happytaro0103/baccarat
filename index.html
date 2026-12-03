@@ -72,10 +72,10 @@
   .menu-btn.secondary{background:var(--panel);border-color:var(--line)}
   .menu-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .menu-btn-sub{font-size:0.75rem;color:var(--sub);margin-top:4px}
-  #menuView > .info-link{display:block;margin:0;font-size:0.85rem;color:var(--link);background:none;border:0;padding:6px 10px;text-decoration:none}
+  #menuView > .info-link{display:block;margin:0;font-size:calc(0.85rem * var(--ts));color:var(--link);background:none;border:0;padding:6px 10px;text-decoration:none}
   #menuView > .info-link::after{content:" ›";white-space:pre}
   #tutLink .tl-short{display:none}
-  .disclaimer{width:100%;box-sizing:border-box;color:var(--sub);text-align:center;line-height:1.6;margin:10px 0 2px;padding:0 8px;font-size:calc(0.75rem * var(--ts))}
+  .disclaimer{width:100%;box-sizing:border-box;color:var(--sub);text-align:center;line-height:1.6;margin:10px 0 2px;padding:0 8px;font-size:0.75rem}   /* 注意書きは文字の大きさの設定で大きくしない（1画面に収めるため。ブラックジャック版と同じ） */
   /* 高さに余裕のない縦画面：余白を詰め、アイコンを小さくする（数値はブラックジャック版と同じ） */
   @media (orientation:portrait) and (max-height:820px){
     #menuView > .info-link{padding:2px 10px}
@@ -146,7 +146,7 @@
   .suit-mid{font-size:calc(var(--ch) * 0.23);text-align:center;line-height:1}
   /* 聞いている側の3枚目の場所：押せないので緑ではなく灰色の点線 */
   .slot{flex:none;height:var(--ch);width:calc(var(--ch) * 0.7);margin-left:8px;border:2px dashed rgba(255,255,255,0.4);border-radius:calc(var(--ch) * 0.1);display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:1rem;font-weight:bold}
-  .total-badge{margin-top:6px;font-size:0.75rem;font-weight:bold;color:#f4f1e8;background:rgba(0,0,0,0.28);border-radius:999px;padding:3px 12px;min-height:1.6em}
+  .total-badge{margin-top:6px;font-size:0.75rem;font-weight:bold;color:#f4f1e8;background:rgba(0,0,0,0.28);border-radius:999px;padding:3px 12px;min-height:1.25em;line-height:1.25em;box-sizing:content-box}   /* 点数が空のときと入ったときで高さを同じに（カードの大きさが変わらないように） */
   .qa{margin-top:auto;padding-top:12px}
   .question-text{text-align:center;font-size:min(calc(0.85rem * var(--ts)), 1.2rem);line-height:1.45;margin:0 0 12px}
   .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -205,7 +205,8 @@
   .live-board .board i.last{outline:2px solid #fff;outline-offset:-2px}
   .live-board .board-legend{display:none}
   /* 通し練習の罫線：高さ700px以下の縦画面はマスを小さく（カードの場所を残す）、横画面と高さ500px以下の縦画面は出さない（カードを優先） */
-  @media (orientation:portrait) and (max-height:700px){ #roundBoard .board{--bd:11px !important} #roundBoard .board i{font-size:0.45rem !important} }
+  /* 通し練習の罫線は実戦形式と同じ大きさ。高さ600px以下の縦画面だけ、手札の場所を残すため小さくする（13px、幅340px以下は11px） */
+  @media (orientation:portrait) and (max-height:600px){ #roundBoard .board{--bd:13px} #roundBoard .board i{font-size:0.5rem} } @media (orientation:portrait) and (max-height:600px) and (max-width:340px){ #roundBoard .board{--bd:11px} #roundBoard .board i{font-size:0.45rem} }
   @media (orientation:landscape) and (max-height:520px), (orientation:portrait) and (max-height:500px){ #roundBoard{display:none !important} }   /* とても低い縦画面（320×460 など）も出さない */
   .live-rates{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 12px;font-size:0.75rem;color:var(--sub);margin:0 0 6px}
   .live-rates b{color:var(--text);font-weight:normal}
@@ -257,7 +258,7 @@
   .slot.empty{color:transparent}
   @media (orientation:portrait) and (max-height:700px){ .live-board .board{--bd:15px} .live-board .board i{font-size:0.55rem} }
   @media (orientation:portrait) and (max-height:500px){ .live-board .board{--bd:11px} .live-board .board i{font-size:0.45rem} .live-rates{margin-bottom:3px} }
-  @media (orientation:landscape) and (max-height:520px){ #liveArea{display:grid;grid-template-columns:2fr minmax(260px,1.2fr);grid-template-rows:1fr auto;grid-template-areas:'field top' 'field bottom';gap:10px;align-items:stretch;padding:10px;--card-max:min(calc(var(--vh) * 100 - 230px), 110px)} .live-top{grid-area:top;align-self:center} .live-field{grid-area:field} .live-bottom{grid-area:bottom} .pick-zone{min-height:0} .pick-zone.pick-tie,#liveEnd .next-btn,#liveEnd .btn-menu{min-height:42px} #liveEnd .next-btn{padding-top:8px;padding-bottom:8px} .pick-zone small{display:none} .live-board .board{--bd:13px} }
+  @media (orientation:landscape) and (max-height:520px){ #liveArea{display:grid;grid-template-columns:2fr minmax(260px,1.2fr);grid-template-rows:1fr auto;grid-template-areas:'field top' 'field bottom';gap:10px;align-items:stretch;padding:10px;--card-max:min(calc(var(--vh) * 100 - 230px), 110px);min-height:180px;flex-shrink:0} #liveView{overflow-y:auto} #liveView > *{flex-shrink:0}   /* 場の升の高さを確保する。入りきらない低い横画面では、盤面をつぶさずに画面をスクロールする */ .live-top{grid-area:top;align-self:center} .live-field{grid-area:field} .live-bottom{grid-area:bottom} .pick-zone{min-height:0} .pick-zone.pick-tie,#liveEnd .next-btn,#liveEnd .btn-menu{min-height:42px} #liveEnd .next-btn{padding-top:8px;padding-bottom:8px} .pick-zone small{display:none} .live-board .board{--bd:11px} }
   /* 復習の一覧 */
   .rv-switch{display:none;text-align:center;margin:-2px 0 4px}
   .rv-switch .text-link{font-size:0.75rem;padding:2px 8px}
@@ -485,7 +486,10 @@
 
   /* ===== 横画面（スマホの横持ち）：「プレイヤー｜バンカー｜問題とボタン」の3列。崩れないことだけを確かめる ===== */
   @media (orientation:landscape) and (max-height:520px){
-    h1{display:none} body:has(#menuView.active) h1{display:block;font-size:0.78rem;margin-bottom:4px}   /* サイト名はメニューだけ出す（練習画面はカードの場所を優先。ブラックジャック版はどの画面でも出す。残っている課題） */
+    h1{font-size:0.78rem;margin-bottom:4px}   /* サイト名は横画面でも小さく出す（ブラックジャック版と同じ。高さ300px以下だけ消す） */
+    .stats{margin-bottom:4px}
+    .choices-score .choice{min-height:40px;padding:4px 0}   /* 横画面のボタンは低く（ブラックジャック版の横画面と同じ40px前後） */
+    .live-board .board{--bd:11px} .live-board .board i{font-size:0.45rem}
     .table-area{--card-max:min(calc(var(--vh) * 100 - 150px), 120px);display:grid;grid-template-columns:1fr 1fr minmax(200px, 1fr);gap:10px;align-items:center;padding:10px}
     .hand{margin-top:0}
     .qa{margin-top:0;padding-top:0}
@@ -1533,6 +1537,11 @@ function fitCards(){
       + [...ta.children].filter(k => !k.classList.contains('hand') && getComputedStyle(k).display !== 'none').reduce((s, k) => s + k.scrollHeight, 0) - inner;
   } else if(FIT_LAND.matches){
     over = Math.max(...[...ta.children].map(k => k.scrollHeight)) - inner;
+    // 実戦形式：手札は場の升の中で上下中央にそろうので、はみ出しは上にも出る（scrollHeight では分からない）。升の中身の高さを足して比べる
+    if(currentView === 'live') over = Math.max(over, ...hands.map(h => {
+      const content = [...h.children].reduce((s, k) => { const m = getComputedStyle(k); return s + k.getBoundingClientRect().height + parseFloat(m.marginTop) + parseFloat(m.marginBottom); }, 0);
+      return content + 12 - h.getBoundingClientRect().height;   // 12 = 升の上下の余白と線
+    }));
   } else {
     // 縦：子の本来の高さ（scrollHeight）の合計で測る（押しつぶされた値で測ると、測るたびにずれる）
     over = [...ta.children].filter(k => getComputedStyle(k).display !== 'none')
@@ -1912,10 +1921,11 @@ function showStage(){
   ch.innerHTML = info.opts.map(([k, label]) => '<button type="button" class="choice" data-rans="' + k + '">' + label + '</button>').join('');
   requestAnimationFrame(fitCards);
 }
+function roundBoardCell(){ return matchMedia('(orientation:portrait) and (max-height:600px) and (max-width:340px)').matches ? 11 : matchMedia('(orientation:portrait) and (max-height:600px)').matches ? 13 : 0; }
 function renderRoundBoard(){
   const wrap = $('roundBoard');
   wrap.style.display = roundReview ? 'none' : '';   // 復習のときは罫線を出さない
-  if(!roundReview) renderBoardInto(wrap, roundSeq, matchMedia('(orientation:portrait) and (max-height:700px)').matches);
+  if(!roundReview) renderBoardInto(wrap, roundSeq, roundBoardCell());   // マスの大きさは実戦形式と同じ（低い縦画面だけ小さく。CSS と合わせる）
 }
 function startRound(){
   roundReview = null;
@@ -2148,7 +2158,7 @@ function makeShoe(){
 function renderLiveBoard(){ renderBoardInto($('liveBoard'), liveSeq); }
 // 罫線（実戦形式・通し練習で共通）：マスの数は幅に合わせ、いちばん新しい結果に白い枠
 function renderBoardInto(wrap, seq, small){
-  const cell = small ? 13 : (matchMedia('(orientation:portrait) and (max-height:500px)').matches ? 11 : matchMedia('(orientation:portrait) and (max-height:700px)').matches ? 15 : FIT_LAND.matches ? 13 : 18) + 2;   // マスの大きさ＋間（CSS の --bd と合わせる）
+  const cell = small ? small + 2 : (matchMedia('(orientation:portrait) and (max-height:500px)').matches ? 11 : matchMedia('(orientation:portrait) and (max-height:700px)').matches ? 15 : FIT_LAND.matches ? 11 : 18) + 2;   // マスの大きさ＋間（CSS の --bd と合わせる）
   const cols = Math.max(Math.ceil((seq.length + 1) / 6), Math.floor((wrap.clientWidth || 360) / cell));
   wrap.innerHTML = boardHTML(seq, cols);
   const cells = wrap.querySelectorAll('.board i');
