@@ -549,7 +549,7 @@
     <div class="menu-row">
       <button type="button" class="menu-btn secondary" id="btnGoChart">
         <span data-i18n="mChart">3枚目のルール表</span>
-        <span class="menu-btn-sub" data-i18n="mChartSub">引くかどうかの一覧</span>
+        <span class="menu-btn-sub" data-i18n="mChartSub">ドローかスタンドかの一覧</span>
       </button>
       <a class="menu-btn secondary" id="btnGoGuide" href="./guide.html">
         <span data-i18n="mGuide">解説ガイド</span>
@@ -590,8 +590,8 @@
     <div class="qa">
       <div class="question-text" id="questionText"></div>
       <div class="choices" id="choicesThird">
-        <button type="button" class="choice" data-ans="draw" data-i18n="aDraw">引く</button>
-        <button type="button" class="choice" data-ans="stand" data-i18n="aStand">引かない</button>
+        <button type="button" class="choice" data-ans="draw" data-i18n="aDraw">ドロー</button>
+        <button type="button" class="choice" data-ans="stand" data-i18n="aStand">スタンド</button>
       </div>
       <div class="choices choices-score" id="choicesScore">
         <button type="button" class="choice" data-ans="1">1</button><button type="button" class="choice" data-ans="2">2</button><button type="button" class="choice" data-ans="3">3</button><button type="button" class="choice" data-ans="4">4</button><button type="button" class="choice" data-ans="5">5</button>
@@ -752,14 +752,14 @@
     <div class="chart-rule" id="chartPlayerRule"></div>
     <div class="chart-top">
     <div class="chart-legend">
-      <span><i class="draw" data-i18n="cDrawMark">D</i><span data-i18n="cDrawLegend">引く（ドロー）</span></span>
-      <span><i class="stand" data-i18n="cStandMark">－</i><span data-i18n="aStand">引かない</span></span>
+      <span><i class="draw" data-i18n="cDrawMark">D</i><span data-i18n="cDrawLegend">ドロー（3枚目を引く）</span></span>
+      <span><i class="stand" data-i18n="cStandMark">S</i><span data-i18n="cStandLegend">スタンド（引かない）</span></span>
     </div>
     <div class="chart-info" id="chartInfo" aria-live="polite"></div>
     </div>
     <div class="chart-main">
     <div class="chart-title" data-i18n="cTitle">バンカー側の3枚目</div>
-    <div class="chart-axis" data-i18n="cAxis">上：プレイヤーの3枚目の点数（なし＝引かなかった）</div>
+    <div class="chart-axis" data-i18n="cAxis">上：プレイヤーの3枚目の点数（なし＝スタンドした）</div>
     <table class="chart-table" id="chartTable"></table>
     <p class="chart-tip" data-i18n="cTip"></p>
     </div>
@@ -882,29 +882,29 @@ const I18N = {
     menu: 'メニュー', next: '次の問題',
     sTotal: '出題数', sRate: '正答率', sBest: '最高連続', sStreak: '連続正解', sToday: '今日の復習',
     sPlayer: 'プレイヤー側', sBanker: 'バンカー側',
-    mThird: '3枚目の練習', mThirdSub: '3枚目を引くかどうかを答える', mReview: '復習',
+    mThird: 'ドロー判断', mThirdSub: 'ドローかスタンドかを答える', mReview: '復習',
     reviewSub: '今日の復習 {n}問',
     rvToday: '今日の復習', rvPending: '確認待ち', rvMastered: '',
     rvKindPlayer: 'プレイヤー側', rvKindBanker: 'バンカー側', rvKindNat: 'ナチュラル', rvKindScore: '点数',
     rvDescPlayer: 'プレイヤー {p}点（{pc}）',
     rvDescBanker: 'バンカー {b}点（{bc}）・プレイヤーの3枚目 {v}',
-    rvDescBankerNo: 'バンカー {b}点（{bc}）・プレイヤーは引かなかった',
+    rvDescBankerNo: 'バンカー {b}点（{bc}）・プレイヤーはスタンド',
     rvDescNat: 'プレイヤー {p}点・バンカー {b}点',
     rvDescScore: '手札 {c}',
     rvWhenShort: '覚え直し中', rvWhenLong: '{l}/{m}段階目',
     rvEmptyNote: '間違えた問題は、ここに自動的に入ります。正解すると、1日後・3日後・7日後…と間隔を広げて確認し、30日後にも正解したら一覧から外れます。',
-    rvStartRound: '判断練習を始める', rvChoose: 'どの形で解き直すか選んでください。', rvRoundBtn: '判断練習で解き直す', rvRoundSub: '間違えた手札から最後まで　{n}問', rvScoreBtn: '点数だけ', rvScoreSub: '数え方　{n}問', rvThirdBtn: '3枚目だけ', rvThirdSub: '引くかどうか　{n}問', rvDoneToday: '今日の復習は終わりです。', mReviewRound: '復習',
+    rvStartRound: '判断練習を始める', rvChoose: 'どの形で解き直すか選んでください。', rvRoundBtn: '判断練習で解き直す', rvRoundSub: '間違えた手札から最後まで　{n}問', rvScoreBtn: '点数だけ', rvScoreSub: '数え方　{n}問', rvThirdBtn: 'ドロー判断だけ', rvThirdSub: 'ナチュラルも　{n}問', rvDoneToday: '今日の復習は終わりです。', mReviewRound: '復習',
     rvRoundDone: '復習が1周終わりました（{t}問中 {c}問正解）。',
     disclaimer: '当サイトは、バカラのルールと確率を学ぶための学習サイトです。実際の金銭を賭けるギャンブルを勧めるものではありません。どの賭け方にも控除率があり、続けるほど損をする仕組みです。',
     player: 'プレイヤー', banker: 'バンカー',
-    aDraw: '引く', aStand: '引かない',
-    kbd: 'キーボード: 1 引く / 2 引かない / Enter 次へ',
-    qPlayer: 'プレイヤー側は3枚目を引く？', qBanker: 'バンカー側は3枚目を引く？',
+    aDraw: 'ドロー', aStand: 'スタンド',
+    kbd: 'キーボード: 1 ドロー / 2 スタンド / Enter 次へ',
+    qPlayer: 'プレイヤー側は？（3枚目）', qBanker: 'バンカー側は？（3枚目）',
     points: '{n}点',
     correct: '正解！ {a}。', wrong: '不正解。正解は「{a}」です。',
     handLine: 'プレイヤー: {pt}点（{pc}） ／ バンカー: {bt}点（{bc}）',
     noteP3: 'プレイヤーの3枚目: {v}点',
-    noteNoP3: 'プレイヤー側は3枚目を引いていない',
+    noteNoP3: 'プレイヤー側はスタンド（3枚目なし）',
     reviewShort: 'この問題は復習リストに入り、{n}問後にもう一度出題されます。そこで正解できたら、1日後・3日後・7日後…と間隔を広げて確認します。',
     reviewNext: '次は {d}日後 に確認します（{l}/{m}段階目）。',
     reviewDone: '30日後の確認にも正解しました。この問題は定着したので、復習リストから外れます。',
@@ -916,7 +916,7 @@ const I18N = {
     reviewNone: '復習待ちの問題はありません。',
     reviewAuto: '間違えた問題はここに自動的に追加されます。',
     reviewAgain: 'もう一度復習する', backReview: '復習の一覧へ',
-    mChart: '3枚目のルール表', mChartSub: '引くかどうかの一覧',
+    mChart: '3枚目のルール表', mChartSub: 'ドローかスタンドかの一覧',
     mTut: '入門', tutLink: 'バカラ入門', backList: '一覧',
     tutTitle: 'バカラ入門', tutLead: '上から順に進めましょう。短い説明を読んで、その場で数問答える、の繰り返しです。',
     tutDone: '完了', tutNow: 'ここから', tutNext: '次はここ', tutSoon: '準備中',
@@ -958,7 +958,7 @@ const I18N = {
     sRounds: '勝負', sShoe: '山札', sDecks: 'デッキ',
     rQNatural: 'どちらかがナチュラル（最初の2枚で8か9）？',
     rQPTotal: 'プレイヤーは何点？', rQBTotal: 'バンカーは何点？',
-    rNatInfo: '{x}が{v}点でナチュラル。両方とも3枚目を引かない。',
+    rNatInfo: '{x}が{v}点でナチュラル。両方ともスタンド（3枚目を引かない）。',
     rStepPTotal: 'プレイヤーの点数', rStepBTotal: 'バンカーの点数', rQWinner: '勝ったのは？',
     yes: 'はい', no: 'いいえ', tie: 'タイ',
     rShuffled: '山札を混ぜ直しました',
@@ -974,15 +974,15 @@ const I18N = {
     rReviewTitle: 'この勝負の振り返り',
     rStepNatural: 'ナチュラル？', rStepPlayer: 'プレイヤー側の3枚目', rStepBanker: 'バンカー側の3枚目', rStepWinner: '勝敗',
     rLine: '{ok} {step}：{a}',
-    cDrawMark: 'D', cDrawLegend: '引く（ドロー）', cStandMark: '－', cNone: 'なし', cCorner: 'バンカー',
-    cTitle: 'バンカー側の3枚目', cAxis: '上：プレイヤーの3枚目の点数（なし＝引かなかった）',
-    cPlayerRule: 'プレイヤー側：0〜5なら引く、6・7なら引かない。\nどちらかが最初の2枚で8か9（ナチュラル）なら、両方とも引かない。',
+    cDrawMark: 'D', cDrawLegend: 'ドロー（3枚目を引く）', cStandMark: 'S', cStandLegend: 'スタンド（引かない）', cNone: 'なし', cCorner: 'バンカー',
+    cTitle: 'バンカー側の3枚目', cAxis: '上：プレイヤーの3枚目の点数（なし＝スタンドした）',
+    cPlayerRule: 'プレイヤー側：0〜5ならドロー、6・7ならスタンド。\nどちらかが最初の2枚で8か9（ナチュラル）なら、両方ともスタンド。',
     cHint: '上の数字（プレイヤーの3枚目）か、左の数字（バンカーの点数）を押すと、理由を表示します。',
-    cRowNone: '（プレイヤー側が引かなかったときは、0〜5なら引き、6・7なら引かない。）',
-    cCol: 'プレイヤーの3枚目が {v} のとき、バンカー側が引くのは {list}。',
-    cColNone: 'プレイヤー側が引かなかったとき、バンカー側は0〜5なら引き、6・7なら引かない。',
+    cRowNone: '（プレイヤー側がスタンドしたときは、0〜5ならドロー、6・7ならスタンド。）',
+    cCol: 'プレイヤーの3枚目が {v} のとき、バンカー側がドローするのは {list}。',
+    cColNone: 'プレイヤー側がスタンドしたとき、バンカー側は0〜5ならドロー、6・7ならスタンド。',
     cCell: 'バンカー {b} ／ プレイヤーの3枚目 {v}：{a}。',
-    cTip: '覚え方：バンカー側が4・5・6のときは、引く範囲の始まりが 2・4・6 と2つずつ上がり、終わりはいつも7。3のときは8だけ引かない。0〜2は必ず引き、7は引かない。',
+    cTip: '覚え方：バンカー側が4・5・6のときは、ドローする範囲の始まりが 2・4・6 と2つずつ上がり、終わりはいつも7。3のときは8だけスタンド。0〜2は必ずドロー、7はスタンド。',
     mScore: '点数の練習', mScoreSub: 'カードの点数を答える', sScore: '点数',
     hand: '手札', qScore: 'この手札の点数は？',
     kbdScore: 'キーボード: 0〜9 点数 / Enter 次へ',
@@ -1291,7 +1291,7 @@ function renderStats(){
 
 // mode：'third'（3枚目の練習）／'score'（点数の練習）／'review'（復習。両方の問題が出る）
 let practiceMode = 'third';
-function startPractice(mode, only){   // only（復習のとき）：'score'＝点数だけ、'third'＝3枚目だけ、なし＝全部
+function startPractice(mode, only){   // only（復習のとき）：'score'＝点数だけ、'third'＝ドロー判断だけ、なし＝全部
   practiceMode = mode;
   const review = mode === 'review';
   isReviewMode = review;
@@ -1635,17 +1635,17 @@ const LESSONS = [
             { kind:'board', seq:'BPTBBPPBPBTPBBPBPP', q:'bdQ4', opts:['t1', 't10', 't30'], ans:'t10', why:'bdW4' } ] }
 ];
 Object.assign(I18N.ja, {
-  L3t:'プレイヤー側の3枚目', L3s:'0〜5なら引く・6・7なら引かない',
-  L3p1:'ナチュラルでなければ、まず **プレイヤー側** が3枚目を引くかどうかが決まります。',
-  L3p2:'プレイヤー側の点数が **0〜5なら引く**、**6・7なら引かない**。覚えるのはこれだけです。',
-  L3e1:'5点 → 引く', L3e2:'6点 → 引かない',
-  L3p3:'ただし、どちらかが **ナチュラル**（8か9）のときは、両方とも引きません。',
+  L3t:'プレイヤー側の3枚目', L3s:'0〜5ならドロー・6・7ならスタンド',
+  L3p1:'ナチュラルでなければ、まず **プレイヤー側** が3枚目を引くかどうかが決まります。3枚目を引くことを **ドロー**、引かないことを **スタンド** と言います。',
+  L3p2:'プレイヤー側の点数が **0〜5ならドロー**、**6・7ならスタンド**。覚えるのはこれだけです。',
+  L3e1:'5点 → ドロー', L3e2:'6点 → スタンド',
+  L3p3:'ただし、どちらかが **ナチュラル**（8か9）のときは、両方ともスタンドです。',
   L4t:'バンカー側の3枚目', L4s:'プレイヤーの3枚目で決まる・覚え方',
-  L4p1:'プレイヤー側が **引かなかった** ときは、バンカー側もプレイヤーと同じです。**0〜5なら引く**、6・7なら引かない。',
-  L4p2:'プレイヤー側が **引いた** ときは、バンカー側の点数と **プレイヤーの3枚目の点数** の組み合わせで決まります（次のページ）。',
-  L4r0:'**0〜2**：必ず引く', L4r3:'**3**：プレイヤーの3枚目が **8のときだけ** 引かない', L4r4:'**4**：プレイヤーの3枚目が **2〜7** なら引く',
-  L4r5:'**5**：プレイヤーの3枚目が **4〜7** なら引く', L4r6:'**6**：プレイヤーの3枚目が **6・7** なら引く', L4r7:'**7**：引かない',
-  L4tip:'覚え方：4・5・6は、引く範囲の始まりが **2・4・6** と2つずつ上がり、終わりはいつも **7**。全部の組み合わせは、メニューの「3枚目のルール表」でいつでも見られます。',
+  L4p1:'プレイヤー側が **スタンド** したときは、バンカー側もプレイヤーと同じです。**0〜5ならドロー**、6・7ならスタンド。',
+  L4p2:'プレイヤー側が **ドロー** したときは、バンカー側の点数と **プレイヤーの3枚目の点数** の組み合わせで決まります（次のページ）。',
+  L4r0:'**0〜2**：必ずドロー', L4r3:'**3**：プレイヤーの3枚目が **8のときだけ** スタンド', L4r4:'**4**：プレイヤーの3枚目が **2〜7** ならドロー',
+  L4r5:'**5**：プレイヤーの3枚目が **4〜7** ならドロー', L4r6:'**6**：プレイヤーの3枚目が **6・7** ならドロー', L4r7:'**7**：スタンド',
+  L4tip:'覚え方：4・5・6は、ドローする範囲の始まりが **2・4・6** と2つずつ上がり、終わりはいつも **7**。全部の組み合わせは、メニューの「3枚目のルール表」でいつでも見られます。',
   L5t:'罫線の読み方と「流れ」の誤解', L5s:'結果の記録で次は当てられない・控除率',
   L5p1:'カジノでは、これまでの勝負の結果を **罫線**（けいせん）という表で見せていることがあります。上から下へ、いっぱいになったら右の列へ、1勝負ずつ記録します。',
   L5p2:'罫線は **過去の記録** です。ここから次の勝負を当てられるかどうかを、次のページで確かめましょう。',
@@ -1661,7 +1661,7 @@ Object.assign(I18N.ja, {
   bdW2:'変わらない（バンカー約45.9%）。前の結果に左右されないので、5回続いたあとでも確率はほとんど変わらない。',
   bdW3:'どちらとも言えない。交互に出ていても、次の確率はいつもと同じ（バンカー約45.9%・プレイヤー約44.6%・タイ約9.5%）。',
   bdW4:'約10%（9.5%）。出にくいので、8倍払いでもタイの控除率は約14.36%と、3つの賭け方のうちでいちばん高い。',
-  tutQP:'プレイヤー側は3枚目を引く？', tutQB:'バンカー側は3枚目を引く？',
+  tutQP:'プレイヤー側は？（3枚目）', tutQB:'バンカー側は？（3枚目）',
   tutAllDone:'入門はこれで終わりです。次は「判断練習」で、勝負の流れを自分で読めるようにしましょう。', tutGoThird:'判断練習へ',
   popFirst:'はじめての方へ', popResume:'入門の続き', popTitle:'バカラ入門',
   popTextFirst:'ルールと確率を、5つの短いレッスンで学べます（約10分）。メニューの「バカラ入門」からも、いつでも開けます。',

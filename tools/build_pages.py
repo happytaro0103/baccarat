@@ -76,11 +76,11 @@ def chart_table(lang):
     head = f'<tr><th class="bs-corner">{T["corner"]}</th>' + "".join(f'<th scope="col">{c if c is not None else T["none"]}</th>' for c in cols) + "</tr>"
     body = ""
     for b, r in enumerate(rows):
-        cells = "".join(f'<td class="{"act-hit" if ch == "D" else "act-stand"}">{"D" if ch == "D" else "－"}'
+        cells = "".join(f'<td class="{"act-hit" if ch == "D" else "act-stand"}">{"D" if ch == "D" else "S"}'
                         f'<span class="bs-sr">{T["draw"] if ch == "D" else T["stand"]}</span></td>' for ch in r)
         body += f'<tr><th scope="row">{b}</th>{cells}</tr>'
     return (f'<ul class="bs-legend"><li><span class="bs-sw act-hit">D</span>{T["draw_l"]}</li>'
-            f'<li><span class="bs-sw act-stand">－</span>{T["stand"]}</li></ul>'
+            f'<li><span class="bs-sw act-stand">S</span>{T["stand_l"]}</li></ul>'
             f'<p class="bs-note">{T["axis"]}</p>'
             f'<div class="bs-wrap"><table class="bs-chart"><caption>{T["caption"]}</caption><thead>{head}</thead><tbody>{body}</tbody></table></div>')
 
