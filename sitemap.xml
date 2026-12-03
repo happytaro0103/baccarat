@@ -1,51 +1,195 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://happytaro0103.github.io/baccarat-trainer/</loc>
     <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://happytaro0103.github.io/baccarat-trainer/?lang=zh-Hans"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://happytaro0103.github.io/baccarat-trainer/?lang=zh-Hant"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://happytaro0103.github.io/baccarat-trainer/?lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://happytaro0103.github.io/baccarat-trainer/?lang=es"/>
+  </url>
+  <url>
+    <loc>https://happytaro0103.github.io/baccarat-trainer/?lang=en</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://happytaro0103.github.io/baccarat-trainer/?lang=zh-Hans"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://happytaro0103.github.io/baccarat-trainer/?lang=zh-Hant"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://happytaro0103.github.io/baccarat-trainer/?lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://happytaro0103.github.io/baccarat-trainer/?lang=es"/>
+  </url>
+  <url>
+    <loc>https://happytaro0103.github.io/baccarat-trainer/?lang=zh-Hans</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://happytaro0103.github.io/baccarat-trainer/?lang=zh-Hans"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://happytaro0103.github.io/baccarat-trainer/?lang=zh-Hant"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://happytaro0103.github.io/baccarat-trainer/?lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://happytaro0103.github.io/baccarat-trainer/?lang=es"/>
+  </url>
+  <url>
+    <loc>https://happytaro0103.github.io/baccarat-trainer/?lang=zh-Hant</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://happytaro0103.github.io/baccarat-trainer/?lang=zh-Hans"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://happytaro0103.github.io/baccarat-trainer/?lang=zh-Hant"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://happytaro0103.github.io/baccarat-trainer/?lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://happytaro0103.github.io/baccarat-trainer/?lang=es"/>
+  </url>
+  <url>
+    <loc>https://happytaro0103.github.io/baccarat-trainer/?lang=ko</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://happytaro0103.github.io/baccarat-trainer/?lang=zh-Hans"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://happytaro0103.github.io/baccarat-trainer/?lang=zh-Hant"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://happytaro0103.github.io/baccarat-trainer/?lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://happytaro0103.github.io/baccarat-trainer/?lang=es"/>
+  </url>
+  <url>
+    <loc>https://happytaro0103.github.io/baccarat-trainer/?lang=es</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://happytaro0103.github.io/baccarat-trainer/?lang=zh-Hans"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://happytaro0103.github.io/baccarat-trainer/?lang=zh-Hant"/>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://happytaro0103.github.io/baccarat-trainer/?lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://happytaro0103.github.io/baccarat-trainer/?lang=es"/>
   </url>
   <url>
     <loc>https://happytaro0103.github.io/baccarat-trainer/rules.html</loc>
     <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/rules.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/en/rules.html"/>
+  </url>
+  <url>
+    <loc>https://happytaro0103.github.io/baccarat-trainer/en/rules.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/rules.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/en/rules.html"/>
   </url>
   <url>
     <loc>https://happytaro0103.github.io/baccarat-trainer/points.html</loc>
     <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/points.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/en/points.html"/>
+  </url>
+  <url>
+    <loc>https://happytaro0103.github.io/baccarat-trainer/en/points.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/points.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/en/points.html"/>
   </url>
   <url>
     <loc>https://happytaro0103.github.io/baccarat-trainer/third-card.html</loc>
     <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/third-card.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/en/third-card.html"/>
+  </url>
+  <url>
+    <loc>https://happytaro0103.github.io/baccarat-trainer/en/third-card.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/third-card.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/en/third-card.html"/>
   </url>
   <url>
     <loc>https://happytaro0103.github.io/baccarat-trainer/house-edge.html</loc>
     <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/house-edge.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/en/house-edge.html"/>
+  </url>
+  <url>
+    <loc>https://happytaro0103.github.io/baccarat-trainer/en/house-edge.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/house-edge.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/en/house-edge.html"/>
   </url>
   <url>
     <loc>https://happytaro0103.github.io/baccarat-trainer/variants.html</loc>
     <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/variants.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/en/variants.html"/>
+  </url>
+  <url>
+    <loc>https://happytaro0103.github.io/baccarat-trainer/en/variants.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/variants.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/en/variants.html"/>
   </url>
   <url>
     <loc>https://happytaro0103.github.io/baccarat-trainer/guide.html</loc>
     <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/guide.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/en/guide.html"/>
+  </url>
+  <url>
+    <loc>https://happytaro0103.github.io/baccarat-trainer/en/guide.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/guide.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/en/guide.html"/>
   </url>
   <url>
     <loc>https://happytaro0103.github.io/baccarat-trainer/third-card-chart.html</loc>
     <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/third-card-chart.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/en/third-card-chart.html"/>
+  </url>
+  <url>
+    <loc>https://happytaro0103.github.io/baccarat-trainer/en/third-card-chart.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/third-card-chart.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/en/third-card-chart.html"/>
   </url>
   <url>
     <loc>https://happytaro0103.github.io/baccarat-trainer/myths.html</loc>
     <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/myths.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/en/myths.html"/>
+  </url>
+  <url>
+    <loc>https://happytaro0103.github.io/baccarat-trainer/en/myths.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/myths.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/en/myths.html"/>
   </url>
   <url>
     <loc>https://happytaro0103.github.io/baccarat-trainer/glossary.html</loc>
     <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/glossary.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/en/glossary.html"/>
+  </url>
+  <url>
+    <loc>https://happytaro0103.github.io/baccarat-trainer/en/glossary.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/glossary.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/en/glossary.html"/>
   </url>
   <url>
     <loc>https://happytaro0103.github.io/baccarat-trainer/chemin-de-fer.html</loc>
     <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/chemin-de-fer.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/en/chemin-de-fer.html"/>
+  </url>
+  <url>
+    <loc>https://happytaro0103.github.io/baccarat-trainer/en/chemin-de-fer.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/chemin-de-fer.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/en/chemin-de-fer.html"/>
   </url>
   <url>
     <loc>https://happytaro0103.github.io/baccarat-trainer/how-to-use.html</loc>
     <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/how-to-use.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/en/how-to-use.html"/>
+  </url>
+  <url>
+    <loc>https://happytaro0103.github.io/baccarat-trainer/en/how-to-use.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat-trainer/how-to-use.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat-trainer/en/how-to-use.html"/>
   </url>
 </urlset>
