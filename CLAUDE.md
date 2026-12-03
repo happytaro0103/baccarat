@@ -37,4 +37,5 @@ Claude が作業を始めるときに読むメモ。このファイルは GitHub
 - sw.js を作ったら、変更のたびにキャッシュ名の番号を上げる。CSS を別ファイルにしたら `?v=` を上げる。
 - ロゴ・アイコンの画像を差し替えたら、画像のアドレスの `?v=` の番号を上げる（index.html・manifest.webmanifest・build_pages.py の `ICON_VER`。場所は docs/SPEC.md の「アイコンとオフライン対応」）。
 - 用語を変えたら、古い言い方で全文検索して0件を確かめる。
+- プライバシーポリシーとお問い合わせは、親ページの全アプリ共通のページ（https://happytaro0103.github.io/privacy-policy.html・contact.html）を使う。文面は親ページの tools/legal_content.py にあり、親ページは共通なので、変える前に依頼者に確かめる。
 - 解説ガイドの本文（tools/content_ja.py）や生成ツールを変えたら、`python3 tools/build_pages.py` でページを作り直す（HTML を手で直さない）。guide.css を変えたら build_pages.py の `CSS_VER` を上げる。
