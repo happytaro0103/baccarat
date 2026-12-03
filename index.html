@@ -1898,6 +1898,10 @@ function stageInfo(st){
       reason: t(sum >= 10 ? 'scoreCalc' : 'scoreCalcSmall', { sum: sumText, total: sum, n: v }) };
   }
   if(st === 'player'){
+    // ナチュラルのときも聞く（正解は「引かない」）。バンカーのナチュラルで、プレイヤーが5点以下でも引かないことを確かめる
+    const p2 = B.handTotal(ranksOf(round.p.slice(0, 2))), b2 = B.handTotal(ranksOf(round.b.slice(0, 2)));
+    if(B.isNatural(p2) || B.isNatural(b2)) return { q: t('qPlayer'), opts: [['draw', t('aDraw')], ['stand', t('aStand')]], ans: 'stand',
+      reason: t('rNatInfo', { x: t(B.isNatural(p2) ? 'player' : 'banker'), v: B.isNatural(p2) ? p2 : b2 }), slot: 'player', nat: true };
     const r = B.playerRule(pt);
     return { q: t('qPlayer'), opts: [['draw', t('aDraw')], ['stand', t('aStand')]], ans: r.draw ? 'draw' : 'stand', reason: B.ruleText(r.rule, lang), slot: 'player' };
   }
@@ -1958,10 +1962,8 @@ function nextRound(){
     // 配る順：プレイヤー、バンカー、プレイヤー、バンカー
     p = [draw()]; b = [draw()]; p.push(draw()); b.push(draw());
   }
-  // 間違えた段階：ナチュラルの見落としは、ナチュラルだった手の点数の問い
-  const natStage = q => B.isNatural(B.handTotal(ranksOf(q.p.slice(0, 2)))) ? 'ptotal' : 'btotal';
   round = { p, b, stage:'ptotal', answers: [], draw, target, fixedP3, shownP: false, shownB: false,
-    targetStage: target ? (target.question.cat === 'banker' ? 'banker' : target.question.cell === 'nat' ? natStage(target.question) : 'player') : null };
+    targetStage: target ? (target.question.cat === 'banker' ? 'banker' : 'player') : null };
   $('roundView').querySelector('.mode-badge').textContent = t(roundReview ? 'mReviewRound' : 'mRound');
   $('roundArea').classList.remove('ended');
   const msg = $('roundMsg');
@@ -1990,7 +1992,7 @@ function roundAnswer(key, btn){
       const cards = (round.stage === 'ptotal' ? p2 : round.b.slice(0, 2));
       q = { kind:'score', cat:'score2', cell: String(B.handTotal(ranksOf(cards))), cards: cards.slice() };
     }
-    else if(round.stage === 'player') q = { cat:'player', cell: String(pt), p: p2, b: round.b.slice(0, 2) };
+    else if(round.stage === 'player') q = { cat:'player', cell: (B.isNatural(pt) || B.isNatural(bt)) ? 'nat' : String(pt), p: p2, b: round.b.slice(0, 2) };
     else q = { cat:'banker', cell: bt + '|' + (round.p.length === 3 ? B.cardValue(round.p[2].r) : 'n'), p: round.p.slice(), b: round.b.slice(0, 2) };
     if(q) scheduleWrong(q);
   }
@@ -2019,17 +2021,11 @@ function advanceRound(){
     roundBusy = false; showStage();
   } else if(st === 'btotal'){
     round.shownB = true;
-    const nat = B.isNatural(pt) || B.isNatural(bt);
-    if(nat){
-      // ナチュラル：点数を答えたら分かるので、問いにせず1行で示して、そのまま勝負を終える（間違いの表示があるときは、その後ろに足す）
-      const msg = $('roundMsg'), info = t('rNatInfo', { x: t(B.isNatural(pt) ? 'player' : 'banker'), v: B.isNatural(pt) ? pt : bt });
-      // 正解のときは、結果の行の「・ナチュラル」で伝わるので案内は出さない
-      if(msg.classList.contains('ng')) msg.textContent += ' ' + info;
-      endRound(); return;
-    }
+    // ナチュラルでも、プレイヤー側の「3枚目を引く？」を1回聞く（バンカー側は聞かない。答えが同じ「引かない」のため）
     round.stage = 'player';
     roundBusy = false; showStage();
   } else if(st === 'player'){
+    if(B.isNatural(pt) || B.isNatural(bt)){ endRound(); return; }   // ナチュラル：どちらも引かずに勝負が終わる
     const draws = B.playerRule(pt).draw;
     round.stage = 'banker';
     if(draws){ renderRoundHands(null); $('roundChoices').querySelectorAll('.choice').forEach(b => { b.disabled = true; }); deal('p', () => { roundBusy = false; showStage(); }); }
