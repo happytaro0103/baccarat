@@ -146,7 +146,7 @@
   .suit-mid{font-size:calc(var(--ch) * 0.23);text-align:center;line-height:1}
   /* 聞いている側の3枚目の場所：押せないので緑ではなく灰色の点線 */
   .slot{flex:none;height:var(--ch);width:calc(var(--ch) * 0.7);margin-left:8px;border:2px dashed rgba(255,255,255,0.4);border-radius:calc(var(--ch) * 0.1);display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:1rem;font-weight:bold}
-  .total-badge{margin-top:6px;font-size:0.75rem;font-weight:bold;color:#f4f1e8;background:rgba(0,0,0,0.28);border-radius:999px;padding:3px 12px;min-height:1.6em;line-height:1.6em;box-sizing:content-box}   /* 点数が空のときと入ったときで高さを同じに（カードの大きさが変わらないように） */
+  .total-badge{margin-top:6px;font-size:0.75rem;font-weight:bold;color:#f4f1e8;background:rgba(0,0,0,0.28);border-radius:999px;padding:3px 12px;min-height:1.25em;line-height:1.25em;box-sizing:content-box}   /* 点数が空のときと入ったときで高さを同じに（カードの大きさが変わらないように） */
   .qa{margin-top:auto;padding-top:12px}
   .question-text{text-align:center;font-size:min(calc(0.85rem * var(--ts)), 1.2rem);line-height:1.45;margin:0 0 12px}
   .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -205,7 +205,8 @@
   .live-board .board i.last{outline:2px solid #fff;outline-offset:-2px}
   .live-board .board-legend{display:none}
   /* 通し練習の罫線：高さ700px以下の縦画面はマスを小さく（カードの場所を残す）、横画面と高さ500px以下の縦画面は出さない（カードを優先） */
-  @media (orientation:portrait) and (max-height:700px){ #roundBoard .board{--bd:11px !important} #roundBoard .board i{font-size:0.45rem !important} }
+  /* 通し練習の罫線は実戦形式と同じ大きさ。高さ600px以下の縦画面だけ、手札の場所を残すため小さくする（13px、幅340px以下は11px） */
+  @media (orientation:portrait) and (max-height:600px){ #roundBoard .board{--bd:13px} #roundBoard .board i{font-size:0.5rem} } @media (orientation:portrait) and (max-height:600px) and (max-width:340px){ #roundBoard .board{--bd:11px} #roundBoard .board i{font-size:0.45rem} }
   @media (orientation:landscape) and (max-height:520px), (orientation:portrait) and (max-height:500px){ #roundBoard{display:none !important} }   /* とても低い縦画面（320×460 など）も出さない */
   .live-rates{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 12px;font-size:0.75rem;color:var(--sub);margin:0 0 6px}
   .live-rates b{color:var(--text);font-weight:normal}
@@ -1920,10 +1921,11 @@ function showStage(){
   ch.innerHTML = info.opts.map(([k, label]) => '<button type="button" class="choice" data-rans="' + k + '">' + label + '</button>').join('');
   requestAnimationFrame(fitCards);
 }
+function roundBoardCell(){ return matchMedia('(orientation:portrait) and (max-height:600px) and (max-width:340px)').matches ? 11 : matchMedia('(orientation:portrait) and (max-height:600px)').matches ? 13 : 0; }
 function renderRoundBoard(){
   const wrap = $('roundBoard');
   wrap.style.display = roundReview ? 'none' : '';   // 復習のときは罫線を出さない
-  if(!roundReview) renderBoardInto(wrap, roundSeq, matchMedia('(orientation:portrait) and (max-height:700px)').matches);
+  if(!roundReview) renderBoardInto(wrap, roundSeq, roundBoardCell());   // マスの大きさは実戦形式と同じ（低い縦画面だけ小さく。CSS と合わせる）
 }
 function startRound(){
   roundReview = null;
@@ -2156,7 +2158,7 @@ function makeShoe(){
 function renderLiveBoard(){ renderBoardInto($('liveBoard'), liveSeq); }
 // 罫線（実戦形式・通し練習で共通）：マスの数は幅に合わせ、いちばん新しい結果に白い枠
 function renderBoardInto(wrap, seq, small){
-  const cell = small ? 13 : (matchMedia('(orientation:portrait) and (max-height:500px)').matches ? 11 : matchMedia('(orientation:portrait) and (max-height:700px)').matches ? 15 : FIT_LAND.matches ? 11 : 18) + 2;   // マスの大きさ＋間（CSS の --bd と合わせる）
+  const cell = small ? small + 2 : (matchMedia('(orientation:portrait) and (max-height:500px)').matches ? 11 : matchMedia('(orientation:portrait) and (max-height:700px)').matches ? 15 : FIT_LAND.matches ? 11 : 18) + 2;   // マスの大きさ＋間（CSS の --bd と合わせる）
   const cols = Math.max(Math.ceil((seq.length + 1) / 6), Math.floor((wrap.clientWidth || 360) / cell));
   wrap.innerHTML = boardHTML(seq, cols);
   const cells = wrap.querySelectorAll('.board i');
