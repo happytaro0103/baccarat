@@ -522,7 +522,7 @@
   <div class="stat-card">
     <div class="stat-main">
       <div class="stat"><b id="menuStatRounds">0</b><span data-i18n="sRoundsDone">判断練習の勝負</span></div>
-      <div class="stat"><b id="menuStatRate">-</b><span data-i18n="sAnsRate">答えの正解率</span></div>
+      <div class="stat"><b id="menuStatRate">-</b><span data-i18n="sRate">正答率</span></div>
       <div class="stat"><b id="menuStatToday">0</b><span data-i18n="sToday">今日の復習</span></div>
     </div>
     <div class="stat-sub">
@@ -714,7 +714,7 @@
   </div>
   <div class="stats">
     <span><span data-i18n="sRounds">勝負</span>: <b id="rStatRounds">0</b></span>
-    <span><span data-i18n="sAnsRate">答えの正解率</span>: <b id="rStatRate">-</b></span>
+    <span><span data-i18n="sRate">正答率</span>: <b id="rStatRate">-</b></span>
     <span><span data-i18n="sShoe">山札</span>: <b id="rStatShoe">8.0</b><span data-i18n="sDecks">デッキ</span></span>
   </div>
   <div class="live-board" id="roundBoard"></div>
@@ -954,7 +954,7 @@ const I18N = {
     lvRes: '{r}　予想 {m}', lvRates: '出た割合（理論）',
     lvShuffled: '山札を混ぜ直しました（罫線も新しくなります）',
     mRound: '判断練習', mRoundSub: '点数を数えて、3枚目を判断する', nextRound: '次の勝負',
-    sRounds: '勝負', sAnsRate: '答えの正解率', sShoe: '山札', sDecks: 'デッキ',
+    sRounds: '勝負', sShoe: '山札', sDecks: 'デッキ',
     rQNatural: 'どちらかがナチュラル（最初の2枚で8か9）？',
     rQPTotal: 'プレイヤーは何点？', rQBTotal: 'バンカーは何点？',
     rNatInfo: '{x}が{v}点でナチュラル。両方とも3枚目を引かない。',
@@ -1267,7 +1267,7 @@ function showView(name){
   const nv = $(name + 'View'); if(nv) nv.classList.remove('is-scrolled', 'top-stuck');
   requestAnimationFrame(fitCards);
 }
-function pct(c, n){ return n ? Math.round(c / n * 100) + '%' : '-'; }
+function pct(c, n){ return n ? Math.round(c / n * 100) + '%' : '-'; }   // まだ1問も答えていないときは「-」（0% だと全部間違えたように見えるため。ブラックジャック版と同じ）
 function renderMenu(){
   // 中心は判断練習の成績
   $('menuStatRounds').textContent = roundStats.rounds;
