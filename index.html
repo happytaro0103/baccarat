@@ -157,7 +157,7 @@
   .choices-score .choice{min-height:48px;padding:8px 0}
   .table-area.single{--card-max:min(calc(var(--vh) * 22), 150px)}
   .table-area.single .total-badge{display:none}
-  /* 縦画面：プレイヤーとバンカーの手札を左右に並べ、問題とボタンはその下（実戦形式と同じ並び）。片方の手札だけの問題（.single）と罫線の問題（.board-q）は中央に1つ */
+  /* 縦画面：プレイヤーとバンカーの手札を左右に並べ、問題とボタンはその下（実戦練習と同じ並び）。片方の手札だけの問題（.single）と罫線の問題（.board-q）は中央に1つ */
   @media (orientation:portrait){
     #roundArea,#tableArea:not(.single),#tutArea:not(.single):not(.board-q){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:8px;--card-max:min(calc(var(--vh) * 16), 104px)}
     #roundArea > .hand,#tableArea:not(.single) > .hand,#tutArea:not(.single):not(.board-q) > .hand{margin:0;align-self:center;min-width:0}
@@ -165,7 +165,7 @@
     /* 左右に並べたときは重なりを深くする（1枚ごとにカードの高さの0.3ずつ右へ。左上の数字とマークは見える）。半分の幅でもカードを大きくするため */
     #roundArea .card + .card:not(.slot-card),#tableArea:not(.single) .card + .card:not(.slot-card),#tutArea:not(.single):not(.board-q) .card + .card:not(.slot-card){margin-left:var(--ov, calc(var(--ch) * -0.4))}
   }
-  /* 通し練習：上から「間違いの表示・結果」「問い・まとめ」「ボタン」。高さは先に確保して、カードを動かさない */
+  /* 判断練習：上から「間違いの表示・結果」「問い・まとめ」「ボタン」。高さは先に確保して、カードを動かさない */
   .round-msg{text-align:center;font-size:min(calc(0.75rem * var(--ts)), 0.95rem);line-height:1.5;margin:0 0 6px}
   .round-msg.ng{color:var(--ng)}
   .round-msg.result{font-size:1rem;font-weight:bold;color:var(--text)}
@@ -198,21 +198,21 @@
   .review-list li{padding:6px 0;border-top:1px solid var(--line)}
   .review-list li:first-child{border-top:0;padding-top:0}
   .review-list .ng{color:var(--ng)}
-  /* 実戦形式：罫線は画面の上（横にスクロール、いちばん新しいマスに枠）、その下に出た割合と理論の確率 */
+  /* 実戦練習：罫線は画面の上（横にスクロール、いちばん新しいマスに枠）、その下に出た割合と理論の確率 */
   .live-board{overflow-x:auto;overflow-y:hidden;margin:0 0 4px;padding:2px 0 4px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   .live-board .board{--bd:18px;gap:2px;margin:0 auto}   /* 入る列数で並べ、余り（マス1つ分未満）を左右に分けて中央にそろえる。列が幅を超えたら左から並び、横にスクロールする */
   .live-board .board i{font-size:0.6rem}
   .live-board .board i.last{outline:2px solid #fff;outline-offset:-2px}
   .live-board .board-legend{display:none}
-  /* 通し練習の罫線：高さ700px以下の縦画面はマスを小さく（カードの場所を残す）、横画面と高さ500px以下の縦画面は出さない（カードを優先） */
-  /* 通し練習の罫線は実戦形式と同じ大きさ。高さ600px以下の縦画面だけ、手札の場所を残すため小さくする（13px、幅340px以下は11px） */
+  /* 判断練習の罫線：高さ700px以下の縦画面はマスを小さく（カードの場所を残す）、横画面と高さ500px以下の縦画面は出さない（カードを優先） */
+  /* 判断練習の罫線は実戦練習と同じ大きさ。高さ600px以下の縦画面だけ、手札の場所を残すため小さくする（13px、幅340px以下は11px） */
   @media (orientation:portrait) and (max-height:600px){ #roundBoard .board{--bd:13px} #roundBoard .board i{font-size:0.5rem} } @media (orientation:portrait) and (max-height:600px) and (max-width:340px){ #roundBoard .board{--bd:11px} #roundBoard .board i{font-size:0.45rem} }
   @media (orientation:landscape) and (max-height:520px), (orientation:portrait) and (max-height:500px){ #roundBoard{display:none !important} }   /* とても低い縦画面（320×460 など）も出さない */
   .live-rates{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 12px;font-size:0.75rem;color:var(--sub);margin:0 0 6px}
   .live-rates b{color:var(--text);font-weight:normal}
   .live-rates i{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:3px;font-style:normal;font-size:0.6rem;font-weight:bold;color:#fff;margin-right:3px;vertical-align:-2px}
   .live-rates i.b{background:var(--bd-b)} .live-rates i.p{background:var(--bd-p)} .live-rates i.t{background:var(--bd-t)}
-  /* 実戦形式は「上の行・左右の場・下の行」の3段。予想する前・配っている間・終わったときで、どの段の大きさも変えない（カードが動かない） */
+  /* 実戦練習は「上の行・左右の場・下の行」の3段。予想する前・配っている間・終わったときで、どの段の大きさも変えない（カードが動かない） */
   #liveArea{--card-max:min(calc(var(--vh) * 14), 104px);gap:10px}
   .live-top{text-align:center}
   .pick-note{font-size:0.85rem;color:var(--sub);text-align:center;margin-bottom:2px}
@@ -517,23 +517,23 @@
   <img class="menu-icon" src="./icon-menu.png" alt="" width="320" height="320">
   <div class="stat-card">
     <div class="stat-main">
-      <div class="stat"><b id="menuStatRounds">0</b><span data-i18n="sRoundsDone">通し練習の勝負</span></div>
+      <div class="stat"><b id="menuStatRounds">0</b><span data-i18n="sRoundsDone">判断練習の勝負</span></div>
       <div class="stat"><b id="menuStatRate">-</b><span data-i18n="sAnsRate">答えの正解率</span></div>
       <div class="stat"><b id="menuStatToday">0</b><span data-i18n="sToday">今日の復習</span></div>
     </div>
     <div class="stat-sub">
-      <span><span data-i18n="mLive">実戦形式</span> <b id="menuLive">0</b><span data-i18n="sRoundsUnit">勝負</span></span>
+      <span><span data-i18n="mLive">実戦練習</span> <b id="menuLive">0</b><span data-i18n="sRoundsUnit">勝負</span></span>
     </div>
   </div>
-  <!-- 中心は通し練習（点数を数え、3枚目を判断して、勝負の流れを自分で読む）。3枚目・点数の単品の練習は、復習の「その場面だけで解く」からだけ使う -->
+  <!-- 中心は判断練習（点数を数え、3枚目を判断して、勝負の流れを自分で読む）。3枚目・点数の単品の練習は、復習の「その場面だけで解く」からだけ使う -->
   <div class="menu-buttons">
     <button type="button" class="menu-btn" id="btnGoRound">
-      <span data-i18n="mRound">通し練習</span>
+      <span data-i18n="mRound">判断練習</span>
       <span class="menu-btn-sub" data-i18n="mRoundSub">点数を数えて、3枚目を判断する</span>
     </button>
     <div class="menu-row">
       <button type="button" class="menu-btn secondary" id="btnGoLive">
-        <span data-i18n="mLive">実戦形式</span>
+        <span data-i18n="mLive">実戦練習</span>
         <span class="menu-btn-sub" data-i18n="mLiveSub">予想して罫線に記録</span>
       </button>
       <button type="button" class="menu-btn secondary" id="btnGoReview">
@@ -619,12 +619,12 @@
   <div class="rv-foot" id="rvFoot"></div>
 </div>
 
-<!-- 実戦形式：予想する → 配る → 罫線に記録（チップ・賭け金は扱わない。予想の当たり率と出た割合を、理論の確率と並べて見せる） -->
+<!-- 実戦練習：予想する → 配る → 罫線に記録（チップ・賭け金は扱わない。予想の当たり率と出た割合を、理論の確率と並べて見せる） -->
 <div class="view" id="liveView">
   <div class="play-header">
     <button type="button" class="back-btn" id="backFromLive" data-i18n="menu">メニュー</button>
     <button type="button" class="settings-chip" data-open-settings><svg class="gear-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-i18n="mSettings">設定</span></button>
-    <span class="mode-badge" data-i18n="mLive">実戦形式</span>
+    <span class="mode-badge" data-i18n="mLive">実戦練習</span>
   </div>
   <div class="stats">
     <span><span data-i18n="sRounds">勝負</span>: <b id="lvRounds">0</b></span>
@@ -701,12 +701,12 @@
   </div>
 </div>
 
-<!-- 通し練習：1回の勝負を最後まで進め、各段階で答える -->
+<!-- 判断練習：1回の勝負を最後まで進め、各段階で答える -->
 <div class="view" id="roundView">
   <div class="play-header">
     <button type="button" class="back-btn" id="backFromRound" data-i18n="menu">メニュー</button>
     <button type="button" class="settings-chip" data-open-settings><svg class="gear-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-i18n="mSettings">設定</span></button>
-    <span class="mode-badge" data-i18n="mRound">通し練習</span>
+    <span class="mode-badge" data-i18n="mRound">判断練習</span>
   </div>
   <div class="stats">
     <span><span data-i18n="sRounds">勝負</span>: <b id="rStatRounds">0</b></span>
@@ -790,9 +790,9 @@
             <button type="button" class="toggle-btn" data-tot="off" data-i18n="off">オフ</button>
           </div>
         </div>
-        <p class="rule-note" data-i18n="totNote">手札の下に点数（合計の一の位）を出します。通し練習では、点数を答えたあとに出ます。オフにすると、自分で点数を数えながら進める練習になります。</p>
+        <p class="rule-note" data-i18n="totNote">手札の下に点数（合計の一の位）を出します。判断練習では、点数を答えたあとに出ます。オフにすると、自分で点数を数えながら進める練習になります。</p>
       </div>
-      <div class="settings-title" data-i18n="mLive">実戦形式</div>
+      <div class="settings-title" data-i18n="mLive">実戦練習</div>
       <div class="settings-card">
         <div class="rule-row">
           <span class="rule-label" data-i18n="lvModeLabel">カードの開け方</span>
@@ -817,7 +817,7 @@
       </div>
       <div class="sep"></div>
       <div class="rule-row"><span class="rule-label" data-i18n="delTitle">学習記録を削除</span></div>
-      <p class="rule-note" data-i18n="delNote">出題数・正答率・苦手なマス・復習リスト・通し練習と実戦形式の成績・入門の進み具合を消します。元に戻せません。表示の設定は残ります。</p>
+      <p class="rule-note" data-i18n="delNote">出題数・正答率・苦手なマス・復習リスト・判断練習と実戦練習の成績・入門の進み具合を消します。元に戻せません。表示の設定は残ります。</p>
       <div class="data-btns"><button type="button" class="data-btn danger" id="deleteBtn" data-i18n="delBtn">削除する</button></div>
     </div>
   </div>
@@ -888,11 +888,9 @@ const I18N = {
     rvDescNat: 'プレイヤー {p}点・バンカー {b}点',
     rvDescScore: '手札 {c}',
     rvWhenShort: '覚え直し中', rvWhenLong: '{l}/{m}段階目',
-    rvScene: 'その場面だけ解き直す', rvRound: '通しで解き直す',
-    rvNoteText: '「その場面だけ」は、間違えた場面の問いにすばやく答えます。「通しで」は、間違えた手札から勝負を最後まで進めて、流れの中で確かめます（点数の問題は「その場面だけ」で出ます）。',
     rvEmptyNote: '間違えた問題は、ここに自動的に入ります。正解すると、1日後・3日後・7日後…と間隔を広げて確認し、30日後にも正解したら一覧から外れます。',
-    rvStartRound: '通し練習を始める', rvSceneLink: 'その場面だけで解く', rvDoneToday: '今日の復習は終わりです。', mReviewRound: '復習（通し）',
-    rvRoundDone: '復習（通し）が1周終わりました（{t}問中 {c}問正解）。',
+    rvStartRound: '判断練習を始める', rvSceneLink: 'その場面だけで解く', rvDoneToday: '今日の復習は終わりです。', mReviewRound: '復習',
+    rvRoundDone: '復習が1周終わりました（{t}問中 {c}問正解）。',
     disclaimer: '当サイトは、バカラのルールと確率を学ぶための学習サイトです。実際の金銭を賭けるギャンブルを勧めるものではありません。どの賭け方にも控除率があり、続けるほど損をする仕組みです。',
     player: 'プレイヤー', banker: 'バンカー',
     aDraw: '引く', aStand: '引かない',
@@ -913,7 +911,7 @@ const I18N = {
     reviewNoneToday: '今日の復習はありません。次の確認日になると、ここに問題が出てきます（確認待ち {n}問）。',
     reviewNone: '復習待ちの問題はありません。',
     reviewAuto: '間違えた問題はここに自動的に追加されます。',
-    reviewAgain: 'もう一度復習する', startThird: '3枚目の練習を始める', backReview: '復習の一覧へ',
+    reviewAgain: 'もう一度復習する', backReview: '復習の一覧へ',
     mChart: '3枚目のルール表', mChartSub: '引くかどうかの一覧',
     mTut: '入門', tutLink: 'バカラ入門', backList: '一覧',
     tutTitle: 'バカラ入門', tutLead: '上から順に進めましょう。短い説明を読んで、その場で数問答える、の繰り返しです。',
@@ -944,15 +942,15 @@ const I18N = {
     tutExScore: '{sum} = {total} → 一の位の {n} が点数。', tutExScoreSmall: '{sum} = {total} なので、そのまま {n} が点数。',
     howTo: '使い方', privacy: 'プライバシーポリシー', contact: 'お問い合わせ',
     mGuide: '解説ガイド', mGuideSub: 'ルールと確率を記事で読む', guideRead: '解説を読む',
-    sRoundsDone: '通し練習の勝負', sRoundsUnit: '勝負',
-    mLive: '実戦形式', mLiveSub: '予想して罫線に記録',
+    sRoundsDone: '判断練習の勝負', sRoundsUnit: '勝負',
+    mLive: '実戦練習', mLiveSub: '予想して罫線に記録',
     lvModeLabel: 'カードの開け方', lvModeAuto: '自動', lvModeFlip: 'めくる',
     lvModeNote: '各側の1枚目は表、2枚目は裏向きで置きます。「めくる」にすると、予想した側の裏向きのカードは、手札をタップして表にします。もう一方はディーラー役が自動で表にします。',
     lvTapHint: 'タップしてめくる', lvPickHint: 'タップして予想', lvTieLong: 'タイ（引き分け）', sHit: '予想の当たり',
     lvQ: 'どちらが勝つと思う？', lvGuessed: '予想：{g}',
     lvRes: '{r}　予想 {m}', lvRates: '出た割合（理論）',
     lvShuffled: '山札を混ぜ直しました（罫線も新しくなります）',
-    mRound: '通し練習', mRoundSub: '点数を数えて、3枚目を判断する', nextRound: '次の勝負',
+    mRound: '判断練習', mRoundSub: '点数を数えて、3枚目を判断する', nextRound: '次の勝負',
     sRounds: '勝負', sAnsRate: '答えの正解率', sShoe: '山札', sDecks: 'デッキ',
     rQNatural: 'どちらかがナチュラル（最初の2枚で8か9）？',
     rQPTotal: 'プレイヤーは何点？', rQBTotal: 'バンカーは何点？',
@@ -992,7 +990,7 @@ const I18N = {
     dispTitle: '表示', tsLabel: '文字の大きさ', tsSmall: '文字を小さく', tsLarge: '文字を大きく',
     tsNote: '説明・問題文などの文章が、選んだ大きさになります（ボタンや見出しの大きさは変わりません）。',
     totLabel: '点数を表示',
-    totNote: '手札の下に点数（合計の一の位）を出します。通し練習では、点数を答えたあとに出ます。オフにすると、自分で点数を数えながら進める練習になります。',
+    totNote: '手札の下に点数（合計の一の位）を出します。判断練習では、点数を答えたあとに出ます。オフにすると、自分で点数を数えながら進める練習になります。',
     resetSettings: '設定を初期値に戻す',
     resetConfirm: '設定を初期値に戻しますか？\n文字の大きさと点数の表示が最初の状態に戻ります。学習記録はそのままです。',
     dataTitle: '学習記録', dataMove: '別の端末に移す',
@@ -1002,9 +1000,9 @@ const I18N = {
     importConfirm: 'ファイルの学習記録を読み込みますか？\nこの端末の今の学習記録は、ファイルの内容に置き換わります。',
     importBad: 'このファイルは読み込めませんでした。このアプリでエクスポートしたファイルを選んでください。',
     delTitle: '学習記録を削除',
-    delNote: '出題数・正答率・苦手なマス・復習リスト・通し練習と実戦形式の成績・入門の進み具合を消します。元に戻せません。表示の設定は残ります。',
+    delNote: '出題数・正答率・苦手なマス・復習リスト・判断練習と実戦練習の成績・入門の進み具合を消します。元に戻せません。表示の設定は残ります。',
     delBtn: '削除する',
-    delConfirm: '学習記録を削除しますか？\n出題数・正答率・苦手なマス・復習リスト・通し練習と実戦形式の成績・入門の進み具合が消えます。元に戻せません。'
+    delConfirm: '学習記録を削除しますか？\n出題数・正答率・苦手なマス・復習リスト・判断練習と実戦練習の成績・入門の進み具合が消えます。元に戻せません。'
   }
 };
 let lang = 'ja';
@@ -1056,9 +1054,9 @@ let cellStats = {};       // { "種類|マス": {total,correct} }
 let reviewQueue = [];
 let questionCounter = 0;
 let showTotals = true;    // 手札の下に点数を出すか
-let roundStats = { rounds:0, answers:0, correct:0 };   // 通し練習（勝ち負けの回数は数えない）
-let liveStats = { rounds:0, hits:0, b:0, p:0, t:0 };     // 実戦形式：勝負の数・予想の当たり・実際に出た数
-let liveFlipMode = false;                                 // 実戦形式のカードの開け方：false＝自動、true＝めくる
+let roundStats = { rounds:0, answers:0, correct:0 };   // 判断練習（勝ち負けの回数は数えない）
+let liveStats = { rounds:0, hits:0, b:0, p:0, t:0 };     // 実戦練習：勝負の数・予想の当たり・実際に出た数
+let liveFlipMode = false;                                 // 実戦練習のカードの開け方：false＝自動、true＝めくる
 let tutState = { done: [], started: false, dismissed: false };   // 入門：終えたレッスンの番号、始めたか、案内を今後出さないか
 
 // 読み込んだ値を確かめて当てはめる（保存データ・インポートしたファイルで共通）。形が違えば false
@@ -1268,7 +1266,7 @@ function showView(name){
 }
 function pct(c, n){ return n ? Math.round(c / n * 100) + '%' : '-'; }
 function renderMenu(){
-  // 中心は通し練習の成績
+  // 中心は判断練習の成績
   $('menuStatRounds').textContent = roundStats.rounds;
   $('menuStatRate').textContent = pct(roundStats.correct, roundStats.answers);
   $('menuStatToday').textContent = todayCount();
@@ -1451,7 +1449,7 @@ function lockStatsRows(){
     st.style.minHeight = h + 'px';
   });
 }
-// 通し練習：下の欄（間違いの表示・問い）の高さを、いちばん長い表示で一度だけ測って固定する（勝負の途中でカードが動かないように）
+// 判断練習：下の欄（間違いの表示・問い）の高さを、いちばん長い表示で一度だけ測って固定する（勝負の途中でカードが動かないように）
 let roundLockKey = '';
 function lockRoundBottom(){
   const msg = $('roundMsg'), q = $('roundQ');
@@ -1488,7 +1486,7 @@ function lockRoundBottom(){
   // 復元した「振り返る」のボタンに操作を付け直す
   const l = q.querySelector('.text-link'); if(l) l.addEventListener('click', showRoundReview);
 }
-// 実戦形式：結果の行と問いの行の高さを、いちばん長い表示で一度だけ測って固定する（配っている途中・結果でカードが動かないように）
+// 実戦練習：結果の行と問いの行の高さを、いちばん長い表示で一度だけ測って固定する（配っている途中・結果でカードが動かないように）
 let liveLockKey = '';
 function lockLiveBottom(){
   const msg = $('liveMsg'), q = $('liveQ');
@@ -1516,17 +1514,17 @@ function fitCards(){
   if(!['practice', 'round', 'tut', 'live'].includes(currentView) || ta.style.display === 'none' || !ta.offsetParent) return;
   if(currentView === 'round') lockRoundBottom();
   if(currentView === 'live') lockLiveBottom();
-  if(ta.classList.contains('asking')) return;   // 実戦形式の予想する前は、手札を出さない
+  if(ta.classList.contains('asking')) return;   // 実戦練習の予想する前は、手札を出さない
   const hands = [...ta.querySelectorAll('.hand')];
   hands.forEach(h => h.style.removeProperty('--card-h'));
   ta.querySelectorAll('.cards-row').forEach(r => r.style.removeProperty('--ov'));
   const cardH = () => { const c = ta.querySelector('.card'); return c ? c.getBoundingClientRect().height : 0; };
   // 枠からはみ出した分だけ、両方の手札のカードを同じ大きさで小さくする
-  ta.classList.add('measuring');   // 通し練習の結果の欄を縮めない状態で測る（縮めた状態で測ると、カードが小さくならない）
+  ta.classList.add('measuring');   // 判断練習の結果の欄を縮めない状態で測る（縮めた状態で測ると、カードが小さくならない）
   const tr = ta.getBoundingClientRect(), cs = getComputedStyle(ta);
   const inner = tr.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   let over;
-  // 縦画面で手札を左右に並べているとき（通し練習・3枚目の練習・入門）：高いほうの手札＋その下の問題とボタン
+  // 縦画面で手札を左右に並べているとき（判断練習・3枚目の練習・入門）：高いほうの手札＋その下の問題とボタン
   const duo = !FIT_LAND.matches && currentView !== 'live' && getComputedStyle(ta).display === 'grid';
   if(duo){
     // 勝負の途中でカードの大きさが変わらないよう、いちばん横に長い形（2枚＋3枚目の点線の枠＝0.7 ＋ 0.3 ＋ 間8px ＋ 0.7）が半分の幅に入る大きさを先に上限にする
@@ -1537,7 +1535,7 @@ function fitCards(){
       + [...ta.children].filter(k => !k.classList.contains('hand') && getComputedStyle(k).display !== 'none').reduce((s, k) => s + k.scrollHeight, 0) - inner;
   } else if(FIT_LAND.matches){
     over = Math.max(...[...ta.children].map(k => k.scrollHeight)) - inner;
-    // 実戦形式：手札は場の升の中で上下中央にそろうので、はみ出しは上にも出る（scrollHeight では分からない）。升の中身の高さを足して比べる
+    // 実戦練習：手札は場の升の中で上下中央にそろうので、はみ出しは上にも出る（scrollHeight では分からない）。升の中身の高さを足して比べる
     if(currentView === 'live') over = Math.max(over, ...hands.map(h => {
       const content = [...h.children].reduce((s, k) => { const m = getComputedStyle(k); return s + k.getBoundingClientRect().height + parseFloat(m.marginTop) + parseFloat(m.marginBottom); }, 0);
       return content + 12 - h.getBoundingClientRect().height;   // 12 = 升の上下の余白と線
@@ -1549,7 +1547,7 @@ function fitCards(){
   }
   ta.classList.remove('measuring');
   if(over > 0.5){
-    // 手札が左右に並んでいるとき（横画面・実戦形式の低い画面）は、カードを小さくする量を2つで分けない
+    // 手札が左右に並んでいるとき（横画面・実戦練習の低い画面）は、カードを小さくする量を2つで分けない
     const sideBySide = FIT_LAND.matches || currentView === 'live' || duo;
     const n = sideBySide ? 1 : hands.filter(h => h.style.display !== 'none').length;
     const h = Math.max(FIT_LAND.matches ? CARD_MIN_LAND : CARD_MIN_PORTRAIT, Math.floor(cardH() - over / n - 2));
@@ -1653,7 +1651,7 @@ Object.assign(I18N.ja, {
   bdW3:'どちらとも言えない。交互に出ていても、次の確率はいつもと同じ（バンカー約45.9%・プレイヤー約44.6%・タイ約9.5%）。',
   bdW4:'約10%（9.5%）。出にくいので、8倍払いでもタイの控除率は約14.36%と、3つの賭け方のうちでいちばん高い。',
   tutQP:'プレイヤー側は3枚目を引く？', tutQB:'バンカー側は3枚目を引く？',
-  tutAllDone:'入門はこれで終わりです。次は「通し練習」で、勝負の流れを自分で読めるようにしましょう。', tutGoThird:'通し練習へ',
+  tutAllDone:'入門はこれで終わりです。次は「判断練習」で、勝負の流れを自分で読めるようにしましょう。', tutGoThird:'判断練習へ',
   popFirst:'はじめての方へ', popResume:'入門の続き', popTitle:'バカラ入門',
   popTextFirst:'ルールと確率を、5つの短いレッスンで学べます（約10分）。メニューの「バカラ入門」からも、いつでも開けます。',
   popTextResume:'{n}/5 完了。次は「{i}. {t}」です。',
@@ -1854,11 +1852,11 @@ $('backFromTut').addEventListener('click', () => {
 });
 $('tutLink').addEventListener('click', openTutorial);
 
-// ---------- 通し練習 ----------
+// ---------- 判断練習 ----------
 // 山札：8デッキ。残りが4分の1を切ったら、次の勝負の前に混ぜ直す
 const SHOE_DECKS = 8, SHOE_RESHUFFLE = 0.25;
 const OK_DELAY = 260, NG_DELAY = 650, DEAL_DELAY = 450;   // 正解の光・間違いの停止・1枚配る間隔（ミリ秒）
-let shoe = [], roundSeq = '';   // roundSeq：通し練習の罫線（山札を混ぜ直したら新しくする）
+let shoe = [], roundSeq = '';   // roundSeq：判断練習の罫線（山札を混ぜ直したら新しくする）
 function newShoe(){
   shoe = []; roundSeq = '';
   for(let d = 0; d < SHOE_DECKS; d++) SUITS.forEach(su => { for(let r = 1; r <= 13; r++) shoe.push({ r, s: su.name }); });
@@ -1925,7 +1923,7 @@ function roundBoardCell(){ return matchMedia('(orientation:portrait) and (max-he
 function renderRoundBoard(){
   const wrap = $('roundBoard');
   wrap.style.display = roundReview ? 'none' : '';   // 復習のときは罫線を出さない
-  if(!roundReview) renderBoardInto(wrap, roundSeq, roundBoardCell());   // マスの大きさは実戦形式と同じ（低い縦画面だけ小さく。CSS と合わせる）
+  if(!roundReview) renderBoardInto(wrap, roundSeq, roundBoardCell());   // マスの大きさは実戦練習と同じ（低い縦画面だけ小さく。CSS と合わせる）
 }
 function startRound(){
   roundReview = null;
@@ -2094,7 +2092,7 @@ function showRoundReview(){
 }
 
 // ---------- 復習（一覧と、解き直し方の選択） ----------
-// 通し練習を中心にしたので、3枚目・点数の単品の練習は、間違えたものを復習するときに選べるようにする
+// 判断練習を中心にしたので、3枚目・点数の単品の練習は、間違えたものを復習するときに選べるようにする
 let rvMsg = '';   // 1周終わったときの案内
 function rvDesc(q){
   const lbl = cards => cards.map(c => rankLabel(c.r)).join('・');
@@ -2146,7 +2144,7 @@ function startRoundReview(){
   nextRound();
 }
 
-// ---------- 実戦形式 ----------
+// ---------- 実戦練習 ----------
 // 予想する → 1枚ずつ配る（3枚目はルールどおり自動）→ 結果を罫線に記録。山札を混ぜ直したら罫線も新しくする（実際の台と同じ）
 let liveShoe = [], liveSeq = '', live = null, liveBusy = false;
 function makeShoe(){
@@ -2156,7 +2154,7 @@ function makeShoe(){
   return a;
 }
 function renderLiveBoard(){ renderBoardInto($('liveBoard'), liveSeq); }
-// 罫線（実戦形式・通し練習で共通）：マスの数は幅に合わせ、いちばん新しい結果に白い枠
+// 罫線（実戦練習・判断練習で共通）：マスの数は幅に合わせ、いちばん新しい結果に白い枠
 function renderBoardInto(wrap, seq, small){
   const cell = small ? small + 2 : (matchMedia('(orientation:portrait) and (max-height:500px)').matches ? 11 : matchMedia('(orientation:portrait) and (max-height:700px)').matches ? 15 : FIT_LAND.matches ? 11 : 18) + 2;   // マスの大きさ＋間（CSS の --bd と合わせる）
   const cols = Math.max(Math.ceil((seq.length + 1) / 6), Math.floor((wrap.clientWidth || 360) / cell));
@@ -2567,7 +2565,7 @@ applyTextScale();
 applyShowTotals();
 applyLiveMode();
 renderMenu();
-// 解説ガイドから開いたとき：#round は通し練習、#chart は3枚目のルール表から始める
+// 解説ガイドから開いたとき：#round は判断練習、#chart は3枚目のルール表から始める
 if(location.hash === '#chart') openChart();
 else if(location.hash === '#round') startRound();
 // 入門の案内：アプリを開いたときだけ、描き終わってから出す（すぐに出すとちらつく）
