@@ -180,7 +180,7 @@ def page(lang, fn):
 <meta name="description" content="{html.escape(desc, quote=True)}">
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="{L['site']}">
+<meta property="og:site_name" content="{PARENT[lang]}">
 <meta property="og:locale" content="{L['locale']}">
 <meta property="og:title" content="{html.escape(full_title, quote=True)}">
 <meta property="og:description" content="{html.escape(desc, quote=True)}">
