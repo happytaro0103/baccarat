@@ -28,7 +28,9 @@ HUB = "guide.html"     # 解説ガイドの目次
 ARTICLES = ["rules.html", "points.html", "third-card.html", "house-edge.html", "variants.html"]
 EXTRA = ["myths.html", "glossary.html", "chemin-de-fer.html"]   # さらに学ぶ（目次の下の一覧。左上は「目次」）
 HOWTO = "how-to-use.html"
-PRIVACY, CONTACT = "privacy-policy.html", "contact.html"
+# プライバシーポリシー・お問い合わせは、親ページの全アプリ共通のページ（日本語は一番上）。文面は親ページの tools/legal_content.py
+SITE = "https://happytaro0103.github.io/"
+PRIVACY, CONTACT = SITE + "privacy-policy.html", SITE + "contact.html"
 ORDER = ["ja"]
 LANG = {
     "ja": {
@@ -148,7 +150,7 @@ def page(lang, fn):
         after += f'\n<p class="back-link"><a class="series-back" href="./{HUB}">{L["index"]}</a></p>'
     # 構造化データ: パンくず（トレーナー > 解説ガイド > 記事）と記事の情報
     crumbs = [(L["site"], BASE)]
-    if fn not in (HUB, PRIVACY, CONTACT, HOWTO):
+    if fn not in (HUB, HOWTO):
         crumbs.append((L["guide"], BASE + L["dir"] + HUB))
     crumbs.append((title, url))
     graph = [{"@type": "BreadcrumbList", "itemListElement": [
@@ -160,9 +162,9 @@ def page(lang, fn):
     elif fn == HUB:
         graph.append({"@type": "CollectionPage", "name": title, "description": desc, "inLanguage": lang, "url": url})
     ld = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
-    # フッター：プライバシーポリシー・お問い合わせ（表示中のページは除く。灰色・矢印なし）
-    footer = "".join(f'<a href="./{f}">{L[k]}</a>' for f, k in ((PRIVACY, "privacy"), (CONTACT, "contact")) if f != fn)
-    badge = L["howto"] if fn == HOWTO else L["privacy"] if fn == PRIVACY else L["contact"] if fn == CONTACT else L["guide"]
+    # フッター：プライバシーポリシー・お問い合わせ（親ページの共通のページ。灰色・矢印なし）
+    footer = "".join(f'<a href="{f}">{L[k]}</a>' for f, k in ((PRIVACY, "privacy"), (CONTACT, "contact")))
+    badge = L["howto"] if fn == HOWTO else L["guide"]
     robots = '\n<meta name="robots" content="noindex">' if NOINDEX else ""
     return f'''<!DOCTYPE html>
 <html lang="{lang}">
