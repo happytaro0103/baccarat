@@ -19,7 +19,7 @@ sys.path.insert(0, NS)
 import content_ja  # noqa: E402
 
 BASE = "https://happytaro0103.github.io/baccarat-trainer/"
-CSS_VER = "3"          # guide.css を変えたら上げる（古い見た目が残らないように）
+CSS_VER = "4"          # guide.css を変えたら上げる（古い見た目が残らないように）
 ICON_VER = "2"         # ロゴ・アイコンの画像を差し替えたら上げる（Safari などに古いロゴが残らないように）
 NOINDEX = False        # True にすると全ページに noindex（検索に載せない）を付ける
 
@@ -31,6 +31,9 @@ HOWTO = "how-to-use.html"
 # プライバシーポリシー・お問い合わせは、親ページの全アプリ共通のページ（日本語は一番上）。文面は親ページの tools/legal_content.py
 SITE = "https://happytaro0103.github.io/"
 PRIVACY, CONTACT = SITE + "privacy-policy.html", SITE + "contact.html"
+# ヘッダーの「ゲーム学習トレーナー / バカラ」（親ページの名前と、このアプリの短い名前。ブラックジャック版と同じ形）
+PARENT = {"ja": "ゲーム学習トレーナー"}
+APP = {"ja": "バカラ"}
 ORDER = ["ja"]
 LANG = {
     "ja": {
@@ -192,7 +195,7 @@ def page(lang, fn):
 </head>
 <body>
 <header class="site">
-  <div class="site-title">{L['site']}</div>
+  <div class="site-title"><a class="site-parent" href="{SITE}">{PARENT[lang]}</a> / {APP[lang]}</div>
   <div class="play-header"><a class="back-btn" href="{back_href}">{back_label}</a>{prog}<span class="mode-badge">{badge}</span></div>
 </header>
 <div class="page-content">
