@@ -29,7 +29,7 @@ Claude が作業を始めるときに読むメモ。このファイルは GitHub
 
 ## 触らないもの
 - blackjack-trainer リポジトリは変更しない。
-- 親ページ（happytaro0103.github.io）はブラックジャック版と共通（サイト名「カードゲーム学習トレーナー」）。親ページを変えるときは、ブラックジャック版の作業とぶつからないよう依頼者に確かめる。
+- 親ページ（happytaro0103.github.io）はブラックジャック版と共通（サイト名「GAMES LAB」）。親ページを変えるときは、ブラックジャック版の作業とぶつからないよう依頼者に確かめる。
 
 ## 変更時に必ずやること
 - baccarat.js（判定）を変えたら、`python3 tools/enumerate.py && node tools/test_baccarat.js` を回して「OK」を確かめる。
