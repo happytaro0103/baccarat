@@ -521,12 +521,13 @@
   <img class="menu-icon" src="./icon-menu.png" alt="" width="320" height="320">
   <div class="stat-card">
     <div class="stat-main">
-      <div class="stat"><b id="menuStatRounds">0</b><span data-i18n="sRoundsDone">判断練習の勝負</span></div>
+      <div class="stat"><b id="menuStatTotal">0</b><span data-i18n="sTotal">出題数</span></div>
       <div class="stat"><b id="menuStatRate">-</b><span data-i18n="sRate">正答率</span></div>
       <div class="stat"><b id="menuStatToday">0</b><span data-i18n="sToday">今日の復習</span></div>
     </div>
     <div class="stat-sub">
-      <span><span data-i18n="mLive">実戦練習</span> <b id="menuLive">0</b><span data-i18n="sRoundsUnit">勝負</span></span>
+      <span><span data-i18n="sKindScore">点数</span> <b id="menuScoreRate">-</b></span>
+      <span><span data-i18n="sKindDraw">ドロー判断</span> <b id="menuDrawRate">-</b></span>
     </div>
   </div>
   <!-- 中心は判断練習（点数を数え、3枚目を判断して、勝負の流れを自分で読む）。3枚目・点数の単品の練習は、復習の「点数だけ」「3枚目だけ」からだけ使う -->
@@ -945,7 +946,7 @@ const I18N = {
     tutExScore: '{sum} = {total} → 一の位の {n} が点数。', tutExScoreSmall: '{sum} = {total} なので、そのまま {n} が点数。',
     howTo: '使い方', privacy: 'プライバシーポリシー', contact: 'お問い合わせ',
     mGuide: '解説ガイド', mGuideSub: 'ルールと確率を記事で読む', guideRead: '解説を読む',
-    sRoundsDone: '判断練習の勝負', sRoundsUnit: '勝負',
+    sKindScore: '点数', sKindDraw: 'ドロー判断',
     mLive: '実戦練習', mLiveSub: '予想して罫線に記録',
     lvModeLabel: 'カードの開け方', lvModeAuto: '自動', lvModeFlip: 'めくる',
     lvModeNote: '各側の1枚目は表、2枚目は裏向きで置きます。「めくる」にすると、予想した側の裏向きのカードは、手札をタップして表にします。もう一方はディーラー役が自動で表にします。',
@@ -1058,6 +1059,7 @@ let reviewQueue = [];
 let questionCounter = 0;
 let showTotals = true;    // 手札の下に点数を出すか
 let roundStats = { rounds:0, answers:0, correct:0 };   // 判断練習（勝ち負けの回数は数えない）
+let kindStats = { score:{ total:0, correct:0 }, draw:{ total:0, correct:0 } };   // 問いの種類ごとの成績（判断練習と復習の全部）。メニューの内訳「点数」「ドロー判断」
 let liveStats = { rounds:0, hits:0, b:0, p:0, t:0 };     // 実戦練習：勝負の数・予想の当たり・実際に出た数
 let liveFlipMode = false;                                 // 実戦練習のカードの開け方：false＝自動、true＝めくる
 let tutState = { done: [], started: false, dismissed: false };   // 入門：終えたレッスンの番号、始めたか、案内を今後出さないか
@@ -1083,6 +1085,8 @@ function applyStateObject(s){
   showTotals = s.showTotals !== false;
   const rs = s.roundStats || {};
   roundStats = { rounds: num(rs.rounds), answers: num(rs.answers), correct: Math.min(num(rs.correct), num(rs.answers)) };
+  const ks = s.kindStats || {}, kk = x => ({ total: num(x && x.total), correct: Math.min(num(x && x.correct), num(x && x.total)) });
+  kindStats = { score: kk(ks.score), draw: kk(ks.draw) };
   const ls = s.liveStats || {};
   liveStats = { rounds: num(ls.rounds), hits: Math.min(num(ls.hits), num(ls.rounds)), b: num(ls.b), p: num(ls.p), t: num(ls.t) };
   liveFlipMode = s.liveFlipMode === true;
@@ -1091,7 +1095,7 @@ function applyStateObject(s){
   return true;
 }
 function buildStateObject(){
-  return { app:'baccarat-trainer', v:1, statTotal, statCorrect, currentStreak, bestStreak, questionCounter, categoryStats, cellStats, reviewQueue, showTotals, roundStats, liveStats, liveFlipMode, tutorial: tutState };
+  return { app:'baccarat-trainer', v:1, statTotal, statCorrect, currentStreak, bestStreak, questionCounter, categoryStats, cellStats, reviewQueue, showTotals, roundStats, kindStats, liveStats, liveFlipMode, tutorial: tutState };
 }
 
 function loadState(){
@@ -1270,10 +1274,12 @@ function showView(name){
 function pct(c, n){ return n ? Math.round(c / n * 100) + '%' : '-'; }   // まだ1問も答えていないときは「-」（0% だと全部間違えたように見えるため。ブラックジャック版と同じ）
 function renderMenu(){
   // 中心は判断練習の成績
-  $('menuStatRounds').textContent = roundStats.rounds;
-  $('menuStatRate').textContent = pct(roundStats.correct, roundStats.answers);
+  // 出題数・正答率は、判断練習と復習（3つの解き直し方）で答えた問いの合計（ブラックジャック版と同じ形）
+  $('menuStatTotal').textContent = roundStats.answers + statTotal;
+  $('menuStatRate').textContent = pct(roundStats.correct + statCorrect, roundStats.answers + statTotal);
+  $('menuScoreRate').textContent = pct(kindStats.score.correct, kindStats.score.total);
+  $('menuDrawRate').textContent = pct(kindStats.draw.correct, kindStats.draw.total);
   $('menuStatToday').textContent = todayCount();
-  $('menuLive').textContent = liveStats.rounds;
   $('btnReviewSub').textContent = t('reviewSub', { n: todayCount() });
 }
 function renderStats(){
@@ -1355,8 +1361,10 @@ function renderQuestion(){
   requestAnimationFrame(fitCards);
 }
 
+function addKind(score, ok){ const k = kindStats[score ? 'score' : 'draw']; k.total++; if(ok) k.correct++; }
 function record(q, ok){
   statTotal++; if(ok) statCorrect++;
+  addKind(isScore(q), ok);
   currentStreak = ok ? currentStreak + 1 : 0;
   bestStreak = Math.max(bestStreak, currentStreak);
   const cs = categoryStats[q.cat] || (categoryStats[q.cat] = { total:0, correct:0 });
@@ -1991,6 +1999,7 @@ function roundAnswer(key, btn){
     if(ok){ roundReview.correct++; if(reviewQueue.includes(round.target)) scheduleCorrect(round.target); }
   }
   roundStats.answers++; if(ok) roundStats.correct++;
+  if(round.stage !== 'winner') addKind(round.stage === 'ptotal' || round.stage === 'btotal', ok);
   // 点数・3枚目の判断を間違えたら、その手札のまま復習リストに入れる
   if(!ok && round.stage !== 'winner'){
     const p2 = round.p.slice(0, 2);
@@ -2476,7 +2485,7 @@ function deleteRecords(){
   if(!confirm(t('delConfirm'))) return;
   statTotal = statCorrect = currentStreak = bestStreak = questionCounter = 0;
   categoryStats = {}; cellStats = {}; reviewQueue = [];
-  roundStats = { rounds:0, answers:0, correct:0 };
+  roundStats = { rounds:0, answers:0, correct:0 }; kindStats = { score:{ total:0, correct:0 }, draw:{ total:0, correct:0 } };
   liveStats = { rounds:0, hits:0, b:0, p:0, t:0 };
   tutState = { done: [], started: false, dismissed: tutState.dismissed };   // 「今後は表示しない」は本人が選んだ設定なので残す
   saveState(); location.reload();
