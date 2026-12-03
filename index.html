@@ -58,8 +58,9 @@
   /* ===== メニュー（ブラックジャック版と同じ並び・寸法。低い画面はアイコンを消さずに小さくして1画面に収める） ===== */
   #menuView{position:relative;overflow-y:auto;align-items:center}
   #menuView > *{flex-shrink:0}
-  .menu-gear{position:absolute;top:0;right:0;z-index:2;width:40px;height:40px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:0;font-size:1rem}
+  .menu-gear{position:absolute;top:0;right:0;z-index:2;width:40px;height:40px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:0;font-size:1.15rem}
   .menu-gear .gear-label{display:none}
+  .menu-gear .gear-ico{width:1.2em;height:1.2em}   /* 歯車の絵はブラックジャック版と同じ（縦 22px・横画面 15px） */
   .menu-icon{display:block;width:clamp(96px,28vw,140px);height:clamp(96px,28vw,140px);margin:6px 0 14px}
   .stat-card{width:100%;box-sizing:border-box;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 8px 10px;margin:0 0 14px}
   .stat-main{display:flex;justify-content:space-around;text-align:center}
@@ -2502,7 +2503,8 @@ $('btnGoLive').addEventListener('click', startLive);
 $('backFromLive').addEventListener('click', () => showView('menu'));
 $('nextLiveBtn').addEventListener('click', nextLive);
 ['lvHandP', 'lvHandB'].forEach(id => $(id).addEventListener('click', () => { const sd = $(id).dataset.side; if(live && live.order && live.order[0] && live.order[0][0] === sd && sd === live.mine) liveReveal(sd); }));
-document.querySelectorAll('[data-lvmode]').forEach(b => b.addEventListener('click', () => { liveFlipMode = b.dataset.lvmode === 'flip'; saveState(); applyLiveMode(); }));
+// 2択の切り替え：選んでいる側をもう一度押しても、もう一方に切り替わる（2つで1つのスイッチ。ブラックジャック版と同じ）
+document.querySelectorAll('[data-lvmode]').forEach(b => b.addEventListener('click', () => { liveFlipMode = b.classList.contains('active') ? !liveFlipMode : b.dataset.lvmode === 'flip'; saveState(); applyLiveMode(); }));
 $('liveArea').addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if(b && !b.disabled) liveGuess(b.dataset.lv, b); });
 $('backFromRound').addEventListener('click', () => showView('menu'));
 $('nextRoundBtn').addEventListener('click', nextRound);
@@ -2519,7 +2521,7 @@ document.querySelectorAll('.ts-step').forEach(b => b.addEventListener('click', (
   if(i >= 0 && i < TS_STEPS.length) setTextScale(TS_STEPS[i]);
 }));
 document.querySelectorAll('[data-tot]').forEach(b => b.addEventListener('click', () => {
-  showTotals = b.dataset.tot === 'on'; saveState(); applyShowTotals();
+  showTotals = b.classList.contains('active') ? !showTotals : b.dataset.tot === 'on'; saveState(); applyShowTotals();
 }));
 $('resetSettingsBtn').addEventListener('click', resetSettings);
 $('exportBtn').addEventListener('click', exportProgress);
