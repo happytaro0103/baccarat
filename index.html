@@ -349,6 +349,8 @@
 
   /* 点数の表示をオフにしたとき：場所は残し（カードの位置を変えない）、文字だけ消す */
   body.hide-totals .total-badge{visibility:hidden}
+  /* 判断練習で点数を聞いている側：手札の下に点線の「?点」（3枚目の点線の「?」と同じ合図。点数の表示がオフでも出す） */
+  .total-badge.ask,body.hide-totals .total-badge.ask{visibility:visible;background:transparent;border:1px dashed rgba(255,255,255,0.5);color:var(--sub);padding:2px 11px}
 
   /* ===== 3枚目のルール表（表のマスは色の例外：引く＝くすんだ金色、引かない＝緑） ===== */
   :root{--act-draw:#b08a3e;--act-stand:#3c9a6a}
@@ -475,7 +477,7 @@
     .total-badge{margin-top:3px}
     .qa{padding-top:4px !important}
     .round-msg{margin-bottom:2px;line-height:1.3}
-    .total-badge{padding:1px 10px}
+    .total-badge{padding:1px 10px} .total-badge.ask{padding:0 9px}   /* 点線の枠の1px分だけ内側を減らして、高さを同じにする */
     .play-header{margin-bottom:2px}
     #roundQ{margin-bottom:6px}
   }
@@ -1880,10 +1882,12 @@ function renderRoundHands(slot){
   show('rPlayerCards', 'rPlayerTotal', round.p, slot === 'player');
   show('rBankerCards', 'rBankerTotal', round.b, slot === 'banker');
   // 点数は、その手の点数を答えるまで出さない（出ていると答えになるため）。場所は残してカードを動かさない
-  [['rPlayerTotal', round.p, round.shownP], ['rBankerTotal', round.b, round.shownB]].forEach(([id, cards, shown]) => {
-    const el = $(id);
-    el.textContent = shown ? t('points', { n: B.handTotal(ranksOf(cards)) }) : '\u00a0';
-    el.classList.toggle('is-empty', !shown);
+  // 点数を聞いている側は「?点」（どちらを聞かれているか分かるように）
+  [['rPlayerTotal', round.p, round.shownP, 'ptotal'], ['rBankerTotal', round.b, round.shownB, 'btotal']].forEach(([id, cards, shown, st]) => {
+    const el = $(id), ask = !shown && round.stage === st && !$('roundArea').classList.contains('ended');
+    el.textContent = shown ? t('points', { n: B.handTotal(ranksOf(cards)) }) : ask ? t('points', { n: '?' }) : '\u00a0';
+    el.classList.toggle('is-empty', !shown && !ask);
+    el.classList.toggle('ask', ask);
   });
 }
 // 段階ごとの問い・答えのボタン・正解・理由
