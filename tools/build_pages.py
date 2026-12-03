@@ -20,6 +20,7 @@ import content_ja  # noqa: E402
 
 BASE = "https://happytaro0103.github.io/baccarat-trainer/"
 CSS_VER = "3"          # guide.css を変えたら上げる（古い見た目が残らないように）
+ICON_VER = "2"         # ロゴ・アイコンの画像を差し替えたら上げる（Safari などに古いロゴが残らないように）
 NOINDEX = False        # True にすると全ページに noindex（検索に載せない）を付ける
 
 HUB = "guide.html"     # 解説ガイドの目次
@@ -180,9 +181,9 @@ def page(lang, fn):
 <meta property="og:description" content="{html.escape(desc, quote=True)}">
 <meta property="og:url" content="{url}">
 <meta name="theme-color" content="#0a3d2e">
-<link rel="icon" href="{up}icon-192.png">
-<link rel="apple-touch-icon" href="{up}apple-touch-icon.png">
-<meta property="og:image" content="{BASE}icon-512.png">
+<link rel="icon" href="{up}icon-192.png?v={ICON_VER}">
+<link rel="apple-touch-icon" href="{up}apple-touch-icon.png?v={ICON_VER}">
+<meta property="og:image" content="{BASE}icon-512.png?v={ICON_VER}">
 <link rel="stylesheet" href="{up}guide.css?v={CSS_VER}">
 <script type="application/ld+json">{ld}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8958269603705149" crossorigin="anonymous"></script>

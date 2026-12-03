@@ -35,5 +35,6 @@ Claude が作業を始めるときに読むメモ。このファイルは GitHub
 - baccarat.js（判定）を変えたら、`python3 tools/enumerate.py && node tools/test_baccarat.js` を回して「OK」を確かめる。
 - 公開中（検索に出し、広告を表示）。ページを足したら `python3 tools/build_pages.py` で sitemap.xml も作り直す。
 - sw.js を作ったら、変更のたびにキャッシュ名の番号を上げる。CSS を別ファイルにしたら `?v=` を上げる。
+- ロゴ・アイコンの画像を差し替えたら、画像のアドレスの `?v=` の番号を上げる（index.html・manifest.webmanifest・build_pages.py の `ICON_VER`。場所は docs/SPEC.md の「アイコンとオフライン対応」）。
 - 用語を変えたら、古い言い方で全文検索して0件を確かめる。
 - 解説ガイドの本文（tools/content_ja.py）や生成ツールを変えたら、`python3 tools/build_pages.py` でページを作り直す（HTML を手で直さない）。guide.css を変えたら build_pages.py の `CSS_VER` を上げる。
