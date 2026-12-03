@@ -5,7 +5,7 @@
 // - ブラックジャック版と同じドメイン（happytaro0103.github.io）なので、保存の置き場所（Cache Storage）を共有している。
 //   古い保存を消すときは、名前が CACHE_PREFIX で始まるもの（バカラ版のもの）だけを消す
 const CACHE_PREFIX = 'bac-trainer-cache-';
-const CACHE_NAME = CACHE_PREFIX + 'v38';
+const CACHE_NAME = CACHE_PREFIX + 'v39';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
