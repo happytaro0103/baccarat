@@ -200,7 +200,7 @@
   .review-list .ng{color:var(--ng)}
   /* 実戦形式：罫線は画面の上（横にスクロール、いちばん新しいマスに枠）、その下に出た割合と理論の確率 */
   .live-board{overflow-x:auto;overflow-y:hidden;margin:0 0 4px;padding:2px 0 4px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-  .live-board .board{--bd:18px;gap:2px}
+  .live-board .board{--bd:18px;gap:2px;margin:0 auto}   /* 入る列数で並べ、余り（マス1つ分未満）を左右に分けて中央にそろえる。列が幅を超えたら左から並び、横にスクロールする */
   .live-board .board i{font-size:0.6rem}
   .live-board .board i.last{outline:2px solid #fff;outline-offset:-2px}
   .live-board .board-legend{display:none}
