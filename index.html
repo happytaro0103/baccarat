@@ -1205,7 +1205,7 @@ const LANGS = ['ja', 'en', 'zh-Hans', 'zh-Hant', 'ko', 'es'];
 // 言語ごとのフォルダ（親ページの共通のプライバシーポリシー・お問い合わせに使う）
 const LANG_DIR = { 'ja': '', 'en': 'en/', 'zh-Hans': 'zh-hans/', 'zh-Hant': 'zh-hant/', 'ko': 'ko/', 'es': 'es/' };
 // 解説ページ（ガイド・使い方）のある言語。まだない言語は英語のページを開く
-const GUIDE_LANGS = ['ja', 'en'];
+const GUIDE_LANGS = LANGS;
 function guideHref(page){ return './' + LANG_DIR[GUIDE_LANGS.includes(lang) ? lang : 'en'] + page; }
 // 端末の言語から決める（中国語は台湾・香港・マカオと繁体字の指定なら繁体字、それ以外は簡体字。ブラックジャック版と同じ）
 function langFromNavigator(){
