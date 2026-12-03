@@ -270,7 +270,7 @@
   /* 裏向きのカード（ブラックジャック版の伏せ札と同じ：緑のしま模様に白い縁） */
   .card.back{background:repeating-linear-gradient(45deg,#1f6d53 0,#1f6d53 6px,#185a43 6px,#185a43 12px);border:4px solid #f7f4ec;padding:0}
   /* 表に返すとき：横に縮めて、表の絵に替えて広げる（くるっと裏返る見え方） */
-  /* 実戦練習の「自動」：新しく置いたカードが右上から薄く現れて定位置に止まる（ブラックジャック版と同じ動き）。
+  /* 実戦練習（自動・めくるの両方）：新しく置いたカードが右上から薄く現れて定位置に止まる（ブラックジャック版と同じ動き）。
      3枚目は0.4秒（表にするまでの0.45秒に収まる）。最初の4枚は0.22秒おきに置くので、次が出る前に止まる0.2秒。視差効果を減らす設定でも止めない */
   .card.dealt{animation:dealIn .4s ease-out both}
   .card.dealt.dealt-fast{animation-duration:.2s}
@@ -2235,10 +2235,12 @@ function renderLiveHands(){
     // 配る前は点線の枠2つ。伏せてあるカード（live.hidden）は裏向き
     const hidden = (live.hidden && live.hidden[side]) || [];
     r.innerHTML = handRowHTML(cards, { hidden, empty: true });
-    // 「自動」で新しく置いたカードだけを動かす（前に描いたカードは live.seen に覚えておく。表に返すときは動かさない）
+    // 新しく置いたカードだけを動かす（前に描いたカードは live.seen に覚えておく。表に返すときは動かさない）
     if(live.seen){
       const els = r.querySelectorAll('.card');
-      cards.forEach((c, i) => { if(live.seen.has(c)) return; live.seen.add(c); if(live.anim && els[i]) els[i].classList.add('dealt', ...(live.anim === 'fast' ? ['dealt-fast'] : [])); });
+      cards.forEach((c, i) => { if(live.seen.has(c)) return; live.seen.add(c); if(!live.anim || !els[i]) return; const el = els[i]; el.classList.add('dealt', ...(live.anim === 'fast' ? ['dealt-fast'] : []));
+        // 止まったら dealt を外す（付けたままだと、表に返すときの縮む動きが効かない。3枚目は描き直さずに返すため）
+        el.addEventListener('animationend', () => el.classList.remove('dealt', 'dealt-fast'), { once: true }); });
     }
     r.dataset.n = Math.max(cards.length, 2);
     // 点数はその手のカードが全部表になってから。配る前も点数の欄の高さを残す（高さが変わるとカードが動くため）
@@ -2288,9 +2290,9 @@ function liveDeal(){
   live.mine = (liveFlipMode && live.guess !== 'tie') ? (live.guess === 'player' ? 'p' : 'b') : null;
   live.hidden = { p: [], b: [] };
   live.order = [];   // 表にする順番の [側, 何枚目]
-  // カードの動き：「自動」モードだけ（めくるモードは自分でめくる動きがあるので足さない）。最初の4枚は速く（0.2秒）
+  // カードの動き：自動・めくるの両方。最初の4枚は速く（0.2秒）
   live.seen = new Set();
-  live.anim = liveFlipMode ? null : 'fast';
+  live.anim = 'fast';
   const steps = [['p', false], ['b', false], ['p', true], ['b', true]];
   let i = 0;
   const place = () => {
@@ -2300,7 +2302,7 @@ function liveDeal(){
     if(down) live.order.push([side, live[side].length - 1]);
     renderLiveHands(); renderLiveStats(); requestAnimationFrame(fitCards);
     if(i < steps.length){ liveLater(place, LIVE_PLACE); return; }
-    if(live.anim) live.anim = 'slow';   // 3枚目は0.4秒
+    live.anim = 'slow';   // 3枚目は0.4秒
     liveBusy = false;
     if(live.mine) $('liveArea').classList.add('flipping');
     liveLater(liveRevealStep, DEAL_DELAY);
