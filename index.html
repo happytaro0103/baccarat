@@ -1084,7 +1084,7 @@ let categoryStats = {};   // { player:{total,correct}, banker:{...} }
 let cellStats = {};       // { "種類|マス": {total,correct} }
 let reviewQueue = [];
 let questionCounter = 0;
-let showTotals = false;   // 手札の下に点数を出すか（最初は出さない。自分で数える練習になるように。ブラックジャック版と同じ）
+let showTotals = true;    // 手札の下に点数を出すか
 let roundStats = { rounds:0, answers:0, correct:0 };   // 判断練習（勝ち負けの回数は数えない）
 let kindStats = { score:{ total:0, correct:0 }, draw:{ total:0, correct:0 } };   // 問いの種類ごとの成績（判断練習と復習の全部）。メニューの内訳「点数」「ドロー判断」
 let liveStats = { rounds:0, hits:0, b:0, p:0, t:0 };     // 実戦練習：勝負の数・予想の当たり・実際に出た数
@@ -1109,7 +1109,7 @@ function applyStateObject(s){
   categoryStats = stats(s.categoryStats);
   cellStats = stats(s.cellStats);
   reviewQueue = normalizeQueue(s.reviewQueue);
-  showTotals = s.showTotals === true;
+  showTotals = s.showTotals !== false;
   const rs = s.roundStats || {};
   roundStats = { rounds: num(rs.rounds), answers: num(rs.answers), correct: Math.min(num(rs.correct), num(rs.answers)) };
   const ks = s.kindStats || {}, kk = x => ({ total: num(x && x.total), correct: Math.min(num(x && x.correct), num(x && x.total)) });
@@ -2477,7 +2477,7 @@ function applyShowTotals(){
 }
 function resetSettings(){
   if(!confirm(t('resetConfirm'))) return;
-  showTotals = false; liveFlipMode = true; saveState(); applyShowTotals(); applyLiveMode();
+  showTotals = true; liveFlipMode = true; saveState(); applyShowTotals(); applyLiveMode();
   setTextScale(1);
 }
 // 練習中の設定の小窓：設定画面の「表示」の部品を移して表示し、閉じたら元の場所に戻す
