@@ -225,8 +225,9 @@
   @media (orientation:portrait) and (max-height:600px){ #roundBoard .board{--bd:13px} #roundBoard .board i{font-size:0.5rem} } @media (orientation:portrait) and (max-height:600px) and (max-width:340px){ #roundBoard .board{--bd:11px} #roundBoard .board i{font-size:0.45rem} }
   @media (orientation:landscape) and (max-height:520px), (orientation:portrait) and (max-height:500px){ #roundBoard{display:none !important} }   /* とても低い縦画面（320×460 など）も出さない */
   .live-rates{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 12px;font-size:0.75rem;color:var(--sub);margin:0 0 6px}
+  .live-rates span{display:inline-flex;align-items:center}   /* 四角（B・P・T）と文字の上下の真ん中をそろえる */
   .live-rates b{color:var(--text);font-weight:normal}
-  .live-rates i{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:3px;font-style:normal;font-size:0.6rem;font-weight:bold;color:#fff;margin-right:3px;vertical-align:-2px}
+  .live-rates i{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:3px;font-style:normal;font-size:0.6rem;font-weight:bold;color:#fff;margin-right:3px}
   .live-rates i.b{background:var(--bd-b)} .live-rates i.p{background:var(--bd-p)} .live-rates i.t{background:var(--bd-t)}
   /* 実戦練習は「上の行・左右の場・下の行」の3段。予想する前・配っている間・終わったときで、どの段の大きさも変えない（カードが動かない） */
   #liveArea{--card-max:min(calc(var(--vh) * 14), 104px);gap:10px}
