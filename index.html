@@ -1088,7 +1088,7 @@ let showTotals = true;    // 手札の下に点数を出すか
 let roundStats = { rounds:0, answers:0, correct:0 };   // 判断練習（勝ち負けの回数は数えない）
 let kindStats = { score:{ total:0, correct:0 }, draw:{ total:0, correct:0 } };   // 問いの種類ごとの成績（判断練習と復習の全部）。メニューの内訳「点数」「ドロー判断」
 let liveStats = { rounds:0, hits:0, b:0, p:0, t:0 };     // 実戦練習：勝負の数・予想の当たり・実際に出た数
-let liveFlipMode = false;                                 // 実戦練習のカードの開け方：false＝自動、true＝めくる
+let liveFlipMode = true;                                  // 実戦練習のカードの開け方：false＝自動、true＝めくる（最初はめくる）
 let tutState = { done: [], started: false, dismissed: false };   // 入門：終えたレッスンの番号、始めたか、案内を今後出さないか
 
 // 読み込んだ値を確かめて当てはめる（保存データ・インポートしたファイルで共通）。形が違えば false
@@ -1116,7 +1116,7 @@ function applyStateObject(s){
   kindStats = { score: kk(ks.score), draw: kk(ks.draw) };
   const ls = s.liveStats || {};
   liveStats = { rounds: num(ls.rounds), hits: Math.min(num(ls.hits), num(ls.rounds)), b: num(ls.b), p: num(ls.p), t: num(ls.t) };
-  liveFlipMode = s.liveFlipMode === true;
+  liveFlipMode = s.liveFlipMode !== false;
   const ts0 = s.tutorial || {};
   tutState = { done: Array.isArray(ts0.done) ? [...new Set(ts0.done.filter(i => Number.isInteger(i) && i >= 0 && i < 5))] : [], started: ts0.started === true, dismissed: ts0.dismissed === true };
   return true;
@@ -2477,7 +2477,7 @@ function applyShowTotals(){
 }
 function resetSettings(){
   if(!confirm(t('resetConfirm'))) return;
-  showTotals = true; liveFlipMode = false; saveState(); applyShowTotals(); applyLiveMode();
+  showTotals = true; liveFlipMode = true; saveState(); applyShowTotals(); applyLiveMode();
   setTextScale(1);
 }
 // 練習中の設定の小窓：設定画面の「表示」の部品を移して表示し、閉じたら元の場所に戻す
