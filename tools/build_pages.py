@@ -2,7 +2,7 @@
 """解説ガイドのページを生成する（本文はデータ、ページの枠はここで組み立てる）。
 
 ブラックジャック基本戦略トレーナーの tools/build_pages.py の仕組みを写して作り替えたもの。
-今は日本語だけ。言語を足すときは LANG と content_<言語>.py を足す。
+今は日本語と英語（en/）。言語を足すときは LANG・ORDER と content_<言語>.py を足す。
 
 使い方: python3 tools/build_pages.py
 """
@@ -17,6 +17,7 @@ NS = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(NS)
 sys.path.insert(0, NS)
 import content_ja  # noqa: E402
+import content_en  # noqa: E402
 
 BASE = "https://happytaro0103.github.io/baccarat-trainer/"
 CSS_VER = "4"          # guide.css を変えたら上げる（古い見た目が残らないように）
@@ -28,13 +29,14 @@ HUB = "guide.html"     # 解説ガイドの目次
 ARTICLES = ["rules.html", "points.html", "third-card.html", "house-edge.html", "variants.html"]
 EXTRA = ["myths.html", "glossary.html", "chemin-de-fer.html"]   # さらに学ぶ（目次の下の一覧。左上は「目次」）
 HOWTO = "how-to-use.html"
-# プライバシーポリシー・お問い合わせは、親ページの全アプリ共通のページ（日本語は一番上）。文面は親ページの tools/legal_content.py
+# プライバシーポリシー・お問い合わせは、親ページの全アプリ共通のページ（日本語は一番上、ほかの言語は en/ などの下）。文面は親ページの tools/legal_content.py
 SITE = "https://happytaro0103.github.io/"
-PRIVACY, CONTACT = SITE + "privacy-policy.html", SITE + "contact.html"
 # ヘッダーの「ゲーム学習トレーナー / バカラ」（親ページの名前と、このアプリの短い名前。ブラックジャック版と同じ形）
-PARENT = {"ja": "ゲーム学習トレーナー"}
-APP = {"ja": "バカラ"}
-ORDER = ["ja"]
+PARENT = {"ja": "ゲーム学習トレーナー", "en": "Game Learning Trainer"}
+APP = {"ja": "バカラ", "en": "Baccarat"}
+ORDER = ["ja", "en"]   # 解説ページのある言語（言語の選択の並びはブラックジャック版と同じ順）
+# トレーナーは6言語（解説ページがまだない言語は、英語の解説ページを開く）
+TRAINER_LANGS = ["ja", "en", "zh-Hans", "zh-Hant", "ko", "es"]
 LANG = {
     "ja": {
         "dir": "", "site": "バカラ トレーナー", "short": "バカラ トレーナー", "locale": "ja_JP",
@@ -42,9 +44,37 @@ LANG = {
         "finish": "トレーナーで練習しましょう", "index": "解説ガイドの目次", "order": "順番に読む", "list": "一覧で見る", "more": "さらに学ぶ",
         "howto": "使い方", "privacy": "プライバシーポリシー", "contact": "お問い合わせ", "toguide": "解説ガイドへ",
         "disc": "当サイトは、バカラのルールと確率を学ぶための学習サイトです。実際の金銭を賭けるギャンブルを勧めるものではありません。どの賭け方にも控除率があり、続けるほど損をする仕組みです。",
+        "name": "日本語",
+    },
+    "en": {
+        "dir": "en/", "site": "Baccarat Trainer", "short": "Baccarat Trainer", "locale": "en_US",
+        "menu": "Menu", "toc": "Contents", "guide": "Guide", "next": "Read next",
+        "finish": "Practice with the trainer", "index": "Guide contents", "order": "Read in order", "list": "At a glance", "more": "Learn more",
+        "howto": "How to use", "privacy": "Privacy policy", "contact": "Contact", "toguide": "Go to the guide",
+        "disc": "This site is for learning the rules and odds of baccarat. It does not encourage gambling with real money. Every bet has a house edge, so the longer you play, the more you lose on average.",
+        "name": "English",
     },
 }
-CONTENT = {"ja": content_ja.PAGES}
+CONTENT = {"ja": content_ja.PAGES, "en": content_en.PAGES}
+for _l in ORDER:
+    assert set(CONTENT[_l]) == set(CONTENT["ja"]), (_l, set(CONTENT[_l]) ^ set(CONTENT["ja"]))
+
+GLOBE = ('<svg class="globe" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">'
+         '<circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+         '<path d="M2 12h20M12 2c2.8 2.9 4.2 6.2 4.2 10S14.8 19.1 12 22M12 2C9.2 4.9 7.8 8.2 7.8 12s1.4 7.1 4.2 10" '
+         'fill="none" stroke="currentColor" stroke-width="1.8"/></svg>')
+
+
+def rel(from_lang, to_lang, fn):
+    """from_lang のページから見た to_lang の fn への相対パス"""
+    up = "./" if LANG[from_lang]["dir"] == "" else "../"
+    return up + LANG[to_lang]["dir"] + fn
+
+
+def trainer_rel(lang):
+    """解説ページから見た、同じ言語のトレーナー"""
+    up = "./" if LANG[lang]["dir"] == "" else "../"
+    return up if lang == "ja" else up + "?lang=" + lang
 
 TABLE_ICON = ('<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">'
               '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg>')
@@ -125,7 +155,9 @@ def page(lang, fn):
         full_title = title
     url = BASE + L["dir"] + fn
     up = "./" if L["dir"] == "" else "../"
-    trainer = up
+    trainer = trainer_rel(lang)
+    # 本文のトレーナーへのリンク（./#round など）は、同じ言語のトレーナーへ
+    body = body.replace('href="./#', f'href="{trainer}#')
     arts, _ = pages_for(lang)
     in_guide = fn in arts or fn == CHART or fn in EXTRA
     back_href = f"./{HUB}" if in_guide else trainer
@@ -152,7 +184,7 @@ def page(lang, fn):
     if fn == CHART or fn in EXTRA:
         after += f'\n<p class="back-link"><a class="series-back" href="./{HUB}">{L["index"]}</a></p>'
     # 構造化データ: パンくず（トレーナー > 解説ガイド > 記事）と記事の情報
-    crumbs = [(L["site"], BASE)]
+    crumbs = [(L["site"], BASE + ("" if lang == "ja" else "?lang=" + lang))]
     if fn not in (HUB, HOWTO):
         crumbs.append((L["guide"], BASE + L["dir"] + HUB))
     crumbs.append((title, url))
@@ -166,7 +198,22 @@ def page(lang, fn):
         graph.append({"@type": "CollectionPage", "name": title, "description": desc, "inLanguage": lang, "url": url})
     ld = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
     # フッター：プライバシーポリシー・お問い合わせ（親ページの共通のページ。灰色・矢印なし）
-    footer = "".join(f'<a href="{f}">{L[k]}</a>' for f, k in ((PRIVACY, "privacy"), (CONTACT, "contact")))
+    footer = "".join(f'<a href="{SITE}{L["dir"]}{f}">{L[k]}</a>' for f, k in (("privacy-policy.html", "privacy"), ("contact.html", "contact")))
+    # 言語の選択（ブラックジャック版と同じ。選ぶと言語を覚えて、その言語の同じページへ）
+    options = "".join(f'<option value="{l}" lang="{l}" data-href="{rel(lang, l, fn)}"{" selected" if l == lang else ""}>{LANG[l]["name"]}</option>' for l in ORDER)
+    # 他の言語版（検索エンジン向け）
+    alts = "\n".join(f'<link rel="alternate" hreflang="{l}" href="{BASE + LANG[l]["dir"] + fn}">' for l in ORDER)
+    alts += f'\n<link rel="alternate" hreflang="x-default" href="{BASE + fn}">'
+    # 保存済みの言語（バカラ版、なければブラックジャック版）→ なければ端末の言語で、その言語のページへ移る（ブラックジャック版と同じ）。
+    # 解説ページがまだない言語は英語のページへ。検索ロボットは移動させない
+    relmap = json.dumps({l: rel(lang, l, fn) for l in ORDER})
+    redirect = ("<script>(function(){try{var M=" + relmap + ",P='" + lang + "';"
+                "var w=localStorage.getItem('bacLang')||localStorage.getItem('bjLang');"
+                "if(!w){if(/bot|crawl|spider|slurp|mediapartners|google-inspectiontool|lighthouse/i.test(navigator.userAgent))return;"
+                "var n=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase();"
+                "w=n.indexOf('ja')===0?'ja':'en';}"
+                "if(!M[w])w='en';"
+                "if(w!==P)location.replace(M[w]);}catch(e){}})();</script>")
     badge = L["howto"] if fn == HOWTO else L["guide"]
     robots = '\n<meta name="robots" content="noindex">' if NOINDEX else ""
     return f'''<!DOCTYPE html>
@@ -179,6 +226,7 @@ def page(lang, fn):
 <title>{full_title}</title>
 <meta name="description" content="{html.escape(desc, quote=True)}">
 <link rel="canonical" href="{url}">
+{alts}
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="{PARENT[lang]}">
 <meta property="og:locale" content="{L['locale']}">
@@ -191,6 +239,7 @@ def page(lang, fn):
 <meta property="og:image" content="{BASE}icon-512.png?v={ICON_VER}">
 <link rel="stylesheet" href="{up}guide.css?v={CSS_VER}">
 <script type="application/ld+json">{ld}</script>
+{redirect}
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8958269603705149" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -209,6 +258,7 @@ def page(lang, fn):
 </div>
 <footer>
   <p class="footer-links">{footer}</p>
+  <label class="lang-picker" title="Language">{GLOBE}<select aria-label="Language / 言語" onchange="try{{localStorage.setItem('bacLang',this.value)}}catch(e){{}}location.href=this.options[this.selectedIndex].dataset.href">{options}</select></label>
 </footer>
 </body>
 </html>
@@ -217,7 +267,7 @@ def page(lang, fn):
 
 def main():
     count = 0
-    urls = []
+    groups = [[(l, BASE + ("" if l == "ja" else "?lang=" + l)) for l in TRAINER_LANGS]]
     for lang in ORDER:
         d = os.path.join(REPO, LANG[lang]["dir"])
         os.makedirs(d, exist_ok=True)
@@ -227,16 +277,23 @@ def main():
                 # 本文の歯車の絵文字「⚙」は、トレーナーと同じ線画の SVG に置き換える（絵文字は端末で絵が変わるため）
                 f.write(page(lang, fn).replace("\u2699", GEAR_SVG))
             count += 1
-            urls.append(BASE + LANG[lang]["dir"] + fn)
+    for fn in pages_for("ja")[0] + pages_for("ja")[1]:
+        groups.append([(l, BASE + LANG[l]["dir"] + fn) for l in ORDER])
     # サイトマップ（トレーナーと全ページ。親ページの「サイトマップの目次」から読まれる）
     today = datetime.date.today().isoformat()
-    sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for u in [BASE] + urls:
-        sm.append(f"  <url>\n    <loc>{html.escape(u)}</loc>\n    <lastmod>{today}</lastmod>\n  </url>")
+    # 言語違いのページは、互いを xhtml:link で示す（ブラックジャック版と同じ）
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>',
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
+    n = 0
+    for g in groups:
+        alt = "".join(f'\n    <xhtml:link rel="alternate" hreflang="{l}" href="{html.escape(u)}"/>' for l, u in g)
+        for _, u in g:
+            sm.append(f"  <url>\n    <loc>{html.escape(u)}</loc>\n    <lastmod>{today}</lastmod>{alt}\n  </url>")
+            n += 1
     sm.append("</urlset>\n")
     with open(os.path.join(REPO, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write("\n".join(sm))
-    print("generated", count, "pages,", len(urls) + 1, "sitemap urls")
+    print("generated", count, "pages,", n, "sitemap urls")
 
 
 if __name__ == "__main__":
