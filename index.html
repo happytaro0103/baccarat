@@ -1935,9 +1935,14 @@ function renderRoundBoard(){
   if(!roundReview) renderBoardInto(wrap, roundSeq, roundBoardCell());   // マスの大きさは実戦練習と同じ（低い縦画面だけ小さく。CSS と合わせる）
 }
 function startRound(){
+  // 途中でメニューに戻った勝負は、同じ手札・同じ問いから続ける（開くたびに配り直して山札だけが減らないように。復習の勝負は続けない）
+  const resume = round && !round.review && !$('roundArea').classList.contains('ended');
   roundReview = null;
   showView('round');
-  nextRound();
+  if(!resume){ nextRound(); return; }
+  $('roundView').querySelector('.mode-badge').textContent = t('mRound');
+  renderRoundStats(); renderRoundBoard();
+  if(!roundBusy) showStage();   // 配っている途中・答えた直後の合図の途中なら、そのまま進む
 }
 function nextRound(){
   $('resultModal').classList.remove('show');
@@ -1966,7 +1971,7 @@ function nextRound(){
     // 配る順：プレイヤー、バンカー、プレイヤー、バンカー
     p = [draw()]; b = [draw()]; p.push(draw()); b.push(draw());
   }
-  round = { p, b, stage:'ptotal', answers: [], draw, target, fixedP3, shownP: false, shownB: false,
+  round = { p, b, stage:'ptotal', answers: [], draw, target, fixedP3, shownP: false, shownB: false, review: !!roundReview,
     targetStage: target ? (target.question.cat === 'banker' ? 'banker' : 'player') : null };
   $('roundView').querySelector('.mode-badge').textContent = t(roundReview ? 'mReviewRound' : 'mRound');
   $('roundArea').classList.remove('ended');
