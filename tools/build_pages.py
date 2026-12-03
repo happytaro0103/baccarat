@@ -2,7 +2,8 @@
 """解説ガイドのページを生成する（本文はデータ、ページの枠はここで組み立てる）。
 
 ブラックジャック基本戦略トレーナーの tools/build_pages.py の仕組みを写して作り替えたもの。
-今は日本語と英語（en/）。言語を足すときは LANG・ORDER と content_<言語>.py を足す。
+6言語（日本語・en/・zh-hans/・zh-hant/・ko/・es/）。簡体字は繁体字（content_zh.py）を変換して作る。
+変換表はトレーナー（index.html）の T2S_PAIRS・T2S_PHRASES をそのまま読む（対応表を1か所にするため）。
 
 使い方: python3 tools/build_pages.py
 """
@@ -18,6 +19,9 @@ REPO = os.path.dirname(NS)
 sys.path.insert(0, NS)
 import content_ja  # noqa: E402
 import content_en  # noqa: E402
+import content_es  # noqa: E402
+import content_ko  # noqa: E402
+import content_zh  # noqa: E402
 
 BASE = "https://happytaro0103.github.io/baccarat-trainer/"
 CSS_VER = "4"          # guide.css を変えたら上げる（古い見た目が残らないように）
@@ -32,11 +36,34 @@ HOWTO = "how-to-use.html"
 # プライバシーポリシー・お問い合わせは、親ページの全アプリ共通のページ（日本語は一番上、ほかの言語は en/ などの下）。文面は親ページの tools/legal_content.py
 SITE = "https://happytaro0103.github.io/"
 # ヘッダーの「ゲーム学習トレーナー / バカラ」（親ページの名前と、このアプリの短い名前。ブラックジャック版と同じ形）
-PARENT = {"ja": "ゲーム学習トレーナー", "en": "Game Learning Trainer"}
-APP = {"ja": "バカラ", "en": "Baccarat"}
-ORDER = ["ja", "en"]   # 解説ページのある言語（言語の選択の並びはブラックジャック版と同じ順）
-# トレーナーは6言語（解説ページがまだない言語は、英語の解説ページを開く）
-TRAINER_LANGS = ["ja", "en", "zh-Hans", "zh-Hant", "ko", "es"]
+PARENT = {l: ("ゲーム学習トレーナー" if l == "ja" else "Game Learning Trainer") for l in ("ja", "en", "zh-Hans", "zh-Hant", "ko", "es")}
+APP = {"ja": "バカラ", "en": "Baccarat", "zh-Hant": "百家樂", "zh-Hans": "百家乐", "ko": "바카라", "es": "Baccarat"}
+ORDER = ["ja", "en", "zh-Hans", "zh-Hant", "ko", "es"]   # 解説ページのある言語（言語の選択の並びはブラックジャック版と同じ順）
+TRAINER_LANGS = ORDER   # トレーナーの言語（sitemap の ?lang=…）
+
+
+# ---- 繁体字 → 簡体字（トレーナーの対応表を読む） ----
+def _load_t2s():
+    src = open(os.path.join(REPO, "index.html"), encoding="utf-8").read()
+    pairs = re.search(r"const T2S_PAIRS = '([^']*)'", src).group(1)
+    phrases = json.loads(re.search(r"const T2S_PHRASES = (\[.*?\]);", src).group(1))
+    return {pairs[i]: pairs[i + 1] for i in range(0, len(pairs), 2)}, phrases
+
+
+T2S, T2S_PHRASES = _load_t2s()
+
+
+def to_hans(v):
+    if isinstance(v, dict):
+        return {k: to_hans(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [to_hans(x) for x in v]
+    if not isinstance(v, str):
+        return v
+    r = "".join(T2S.get(ch, ch) for ch in v)
+    for a, b in T2S_PHRASES:
+        r = r.replace(a, b)
+    return r
 LANG = {
     "ja": {
         "dir": "", "site": "バカラ トレーナー", "short": "バカラ トレーナー", "locale": "ja_JP",
@@ -54,8 +81,35 @@ LANG = {
         "disc": "This site is for learning the rules and odds of baccarat. It does not encourage gambling with real money. Every bet has a house edge, so the longer you play, the more you lose on average.",
         "name": "English",
     },
+    "zh-Hant": {
+        "dir": "zh-hant/", "site": "百家樂訓練器", "short": "百家樂訓練器", "locale": "zh_TW",
+        "menu": "選單", "toc": "目錄", "guide": "解說指南", "next": "下一篇",
+        "finish": "用訓練器練習吧", "index": "解說指南目錄", "order": "依序閱讀", "list": "一覽", "more": "深入學習",
+        "howto": "使用方法", "privacy": "隱私權政策", "contact": "聯絡我們", "toguide": "前往解說指南",
+        "disc": "本網站用於學習百家樂的規則與機率，不鼓勵以真錢賭博。每種下注都有莊家優勢，玩得越久，平均損失越多。",
+        "name": "繁體中文",
+    },
+    "ko": {
+        "dir": "ko/", "site": "바카라 트레이너", "short": "바카라 트레이너", "locale": "ko_KR",
+        "menu": "메뉴", "toc": "목차", "guide": "해설 가이드", "next": "다음에 읽기",
+        "finish": "트레이너로 연습해 보세요", "index": "해설 가이드 목차", "order": "순서대로 읽기", "list": "한눈에 보기", "more": "더 배우기",
+        "howto": "사용 방법", "privacy": "개인정보 처리방침", "contact": "문의", "toguide": "해설 가이드로",
+        "disc": "이 사이트는 바카라의 규칙과 확률을 배우기 위한 곳입니다. 실제 돈을 건 도박을 권하지 않습니다. 모든 베팅에는 하우스 엣지가 있어, 오래 할수록 평균적으로 더 많이 잃습니다.",
+        "name": "한국어",
+    },
+    "es": {
+        "dir": "es/", "site": "Entrenador de baccarat", "short": "Entrenador de baccarat", "locale": "es_ES",
+        "menu": "Menú", "toc": "Índice", "guide": "Guía", "next": "Siguiente lectura",
+        "finish": "Practica con el entrenador", "index": "Índice de la guía", "order": "Lee en orden", "list": "De un vistazo", "more": "Aprende más",
+        "howto": "Cómo usar", "privacy": "Política de privacidad", "contact": "Contacto", "toguide": "Ir a la guía",
+        "disc": "Este sitio sirve para aprender las reglas y las probabilidades del baccarat. No fomenta apostar dinero real. Toda apuesta tiene ventaja de la casa, así que cuanto más juegas, más pierdes en promedio.",
+        "name": "Español",
+    },
 }
-CONTENT = {"ja": content_ja.PAGES, "en": content_en.PAGES}
+LANG["zh-Hans"] = to_hans(LANG["zh-Hant"])
+LANG["zh-Hans"].update(dir="zh-hans/", locale="zh_CN", name="简体中文")
+CONTENT = {"ja": content_ja.PAGES, "en": content_en.PAGES, "zh-Hant": content_zh.PAGES, "ko": content_ko.PAGES, "es": content_es.PAGES}
+CONTENT["zh-Hans"] = to_hans(content_zh.PAGES)
 for _l in ORDER:
     assert set(CONTENT[_l]) == set(CONTENT["ja"]), (_l, set(CONTENT[_l]) ^ set(CONTENT["ja"]))
 
@@ -110,14 +164,15 @@ def chart_table(lang):
     expect = re.findall(r"'([DS]{10})',?\s*// \d", js)
     assert [r[:10] for r in rows] == expect, "3枚目のルール表がトレーナーの判定と合わない"
     T = CONTENT[lang]["_chart"]
+    dm, sm = T.get("dmark", "D"), T.get("smark", "S")   # 表の記号（トレーナーの表と同じ。中国語は 補／停、スペイン語は P／S）
     head = f'<tr><th class="bs-corner">{T["corner"]}</th>' + "".join(f'<th scope="col">{c if c is not None else T["none"]}</th>' for c in cols) + "</tr>"
     body = ""
     for b, r in enumerate(rows):
-        cells = "".join(f'<td class="{"act-hit" if ch == "D" else "act-stand"}">{"D" if ch == "D" else "S"}'
+        cells = "".join(f'<td class="{"act-hit" if ch == "D" else "act-stand"}">{dm if ch == "D" else sm}'
                         f'<span class="bs-sr">{T["draw"] if ch == "D" else T["stand"]}</span></td>' for ch in r)
         body += f'<tr><th scope="row">{b}</th>{cells}</tr>'
-    return (f'<ul class="bs-legend"><li><span class="bs-sw act-hit">D</span>{T["draw_l"]}</li>'
-            f'<li><span class="bs-sw act-stand">S</span>{T["stand_l"]}</li></ul>'
+    return (f'<ul class="bs-legend"><li><span class="bs-sw act-hit">{dm}</span>{T["draw_l"]}</li>'
+            f'<li><span class="bs-sw act-stand">{sm}</span>{T["stand_l"]}</li></ul>'
             f'<p class="bs-note">{T["axis"]}</p>'
             f'<div class="bs-wrap"><table class="bs-chart"><caption>{T["caption"]}</caption><thead>{head}</thead><tbody>{body}</tbody></table></div>')
 
@@ -205,13 +260,13 @@ def page(lang, fn):
     alts = "\n".join(f'<link rel="alternate" hreflang="{l}" href="{BASE + LANG[l]["dir"] + fn}">' for l in ORDER)
     alts += f'\n<link rel="alternate" hreflang="x-default" href="{BASE + fn}">'
     # 保存済みの言語（バカラ版、なければブラックジャック版）→ なければ端末の言語で、その言語のページへ移る（ブラックジャック版と同じ）。
-    # 解説ページがまだない言語は英語のページへ。検索ロボットは移動させない
+    # 解説ページがない言語は英語のページへ。検索ロボットは移動させない
     relmap = json.dumps({l: rel(lang, l, fn) for l in ORDER})
     redirect = ("<script>(function(){try{var M=" + relmap + ",P='" + lang + "';"
                 "var w=localStorage.getItem('bacLang')||localStorage.getItem('bjLang');"
                 "if(!w){if(/bot|crawl|spider|slurp|mediapartners|google-inspectiontool|lighthouse/i.test(navigator.userAgent))return;"
                 "var n=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase();"
-                "w=n.indexOf('ja')===0?'ja':'en';}"
+                "w=n.indexOf('ja')===0?'ja':n.indexOf('es')===0?'es':n.indexOf('ko')===0?'ko':n.indexOf('zh')===0?(/hant|tw|hk|mo/.test(n)?'zh-Hant':'zh-Hans'):'en';}"
                 "if(!M[w])w='en';"
                 "if(w!==P)location.replace(M[w]);}catch(e){}})();</script>")
     badge = L["howto"] if fn == HOWTO else L["guide"]
