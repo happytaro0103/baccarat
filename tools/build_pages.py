@@ -18,7 +18,7 @@ sys.path.insert(0, NS)
 import content_ja  # noqa: E402
 
 BASE = "https://happytaro0103.github.io/baccarat-trainer/"
-CSS_VER = "2"          # guide.css を変えたら上げる（古い見た目が残らないように）
+CSS_VER = "3"          # guide.css を変えたら上げる（古い見た目が残らないように）
 NOINDEX = True         # 公開の準備ができるまで、検索に載せない（外す時期は依頼者と相談）
 
 HUB = "guide.html"     # 解説ガイドの目次
