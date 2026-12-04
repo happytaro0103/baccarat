@@ -117,10 +117,10 @@ th{ background:var(--surface-2); }
 details.series{ background:var(--surface); border-color:var(--border); }
 ol.guide-index a{ background:var(--surface); border-color:var(--border); }
 .disclaimer{ opacity:0.5; }
-footer{ background:transparent; border-top:1px solid var(--border); column-gap:14px; }
+footer{ background:transparent; border-top:1px solid var(--border); column-gap:10px; }
 footer .footer-links, .lang-picker, .lang-picker select{ font-size:calc(0.75rem * var(--ts-chrome)); }
 footer .footer-links a{ text-decoration:none; color:var(--muted); }
-footer .footer-links a:not(:first-child){ border-left-color:var(--border); padding-left:12px; margin-left:12px; }
+footer .footer-links a:not(:first-child){ border-left-color:var(--border); padding-left:8px; margin-left:8px; }   /* 項目の間 10px・区切り線の左右 8px（トレーナー・親ページ・ブラックジャック版と同じ） */
 .lang-picker{ color:var(--muted); }
 .lang-picker select{ background:var(--surface); border-color:var(--border); border-radius:8px; }
 
