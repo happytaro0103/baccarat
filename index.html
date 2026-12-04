@@ -3291,7 +3291,8 @@ function startRound(){
 function nextRound(){
   $('resultModal').classList.remove('show');
   let shuffled = false;
-  if(!shoe.length || shoeNeedsShuffle()){ newShoe(); shuffled = shoe.length > 0 && roundStats.rounds > 0; }
+  // 「混ぜ直しました」は、使っていた山札が残り4分の1を切って混ぜ直したときだけ出す（ページを開き直して新しい山札を作ったときは出さない。実戦練習と同じ）
+  if(!shoe.length || shoeNeedsShuffle()){ shuffled = shoe.length > 0; newShoe(); }
   let target = null, fixedP3 = null;
   if(roundReview){
     // 復習（通し）：一覧の次の問題。もう一覧にないもの（定着して外れたもの）は飛ばす
