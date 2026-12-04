@@ -277,7 +277,7 @@
   /* 裏向きのカード（ブラックジャック版の伏せ札と同じ：緑のしま模様に白い縁） */
   .card.back{background:repeating-linear-gradient(45deg,#1f6d53 0,#1f6d53 6px,#185a43 6px,#185a43 12px);border:4px solid #f7f4ec;padding:0}
   /* 表に返すとき：横に縮めて、表の絵に替えて広げる（くるっと裏返る見え方） */
-  /* 実戦練習（自動・めくるの両方）：新しく置いたカードが右上から薄く現れて定位置に止まる（ブラックジャック版と同じ動き）。
+  /* 実戦練習（自動・めくるの両方）と判断練習：新しく置いたカードが右上から薄く現れて定位置に止まる（ブラックジャック版と同じ動き）。
      3枚目は0.4秒（表にするまでの0.45秒に収まる）。最初の4枚は0.22秒おきに置くので、次が出る前に止まる0.2秒。視差効果を減らす設定でも止めない */
   .card.dealt{animation:dealIn .4s ease-out both}
   .card.dealt.dealt-fast{animation-duration:.2s}
@@ -3144,6 +3144,23 @@ function renderRoundHands(slot){
   };
   show('rPlayerCards', 'rPlayerTotal', round.p, slot === 'player');
   show('rBankerCards', 'rBankerTotal', round.b, slot === 'banker');
+  // 新しく置いたカードだけを動かす（実戦練習と同じ動き）。最初の4枚は P・B・P・B の順に LIVE_PLACE おき（0.2秒の動き）、3枚目は答えた直後に0.4秒。
+  // ずらしは animation-delay なので、答えのボタンは最初から押せる。動いている途中で描き直したとき（次の問いを出したときなど）は、
+  // round.anim に覚えた始まりの時刻から続きを動かす（止まったカード・言語の切り替え・続きの表示では動かさない）
+  if(!round.anim) round.anim = new Map();
+  const now = performance.now();
+  [['rPlayerCards', round.p, 0], ['rBankerCards', round.b, 1]].forEach(([id, cards, k]) => {
+    const els = $(id).querySelectorAll('.card');
+    cards.forEach((c, i) => {
+      if(!round.anim.has(c)) round.anim.set(c, i < 2 ? { start: now + (i * 2 + k) * LIVE_PLACE, dur: 200 } : { start: now, dur: 400 });
+      const a = round.anim.get(c), el = els[i];
+      if(!el || now >= a.start + a.dur) return;
+      el.classList.add('dealt'); if(a.dur === 200) el.classList.add('dealt-fast');
+      el.style.animationDelay = (a.start - now) + 'ms';
+      // 止まったら外す（付けたままだと、メニューから戻って画面を出し直したときに、もう一度動いてしまう）
+      el.addEventListener('animationend', () => { el.classList.remove('dealt', 'dealt-fast'); el.style.animationDelay = ''; }, { once: true });
+    });
+  });
   // 点数は、その手の点数を答えるまで出さない（出ていると答えになるため）。場所は残してカードを動かさない
   // 点数を聞いている側は「?点」（どちらを聞かれているか分かるように）
   [['rPlayerTotal', round.p, round.shownP, 'ptotal'], ['rBankerTotal', round.b, round.shownB, 'btotal']].forEach(([id, cards, shown, st]) => {
