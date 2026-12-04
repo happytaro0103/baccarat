@@ -328,8 +328,6 @@
   /* 復習の始め方を選ぶボタン（メニューと同じ並び：大きいボタン1つ＋小さいボタン2つ、その下に［メニュー］） */
   .rv-foot .menu-buttons{margin-bottom:10px}
   .rv-foot .menu-btn:disabled{opacity:0.35;cursor:default}
-  .rv-foot .rv-menu-row{display:flex;justify-content:center}
-  .rv-foot .rv-menu-row .btn-menu{width:100%;min-height:44px;font-weight:600}   /* ブラックジャック版の「今日の復習はありません」の［メニュー］と同じ形（横幅いっぱい・44px・枠だけ） */
   @media (orientation:landscape) and (max-height:520px){ .rv-foot .menu-buttons{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin-bottom:8px} .rv-foot .menu-row{display:contents} .rv-foot .menu-btn{padding:8px 6px} }   /* 横画面は3つを1行に並べ、上の数が隠れないようにする */
   .rv-foot .btn-row .next-btn{flex:1}
   .rv-foot .rv-alt{background:transparent;border:1px solid var(--btn-strong-line)}
@@ -511,6 +509,7 @@
   @media (orientation:portrait) and (max-height:500px){ .tut-board-wrap .board{--bd:14px;gap:2px} .tut-board-wrap .board i{font-size:0.55rem} .tut-board-wrap{gap:4px} }
   .tut-pop{position:fixed;inset:0;z-index:30;display:none;align-items:flex-end;justify-content:center;padding:0 12px calc(env(safe-area-inset-bottom) + 12px);background:transparent}
   .tut-pop.show{display:flex}
+  #revPop.show{background:rgba(0,0,0,0.45)}   /* 復習の小窓は後ろを暗くする（ブラックジャック版と同じ。入門の小窓は暗くしない） */
   .tut-pop-box{width:100%;max-width:440px;background:var(--sheet);border:1px solid rgba(143,214,180,0.55);border-radius:20px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,0.5)}
   .tut-pop-badge{display:inline-block;font-size:0.75rem;font-weight:bold;background:var(--link);color:#0a3d2e;border-radius:999px;padding:2px 9px}
   .tut-pop-title{font-size:1rem;font-weight:bold;margin:8px 0 4px}
@@ -574,7 +573,6 @@
     .btn-row > .next-btn{min-height:42px;padding:8px 14px;white-space:nowrap}
     .btn-row > .btn-menu{min-height:42px;padding:0 14px}
     #roundArea.ended #roundEnd > .btn-menu{min-height:42px}
-    .rv-foot .rv-menu-row .btn-menu{width:fit-content;min-width:min(280px,100%);min-height:36px;padding:0 20px;white-space:nowrap}
     .close-btn{display:block;width:fit-content;min-width:min(280px,100%);max-width:100%;margin:0 auto;min-height:42px;padding:8px 20px;white-space:nowrap}
   }
 </style>
@@ -927,6 +925,14 @@
 </div>
 
 <!-- 入門の案内：アプリを開いたときだけ出す。画面全体の受け皿は透明（背景を暗くしない）で、外を押したら閉じるだけ -->
+<!-- 今日の復習がないときに［復習］を押したら出す小窓（ブラックジャック版と同じ。入門の小窓と同じ形） -->
+<div class="tut-pop" id="revPop" role="dialog" aria-modal="false" aria-labelledby="revPopTitle">
+  <div class="tut-pop-box">
+    <div class="tut-pop-title" id="revPopTitle"></div>
+    <p class="tut-pop-text" id="revPopText"></p>
+    <div class="btn-row"><button type="button" class="btn-menu" id="revPopClose" data-i18n="close">閉じる</button><button type="button" class="next-btn" id="revPopPlay" data-i18n="rvStartRound">判断練習を始める</button></div>
+  </div>
+</div>
 <div class="tut-pop" id="tutPop" role="dialog" aria-modal="false" aria-labelledby="tutPopTitle">
   <div class="tut-pop-box">
     <div class="tut-pop-badge" id="tutPopBadge"></div>
@@ -1000,6 +1006,7 @@ const I18N = {
     reviewNoneToday: '今日の復習はありません。次の確認日になると、ここに問題が出てきます（確認待ち {n}問）。',
     reviewNone: '復習待ちの問題はありません。',
     reviewAuto: '間違えた問題はここに自動的に追加されます。',
+    reviewSubPending: ' ／ 確認待ち {n}問', revPopTitle: '今日の復習はありません', revPopPending: '日をあけて確認する問題は、次の確認日にここに出てきます（確認待ち {n}問）。', revPopAuto: '判断練習で間違えた問題は、自動で復習に追加されます。',
     reviewAgain: 'もう一度復習する', backReview: '復習の一覧へ',
     mChart: '3枚目のルール表', mChartSub: 'ドローかスタンドかの一覧',
     mTut: '入門', tutLink: 'バカラ入門', backList: '一覧',
@@ -1132,6 +1139,7 @@ const I18N = {
     reviewNoneToday: 'Nothing to review today. Questions appear here when their next check day comes ({n} waiting).',
     reviewNone: 'No questions waiting for review.',
     reviewAuto: 'Questions you miss are added here automatically.',
+    reviewSubPending: ' / {n} waiting', revPopTitle: 'Nothing to review today', revPopPending: 'Questions waiting for a later check appear here on their date ({n} waiting). ', revPopAuto: 'Questions you miss in the decision drill are added to Review automatically.',
     reviewAgain: 'Review again', backReview: 'Back to review',
     mChart: 'Third-card chart', mChartSub: 'Draw or stand at a glance',
     mTut: 'Basics', tutLink: 'Baccarat basics', backList: 'Lessons',
@@ -1541,6 +1549,7 @@ function showView(name){
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === name + 'View'));
   $('resultModal').classList.remove('show');
   if($('settingsModal').classList.contains('show')) closeSettingsSheet();
+  if(name !== 'menu') $('revPop').classList.remove('show');
   if(name === 'menu') renderMenu();
   const nv = $(name + 'View'); if(nv) nv.classList.remove('is-scrolled', 'top-stuck');
   requestAnimationFrame(fitCards);
@@ -1554,7 +1563,7 @@ function renderMenu(){
   $('menuScoreRate').textContent = pct(kindStats.score.correct, kindStats.score.total);
   $('menuDrawRate').textContent = pct(kindStats.draw.correct, kindStats.draw.total);
   $('menuStatToday').textContent = todayCount();
-  $('btnReviewSub').textContent = t('reviewSub', { n: todayCount() });
+  $('btnReviewSub').textContent = t('reviewSub', { n: todayCount() }) + (longPendingCount() > 0 ? t('reviewSubPending', { n: longPendingCount() }) : '');   // 確認待ちもあれば並べる（ブラックジャック版と同じ）
 }
 function renderStats(){
   $('statTotal').textContent = statTotal;
@@ -1775,6 +1784,7 @@ function refreshLang(){
   if(currentView === 'chart'){ chartTexts(); renderChart(); }
   if($('resultModal').classList.contains('show') && lastResultRender) lastResultRender();
   if($('tutPop').classList.contains('show')) showTutPop();
+  if($('revPop').classList.contains('show')) renderRevPop();
   requestAnimationFrame(() => { fitCards(); lockChartInfo(); });
 }
 
@@ -2128,6 +2138,7 @@ I18N.es = {
   "reviewNoneToday": "Hoy no hay nada que repasar. Las preguntas aparecen aquí cuando llega su día de repaso ({n} en espera).",
   "reviewNone": "No hay preguntas esperando repaso.",
   "reviewAuto": "Las preguntas que falles se añaden aquí automáticamente.",
+  "reviewSubPending": " / {n} en espera", "revPopTitle": "Hoy no hay nada que repasar", "revPopPending": "Las preguntas en espera aparecen aquí en su día de repaso ({n} en espera). ", "revPopAuto": "Las preguntas que falles en la práctica de jugadas se añaden al repaso automáticamente.",
   "reviewAgain": "Repasar otra vez",
   "backReview": "Volver al repaso",
   "mChart": "Tabla de la tercera carta",
@@ -2424,6 +2435,7 @@ I18N['zh-Hant'] = {
   "reviewNoneToday": "今天沒有要複習的題目。到了下次複習日，題目就會出現在這裡（等待中{n}題）。",
   "reviewNone": "沒有等待複習的題目。",
   "reviewAuto": "答錯的題目會自動加入這裡。",
+  "reviewSubPending": " ／ 等待中 {n} 題", "revPopTitle": "今天沒有要複習的題目", "revPopPending": "隔幾天再確認的題目，會在下次複習日出現在這裡（等待中{n}題）。", "revPopAuto": "在判斷練習答錯的題目，會自動加入複習。",
   "reviewAgain": "再複習一次",
   "backReview": "回到複習",
   "mChart": "第三張牌規則表",
@@ -2720,6 +2732,7 @@ I18N.ko = {
   "reviewNoneToday": "오늘 복습할 문제가 없습니다. 다음 복습일이 되면 여기에 나옵니다(대기 중 {n}문제).",
   "reviewNone": "복습을 기다리는 문제가 없습니다.",
   "reviewAuto": "틀린 문제는 여기에 자동으로 추가됩니다.",
+  "reviewSubPending": " / 대기 중 {n}문제", "revPopTitle": "오늘 복습할 문제가 없습니다", "revPopPending": "며칠 뒤에 확인할 문제는 다음 복습일에 여기에 나옵니다(대기 중 {n}문제). ", "revPopAuto": "판단 연습에서 틀린 문제는 자동으로 복습에 추가됩니다.",
   "reviewAgain": "다시 복습",
   "backReview": "복습으로 돌아가기",
   "mChart": "세 번째 카드 규칙표",
@@ -3491,9 +3504,9 @@ function renderReview(){
     const ns = items.filter(it => isScore(it.question)).length;
     note.textContent = (rvMsg ? rvMsg + ' ' : '') + t('rvChoose');
     const btn = (k, cls, name, sub, cnt) => '<button type="button" class="menu-btn' + cls + '" data-rv="' + k + '"' + (cnt ? '' : ' disabled') + '><span>' + t(name) + '</span><span class="menu-btn-sub">' + t(sub, { n: cnt }) + '</span></button>';
+    // 下に［メニュー］は置かない（左上の「‹ メニュー」と同じになるため）
     $('rvFoot').innerHTML = '<div class="menu-buttons">' + btn('round', '', 'rvRoundBtn', 'rvRoundSub', n)
-      + '<div class="menu-row">' + btn('score', ' secondary', 'rvScoreBtn', 'rvScoreSub', ns) + btn('third', ' secondary', 'rvThirdBtn', 'rvThirdSub', n - ns) + '</div></div>'
-      + '<div class="rv-menu-row"><button type="button" class="btn-menu" data-rv="menu">' + t('menu') + '</button></div>';
+      + '<div class="menu-row">' + btn('score', ' secondary', 'rvScoreBtn', 'rvScoreSub', ns) + btn('third', ' secondary', 'rvThirdBtn', 'rvThirdSub', n - ns) + '</div></div>';
     return;
   }
   note.textContent = (rvMsg ? rvMsg + ' ' : '') + t('rvDoneToday') + ' ' + t('rvEmptyNote');
@@ -3891,7 +3904,20 @@ function deleteRecords(){
 
 // ---------- 操作 ----------
 // 3枚目の練習・点数の練習は単品では出さず、復習の「点数だけ」「3枚目だけ」からだけ使う
-$('btnGoReview').addEventListener('click', () => openReview());   // まず解き直し方を選ぶ画面
+// 今日の分があれば解き直し方を選ぶ画面。なければメニューの上に小窓を出す（ブラックジャック版と同じ）
+$('btnGoReview').addEventListener('click', () => {
+  if(todayCount() === 0){ hideTutPop(); renderRevPop(); $('revPop').classList.add('show'); return; }
+  openReview();
+});
+function renderRevPop(){
+  $('revPopTitle').textContent = t('revPopTitle');
+  const n = longPendingCount();
+  $('revPopText').textContent = (n > 0 ? t('revPopPending', { n }) : '') + t('revPopAuto');
+}
+const hideRevPop = () => $('revPop').classList.remove('show');
+$('revPopClose').addEventListener('click', hideRevPop);
+$('revPop').addEventListener('click', e => { if(!e.target.closest('.tut-pop-box')) hideRevPop(); });   // 外を押したら閉じるだけ
+$('revPopPlay').addEventListener('click', () => { hideRevPop(); startRound(); });
 $('btnGoChart').addEventListener('click', openChart);
 $('btnGoRound').addEventListener('click', startRound);
 $('btnGoLive').addEventListener('click', startLive);
