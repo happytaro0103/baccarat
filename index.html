@@ -1406,7 +1406,7 @@ function applyStateObject(s){
   return true;
 }
 function buildStateObject(){
-  return { app:'baccarat-trainer', v:1, statTotal, statCorrect, currentStreak, bestStreak, questionCounter, categoryStats, cellStats, reviewQueue, showTotals, cardMotion, roundStats, kindStats, liveStats, liveFlipMode, tutorial: tutState };
+  return { app:'baccarat', v:1, statTotal, statCorrect, currentStreak, bestStreak, questionCounter, categoryStats, cellStats, reviewQueue, showTotals, cardMotion, roundStats, kindStats, liveStats, liveFlipMode, tutorial: tutState };
 }
 
 function loadState(){
@@ -4016,7 +4016,7 @@ function closeSettingsSheet(){
 function exportProgress(){
   const blob = new Blob([JSON.stringify(buildStateObject(), null, 2)], { type:'application/json' });
   const url = URL.createObjectURL(blob), a = document.createElement('a');
-  a.href = url; a.download = 'baccarat-trainer-progress-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.href = url; a.download = 'baccarat-progress-' + new Date().toISOString().slice(0, 10) + '.json';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -4025,7 +4025,8 @@ function importProgress(file){
   reader.onload = () => {
     let s = null;
     try{ s = JSON.parse(reader.result); }catch(e){}
-    if(!s || s.app !== 'baccarat-trainer'){ alert(t('importBad')); return; }
+    // 印は今の 'baccarat' と、名前を変える前に書き出したファイルの 'baccarat-trainer' のどちらも読む（ブラックジャック版のファイルは断る）
+    if(!s || (s.app !== 'baccarat' && s.app !== 'baccarat-trainer')){ alert(t('importBad')); return; }
     if(!confirm(t('importConfirm'))) return;
     applyStateObject(s); saveState(); location.reload();
   };
