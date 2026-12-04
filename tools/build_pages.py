@@ -33,7 +33,7 @@ HUB = "guide.html"     # 解説ガイドの目次
 ARTICLES = ["rules.html", "points.html", "third-card.html", "house-edge.html", "variants.html"]
 EXTRA = ["myths.html", "glossary.html", "chemin-de-fer.html"]   # さらに学ぶ（目次の下の一覧。左上は「目次」）
 HOWTO = "how-to-use.html"
-# プライバシーポリシー・お問い合わせは、親ページの全アプリ共通のページ（日本語は一番上、ほかの言語は en/ などの下）。文面は親ページの tools/legal_content.py
+# 規約・プライバシー・お問い合わせは、親ページの全アプリ共通のページ（日本語は一番上、ほかの言語は en/ などの下）。文面は親ページの tools/legal_content.py
 SITE = "https://happytaro0103.github.io/"
 # ヘッダーの「ゲーム学習トレーナー / バカラ」（親ページの名前と、このアプリの短い名前。ブラックジャック版と同じ形）
 PARENT = {l: ("ゲーム学習トレーナー" if l == "ja" else "Game Learning Trainer") for l in ("ja", "en", "zh-Hans", "zh-Hant", "ko", "es")}
@@ -69,7 +69,7 @@ LANG = {
         "dir": "", "site": "バカラ トレーナー", "short": "バカラ トレーナー", "locale": "ja_JP",
         "menu": "メニュー", "toc": "目次", "guide": "解説ガイド", "next": "次に読む",
         "finish": "トレーナーで練習しましょう", "index": "解説ガイドの目次", "order": "順番に読む", "list": "一覧で見る", "more": "さらに学ぶ",
-        "howto": "使い方", "privacy": "プライバシーポリシー", "contact": "お問い合わせ", "toguide": "解説ガイドへ",
+        "howto": "使い方", "privacy": "規約・プライバシー", "contact": "お問い合わせ", "toguide": "解説ガイドへ",
         "disc": "当サイトは、バカラのルールと確率を学ぶための学習サイトです。実際の金銭を賭けるギャンブルを勧めるものではありません。どの賭け方にも控除率があり、続けるほど損をする仕組みです。",
         "name": "日本語",
     },
@@ -77,7 +77,7 @@ LANG = {
         "dir": "en/", "site": "Baccarat Trainer", "short": "Baccarat Trainer", "locale": "en_US",
         "menu": "Menu", "toc": "Contents", "guide": "Guide", "next": "Read next",
         "finish": "Practice with the trainer", "index": "Guide contents", "order": "Read in order", "list": "At a glance", "more": "Learn more",
-        "howto": "How to use", "privacy": "Privacy policy", "contact": "Contact", "toguide": "Go to the guide",
+        "howto": "How to use", "privacy": "Terms & Privacy", "contact": "Contact", "toguide": "Go to the guide",
         "disc": "This site is for learning the rules and odds of baccarat. It does not encourage gambling with real money. Every bet has a house edge, so the longer you play, the more you lose on average.",
         "name": "English",
     },
@@ -85,7 +85,7 @@ LANG = {
         "dir": "zh-hant/", "site": "百家樂訓練器", "short": "百家樂訓練器", "locale": "zh_TW",
         "menu": "選單", "toc": "目錄", "guide": "解說指南", "next": "下一篇",
         "finish": "用訓練器練習吧", "index": "解說指南目錄", "order": "依序閱讀", "list": "一覽", "more": "深入學習",
-        "howto": "使用方法", "privacy": "隱私權政策", "contact": "聯絡我們", "toguide": "前往解說指南",
+        "howto": "使用方法", "privacy": "條款與隱私", "contact": "聯絡我們", "toguide": "前往解說指南",
         "disc": "本網站用於學習百家樂的規則與機率，不鼓勵以真錢賭博。每種下注都有莊家優勢，玩得越久，平均損失越多。",
         "name": "繁體中文",
     },
@@ -93,7 +93,7 @@ LANG = {
         "dir": "ko/", "site": "바카라 트레이너", "short": "바카라 트레이너", "locale": "ko_KR",
         "menu": "메뉴", "toc": "목차", "guide": "해설 가이드", "next": "다음에 읽기",
         "finish": "트레이너로 연습해 보세요", "index": "해설 가이드 목차", "order": "순서대로 읽기", "list": "한눈에 보기", "more": "더 배우기",
-        "howto": "사용 방법", "privacy": "개인정보 처리방침", "contact": "문의", "toguide": "해설 가이드로",
+        "howto": "사용 방법", "privacy": "약관·개인정보", "contact": "문의", "toguide": "해설 가이드로",
         "disc": "이 사이트는 바카라의 규칙과 확률을 배우기 위한 곳입니다. 실제 돈을 건 도박을 권하지 않습니다. 모든 베팅에는 하우스 엣지가 있어, 오래 할수록 평균적으로 더 많이 잃습니다.",
         "name": "한국어",
     },
@@ -101,7 +101,7 @@ LANG = {
         "dir": "es/", "site": "Entrenador de baccarat", "short": "Entrenador de baccarat", "locale": "es_ES",
         "menu": "Menú", "toc": "Índice", "guide": "Guía", "next": "Siguiente lectura",
         "finish": "Practica con el entrenador", "index": "Índice de la guía", "order": "Lee en orden", "list": "De un vistazo", "more": "Aprende más",
-        "howto": "Cómo usar", "privacy": "Política de privacidad", "contact": "Contacto", "toguide": "Ir a la guía",
+        "howto": "Cómo usar", "privacy": "Términos y privacidad", "contact": "Contacto", "toguide": "Ir a la guía",
         "disc": "Este sitio sirve para aprender las reglas y las probabilidades del baccarat. No fomenta apostar dinero real. Toda apuesta tiene ventaja de la casa, así que cuanto más juegas, más pierdes en promedio.",
         "name": "Español",
     },
@@ -252,8 +252,8 @@ def page(lang, fn):
     elif fn == HUB:
         graph.append({"@type": "CollectionPage", "name": title, "description": desc, "inLanguage": lang, "url": url})
     ld = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
-    # フッター：プライバシーポリシー・お問い合わせ（親ページの共通のページ。灰色・矢印なし）
-    footer = "".join(f'<a href="{SITE}{L["dir"]}{f}">{L[k]}</a>' for f, k in (("privacy-policy.html", "privacy"), ("contact.html", "contact")))
+    # フッター：規約・プライバシー・お問い合わせ（親ページの共通のページ。灰色・矢印なし）
+    footer = "".join(f'<a href="{SITE}{L["dir"]}{f}">{L[k]}</a>' for f, k in (("terms.html", "privacy"), ("contact.html", "contact")))
     # 言語の選択（ブラックジャック版と同じ。選ぶと言語を覚えて、その言語の同じページへ）
     options = "".join(f'<option value="{l}" lang="{l}" data-href="{rel(lang, l, fn)}"{" selected" if l == lang else ""}>{LANG[l]["name"]}</option>' for l in ORDER)
     # 他の言語版（検索エンジン向け）
