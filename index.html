@@ -1815,7 +1815,7 @@ function refreshLang(){
   }
   if(currentView === 'live' && live){
     paintLiveTexts(); renderLiveStats(); renderLiveBoard();
-    [['lvPTotal', live.p], ['lvBTotal', live.b]].forEach(([id, cards]) => { const el = $(id); if(!el.classList.contains('is-empty')) el.textContent = t('points', { n: B.handTotal(ranksOf(cards)) }); });
+    [['lvPTotal', live.p, 'p'], ['lvBTotal', live.b, 'b']].forEach(([id, cards, x]) => { const el = $(id), hid = (live.hidden && live.hidden[x]) || []; if(!el.classList.contains('is-empty')) el.textContent = t('points', { n: B.handTotal(ranksOf(cards.filter((c, i) => !hid[i]))) }); });
   }
   if(currentView === 'tut'){
     if(tut.mode === 'quiz'){
@@ -3720,9 +3720,11 @@ function renderLiveHands(){
         el.addEventListener('animationend', () => el.classList.remove('dealt', 'dealt-fast'), { once: true }); });
     }
     r.dataset.n = Math.max(cards.length, 2);
-    // 点数はその手のカードが全部表になってから。配る前も点数の欄の高さを残す（高さが変わるとカードが動くため）
-    const shown = cards.length >= 2 && !hidden.some(Boolean);
-    $(totalId).textContent = shown ? t('points', { n: B.handTotal(ranksOf(cards)) }) : '\u00a0';
+    // 点数は表のカードが2枚以上あるときに、表のカードだけで数える。配る前も点数の欄の高さを残す（高さが変わるとカードが動くため）
+    // 3枚目を伏せて置いたとき（表の2枚がある）は、表の2枚の点数を出したままにする（めくる前に消えると、今の点数が分からなくなるため）
+    const open = cards.filter((c, i) => !hidden[i]);
+    const shown = open.length >= 2;
+    $(totalId).textContent = shown ? t('points', { n: B.handTotal(ranksOf(open)) }) : '\u00a0';
     $(totalId).classList.toggle('is-empty', !shown);
   };
   let side = 'p'; show('lvPCards', 'lvPTotal', live.p);
