@@ -523,10 +523,10 @@
   /* 低い画面では罫線のマスを小さくする（表と同じく、収まらないときだけ文字も小さく） */
   @media (orientation:portrait) and (max-height:700px){ .tut-board-wrap .board{--bd:19px} .tut-board-wrap .board i{font-size:0.65rem} }
   @media (orientation:portrait) and (max-height:500px){ .tut-board-wrap .board{--bd:14px;gap:2px} .tut-board-wrap .board i{font-size:0.55rem} .tut-board-wrap{gap:4px} }
-  .tut-pop{position:fixed;inset:0;z-index:30;display:none;align-items:flex-end;justify-content:center;padding:0 12px calc(env(safe-area-inset-bottom) + 12px);background:transparent}
+  .tut-pop{position:fixed;top:0;left:0;right:0;bottom:var(--foot-h,0px);z-index:30;display:none;align-items:flex-end;justify-content:center;padding:0 12px calc(env(safe-area-inset-bottom) + 12px);background:transparent}
   .tut-pop.show{display:flex}
   #revPop.show{background:rgba(0,0,0,0.45)}   /* 復習の小窓は後ろを暗くする（ブラックジャック版と同じ。入門の小窓は暗くしない） */
-  .tut-pop-box{width:100%;max-width:440px;background:var(--sheet);border:1px solid rgba(143,214,180,0.55);border-radius:20px;padding:14px 16px;box-shadow:0 0 20px rgba(0,0,0,0.35)}
+  .tut-pop-box{width:100%;max-width:440px;max-height:100%;overflow-y:auto;box-sizing:border-box;background:var(--sheet);border:1px solid rgba(143,214,180,0.55);border-radius:20px;padding:14px 16px;box-shadow:0 0 20px rgba(0,0,0,0.35)}
   .tut-pop-badge{display:inline-block;font-size:0.75rem;font-weight:bold;background:var(--link);color:#0a3d2e;border-radius:999px;padding:2px 9px}
   .tut-pop-title{font-size:1rem;font-weight:bold;margin:8px 0 4px}
   .tut-pop-text{margin:0 0 12px;font-size:calc(0.85rem * var(--ts));line-height:1.6;color:rgba(255,255,255,0.86)}
@@ -3197,8 +3197,16 @@ function showTutPop(){
   $('tutPopTitle').textContent = t('popTitle');
   $('tutPopText').textContent = resume ? t('popTextResume', { n: tutState.done.length, i: nx + 1, t: t(LESSONS[nx].t) }) : t('popTextFirst');
   $('tutPopStart').textContent = t(resume ? 'popContinue' : 'popStart');
-  $('tutPop').classList.add('show');
+  setFootH(); $('tutPop').classList.add('show');
 }
+// 自動で出る案内（入門・復習）はフッターの上までにする（規約・プライバシーなどを隠さず押せるように。ブラックジャック版 #142 と同じ）。
+// フッターの高さは画面・文字の大きさで変わるので、出す直前と画面の向き・大きさが変わったときに測る
+function setFootH(){
+  const f = document.querySelector('body > footer');
+  const h = f ? Math.max(0, Math.round(window.innerHeight - f.getBoundingClientRect().top)) : 0;
+  document.documentElement.style.setProperty('--foot-h', h + 'px');
+}
+window.addEventListener('resize', () => { if(document.querySelector('.tut-pop.show')) setFootH(); });
 function hideTutPop(){ $('tutPop').classList.remove('show'); }
 $('tutPopStart').addEventListener('click', () => { hideTutPop(); if(tutPopMode === 'resume') startLesson(tutNextIdx()); else openTutorial(); });
 $('tutPopClose').addEventListener('click', hideTutPop);   // ［あとで］：今回だけ閉じる（次に開いたときにまた出る）
@@ -4037,7 +4045,7 @@ function deleteRecords(){
 // 3枚目の練習・点数の練習は単品では出さず、復習の「点数だけ」「3枚目だけ」からだけ使う
 // 今日の分があれば解き直し方を選ぶ画面。なければメニューの上に小窓を出す（ブラックジャック版と同じ）
 $('btnGoReview').addEventListener('click', () => {
-  if(todayCount() === 0){ hideTutPop(); renderRevPop(); $('revPop').classList.add('show'); return; }
+  if(todayCount() === 0){ hideTutPop(); renderRevPop(); setFootH(); $('revPop').classList.add('show'); return; }
   openReview();
 });
 function renderRevPop(){
