@@ -25,7 +25,7 @@ import content_zh  # noqa: E402
 
 BASE = "https://happytaro0103.github.io/baccarat-trainer/"
 CSS_VER = "7"          # guide.css を変えたら上げる（古い見た目が残らないように）
-ICON_VER = "2"         # ロゴ・アイコンの画像を差し替えたら上げる（Safari などに古いロゴが残らないように）
+ICON_VER = "3"         # ロゴ・アイコンの画像を差し替えたら上げる（Safari などに古いロゴが残らないように）
 NOINDEX = False        # True にすると全ページに noindex（検索に載せない）を付ける
 
 HUB = "guide.html"     # 解説ガイドの目次
