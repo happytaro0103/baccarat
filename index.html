@@ -1623,12 +1623,17 @@ function updateCrumb(){
 (function(){
   const mo = new MutationObserver(updateCrumb);
   document.querySelectorAll('.play-header .mode-badge').forEach(b => mo.observe(b, { childList:true, characterData:true, subtree:true }));
-  // 「バカラ」を押すと、今の画面の「‹ メニュー」ボタンと同じ動きでメニューに戻る
+  // 「バカラ」を押すと、どの画面からでも1回でメニューへ戻る。各画面の「戻る」を押したのと同じ後片付けをするため、
+  // メニューに着くまで左上のボタンを順に押す（入門のレッスン中なら 一覧 → メニュー。ブラックジャック版と同じ）
   $('crumbApp').addEventListener('click', e => {
     e.preventDefault();
-    const v = document.querySelector('.view.active');
-    const bb = v && v.querySelector('.play-header .back-btn');
-    if(bb && v.id !== 'menuView') bb.click();
+    for(let i = 0; i < 4; i++){
+      const v = document.querySelector('.view.active');
+      if(!v || v.id === 'menuView') break;
+      const bb = v.querySelector('.play-header .back-btn');
+      if(!bb) break;
+      bb.click();
+    }
   });
 })();
 function pct(c, n){ return n ? Math.round(c / n * 100) + '%' : '-'; }   // まだ1問も答えていないときは「-」（0% だと全部間違えたように見えるため。ブラックジャック版と同じ）
