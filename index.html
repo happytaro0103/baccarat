@@ -3121,7 +3121,7 @@ $('tutLink').addEventListener('click', openTutorial);
 // ---------- 判断練習 ----------
 // 山札：8デッキ。残りが4分の1を切ったら、次の勝負の前に混ぜ直す
 const SHOE_DECKS = 8, SHOE_RESHUFFLE = 0.25;
-const OK_DELAY = 260, NG_DELAY = 650, DEAL_DELAY = 450;   // 正解の光・間違いの停止・1枚配る間隔（ミリ秒）
+const OK_DELAY = 260, NG_DELAY = 650, DEAL_DELAY = 450;   // 正解の光・間違いの停止・実戦練習で1枚配る間隔（ミリ秒）
 let shoe = [], roundSeq = '';   // roundSeq：判断練習の罫線（山札を混ぜ直したら新しくする）
 function newShoe(){
   shoe = []; roundSeq = '';
@@ -3285,16 +3285,28 @@ function roundAnswer(key, btn){
     setRoundMsg('round-msg ng', () => t('rWrong', { a: optLabel(info.ans), r: info.reason() }));
   }
   if(ok){ const msg = $('roundMsg'); if(msg.classList.contains('ng') || msg.textContent === t('rShuffled')) setRoundMsg('round-msg', null); }
-  setTimeout(() => advanceRound(), ok ? OK_DELAY : NG_DELAY);
+  // 正解でカードを配るときは、待たずにすぐ配る（押したボタンは OK_DELAY のあいだ光らせてから次の問いへ）。
+  // それ以外は、光（正解）・正解の表示（間違い）を見せてから進む。光っているあいだは押せないので、2回押しは起きない
+  if(ok && roundDraws()) advanceRound(OK_DELAY);
+  else setTimeout(() => advanceRound(0), ok ? OK_DELAY : NG_DELAY);
 }
-// 正しい流れで次の段階へ（選んだ答えに関係なく、ルールどおりに進める）
-function advanceRound(){
+// 今の段階の答えのあと、カードを1枚配るか（ルールどおりの流れで）
+function roundDraws(){
+  const pt = B.handTotal(ranksOf(round.p)), bt = B.handTotal(ranksOf(round.b));
+  if(round.stage === 'player') return !B.isNatural(pt) && !B.isNatural(bt) && B.playerRule(pt).draw;
+  if(round.stage === 'banker') return B.bankerRule(bt, round.p.length === 3 ? B.cardValue(round.p[2].r) : null).draw;
+  return false;
+}
+// 正しい流れで次の段階へ（選んだ答えに関係なく、ルールどおりに進める）。
+// カードはすぐ配り、hold ミリ秒おいてから次の問い（または結果）を出す
+function advanceRound(hold){
   const st = round.stage;
   const pt = B.handTotal(ranksOf(round.p)), bt = B.handTotal(ranksOf(round.b));
-  const deal = (side, then) => { setTimeout(() => {
+  const deal = (side, then) => {
     // 復習（通し）でプレイヤーの3枚目が決まっているときは、そのカードを使う
     const c = (side === 'p' && round.fixedP3) ? round.fixedP3 : round.draw();
-    round[side].push(c); renderRoundStats(); renderRoundHands(null); then(); }, DEAL_DELAY); };
+    round[side].push(c); renderRoundStats(); renderRoundHands(null);
+    if(hold) setTimeout(then, hold); else then(); };
   if(st === 'ptotal'){
     round.shownP = true; round.stage = 'btotal';
     roundBusy = false; showStage();
@@ -3307,13 +3319,13 @@ function advanceRound(){
     if(B.isNatural(pt) || B.isNatural(bt)){ endRound(); return; }   // ナチュラル：どちらも引かずに勝負が終わる
     const draws = B.playerRule(pt).draw;
     round.stage = 'banker';
-    if(draws){ renderRoundHands(null); $('roundChoices').querySelectorAll('.choice').forEach(b => { b.disabled = true; }); deal('p', () => { roundBusy = false; showStage(); }); }
+    if(draws){ $('roundChoices').querySelectorAll('.choice').forEach(b => { b.disabled = true; }); deal('p', () => { roundBusy = false; showStage(); }); }
     else { roundBusy = false; showStage(); }
   } else if(st === 'banker'){
     const p3 = round.p.length === 3 ? B.cardValue(round.p[2].r) : null;
     const draws = B.bankerRule(bt, p3).draw;
     // 勝ち負けは問いにせず、配り終わったら自動で出す（点数が出ているので比べるだけになるため）
-    if(draws){ renderRoundHands(null); $('roundChoices').querySelectorAll('.choice').forEach(b => { b.disabled = true; }); deal('b', () => endRound()); }
+    if(draws){ $('roundChoices').querySelectorAll('.choice').forEach(b => { b.disabled = true; }); deal('b', () => endRound()); }
     else endRound();
   } else endRound();
 }
