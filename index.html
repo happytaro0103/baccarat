@@ -592,6 +592,8 @@
     .close-btn{display:block;width:fit-content;min-width:min(280px,100%);max-width:100%;margin:0 auto;min-height:42px;padding:8px 20px;white-space:nowrap}
   }
 </style>
+<!-- 判定（点数・3枚目のルール）。本体より先に読み込む。head に置くのは、読み込み中に成績が0のままのメニューが見えないようにするため（色の指定〈style〉の後ろなので、待つ間も背景は緑。async・defer は付けない。順番が崩れる） -->
+<script src="./baccarat.js"></script>
 </head>
 <body>
 <h1><a class="site-parent" href="https://happytaro0103.github.io/" data-site-page="" data-i18n="siteParent">ゲーム学習トレーナー</a><span class="sep"> / </span><a class="crumb-app" id="crumbApp" href="./" aria-current="page"><span data-i18n="h1">バカラ</span></a><span class="crumb-tail" id="crumbTail" hidden><span class="sep"> / </span><span id="crumbCur"></span></span></h1>
@@ -600,7 +602,7 @@
 <!-- メニュー -->
 <div class="view active" id="menuView">
   <button type="button" class="menu-gear" id="btnGoSettings" aria-label="設定" data-i18n-label="mSettings"><svg class="gear-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="gear-label" aria-hidden="true" data-i18n="mSettings">設定</span></button>
-  <img class="menu-icon" src="./icon-menu.png?v=4" alt="" width="222" height="63">
+  <img class="menu-icon" src="./icon-menu.png?v=4" alt="アプリアイコン" data-i18n-alt="iconAlt" width="222" height="63">
   <div class="stat-card">
     <div class="stat-main">
       <div class="stat"><b id="menuStatTotal">0</b><span data-i18n="sTotal">出題数</span></div>
@@ -985,7 +987,6 @@
   </div>
 </div>
 
-<script src="./baccarat.js"></script>
 <script>
 'use strict';
 const B = window.Baccarat;
@@ -1110,6 +1111,7 @@ const I18N = {
     mSettings: '設定', close: '閉じる', on: 'オン', off: 'オフ',
     dispTitle: '表示', tsLabel: '文字の大きさ', tsSmall: '文字を小さく', tsLarge: '文字を大きく',
     tsNote: '説明・問題文などの文章が、選んだ大きさになります（ボタンや見出しの大きさは変わりません）。',
+    iconAlt: 'アプリアイコン',
     totLabel: '点数を表示',
     totNote: '手札の下に点数（合計の一の位）を出します。判断練習では、点数を答えたあとに出ます。オフにすると、自分で点数を数えながら進める練習になります。',
     motionLabel: 'カードの動き',
@@ -1245,6 +1247,7 @@ const I18N = {
     mSettings: 'Settings', close: 'Close', on: 'On', off: 'Off',
     dispTitle: 'Display', tsLabel: 'Text size', tsSmall: 'Smaller text', tsLarge: 'Larger text',
     tsNote: 'Explanations and questions use the size you choose (buttons and headings stay the same).',
+    iconAlt: 'App icon',
     totLabel: 'Show points',
     totNote: 'Shows each hand\'s points (the last digit of the total) under the cards. In the decision drill, they appear after you answer. Turn this off to practice counting the points yourself.',
     motionLabel: 'Card motion',
@@ -1314,6 +1317,7 @@ function applyI18n(){
   const sel = $('langSelect'); if(sel) sel.value = lang;
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-label]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nLabel)); });
+  document.querySelectorAll('[data-i18n-alt]').forEach(el => { el.alt = t(el.dataset.i18nAlt); });
   // 解説ページへのリンク（ガイド・使い方・結果の小窓の「解説を読む」）は、表示中の言語のページ
   document.querySelectorAll('[data-page]').forEach(el => { if(el.dataset.page) el.href = guideHref(el.dataset.page); });
   // 上段の「ゲーム学習トレーナー」（親ページ）・規約とプライバシー・お問い合わせは、親ページの表示中の言語のもの
@@ -2339,6 +2343,7 @@ I18N.es = {
   "tsSmall": "Texto más pequeño",
   "tsLarge": "Texto más grande",
   "tsNote": "Las explicaciones y preguntas usan el tamaño que elijas (los botones y títulos no cambian).",
+  "iconAlt": "Icono de la app",
   "totLabel": "Mostrar los puntos",
   "totNote": "Muestra los puntos de cada mano (la última cifra de la suma) debajo de las cartas. En la práctica de jugadas aparecen después de responder. Desactívalo para practicar contando los puntos tú mismo.",
   "motionLabel": "Movimiento de las cartas",
@@ -2637,6 +2642,7 @@ I18N['zh-Hant'] = {
   "tsSmall": "縮小文字",
   "tsLarge": "放大文字",
   "tsNote": "說明與題目會使用你選的大小（按鈕與標題不變）。",
+  "iconAlt": "應用程式圖示",
   "totLabel": "顯示點數",
   "totNote": "在牌的下方顯示每手牌的點數（合計的個位數）。判斷練習中會在回答後顯示。想自己練習算點數時，可以關閉。",
   "motionLabel": "牌的動畫",
@@ -2935,6 +2941,7 @@ I18N.ko = {
   "tsSmall": "글자 작게",
   "tsLarge": "글자 크게",
   "tsNote": "설명과 문제가 고른 크기로 표시됩니다(버튼과 제목은 그대로).",
+  "iconAlt": "앱 아이콘",
   "totLabel": "점수 표시",
   "totNote": "카드 아래에 각 손패의 점수(합계의 일의 자리)를 표시합니다. 판단 연습에서는 답한 뒤에 나옵니다. 직접 점수를 세는 연습을 하려면 끄세요.",
   "motionLabel": "카드 움직임",
