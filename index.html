@@ -1043,7 +1043,7 @@ const I18N = {
     mTut: '入門', tutLink: 'バカラ入門', backList: '一覧',
     tutTitle: 'バカラ入門', tutLead: '上から順に進めましょう。短い説明を読んで、その場で数問答える、の繰り返しです。',
     tutDone: '完了', tutNow: 'ここから', tutNext: '次はここ', tutSoon: '準備中',
-    tutGo: '次へ', tutStartQuiz: '練習問題へ', tutQuizSub: '{n}. {t}　練習問題: {i}/{m}',
+    tutGo: '次へ', tutBack: '戻る', tutStartQuiz: '練習問題へ', tutQuizSub: '{n}. {t}　練習問題: {i}/{m}',
     tutCompleteH: '{n}. {t} 完了', tutCompleteScore: '練習問題 {m}問中 {c}問正解。',
     tutNextLesson: '次のレッスンへ', tutToList: '一覧に戻る',
     nextQ: '次の問題', tutResult: '結果を見る',
@@ -1187,7 +1187,7 @@ const I18N = {
     mTut: 'Basics', tutLink: 'Baccarat basics', backList: 'Lessons',
     tutTitle: 'Baccarat basics', tutLead: 'Go from top to bottom. Read a short explanation, then answer a few questions right away.',
     tutDone: 'Done', tutNow: 'Start here', tutNext: 'Next', tutSoon: 'Coming soon',
-    tutGo: 'Next', tutStartQuiz: 'To the quiz', tutQuizSub: '{n}. {t}  Quiz: {i}/{m}',
+    tutGo: 'Next', tutBack: 'Back', tutStartQuiz: 'To the quiz', tutQuizSub: '{n}. {t}  Quiz: {i}/{m}',
     tutCompleteH: '{n}. {t} complete', tutCompleteScore: '{c} of {m} quiz questions correct.',
     tutNextLesson: 'Next lesson', tutToList: 'Back to lessons',
     nextQ: 'Next question', tutResult: 'See results',
@@ -2232,6 +2232,7 @@ I18N.es = {
   "tutNext": "Siguiente",
   "tutSoon": "Próximamente",
   "tutGo": "Siguiente",
+  "tutBack": "Atrás",
   "tutStartQuiz": "A las preguntas",
   "tutQuizSub": "{n}. {t}  Preguntas: {i}/{m}",
   "tutCompleteH": "{n}. {t}: completada",
@@ -2539,6 +2540,7 @@ I18N['zh-Hant'] = {
   "tutNext": "下一課",
   "tutSoon": "即將推出",
   "tutGo": "下一頁",
+  "tutBack": "上一頁",
   "tutStartQuiz": "開始練習題",
   "tutQuizSub": "{n}. {t}　練習題 {i}/{m}",
   "tutCompleteH": "{n}. {t} 完成",
@@ -2846,6 +2848,7 @@ I18N.ko = {
   "tutNext": "다음",
   "tutSoon": "준비 중",
   "tutGo": "다음",
+  "tutBack": "이전",
   "tutStartQuiz": "연습 문제로",
   "tutQuizSub": "{n}. {t}  연습 문제 {i}/{m}",
   "tutCompleteH": "{n}. {t} 완료",
@@ -3091,8 +3094,10 @@ function richText(key){
 function renderTutProg(){
   document.querySelectorAll('#tutProg i').forEach((el, i) => el.classList.toggle('d', tutState.done.includes(i)));
 }
-function tutFoot(buttons){
-  $('tutFoot').innerHTML = '<div class="btn-row"><button type="button" class="btn-menu" data-tut="menu">' + t('menu') + '</button>'
+// 左の小さいボタンは、ふだんは［メニュー］。説明のページでは［戻る］（left に ['prev', 文字] を渡す。ブラックジャック版と同じ）
+function tutFoot(buttons, left){
+  const [lk, ll] = left || ['menu', t('menu')];
+  $('tutFoot').innerHTML = '<div class="btn-row"><button type="button" class="btn-menu" data-tut="' + lk + '">' + ll + '</button>'
     + buttons.map(([k, label]) => '<button type="button" class="next-btn" data-tut="' + k + '">' + label + '</button>').join('') + '</div>';
 }
 function openTutorial(){ tut.mode = 'list'; showView('tut'); renderTut(); }
@@ -3129,7 +3134,7 @@ function renderTut(){
     });
     body.innerHTML = h + '</div>';
     const last = tut.page === L.pages.length - 1;
-    tutFoot([['next', t(last ? 'tutStartQuiz' : 'tutGo')]]);
+    tutFoot([['next', t(last ? 'tutStartQuiz' : 'tutGo')]], ['prev', t('tutBack')]);
   } else if(tut.mode === 'quiz'){
     renderTutQuiz();
   } else {
@@ -3280,6 +3285,8 @@ $('tutFoot').addEventListener('click', e => {
   const b = e.target.closest('[data-tut]'); if(!b) return;
   const k = b.dataset.tut;
   if(k === 'menu') showView('menu');
+  // 説明のページの［戻る］：1ページ前へ。最初のページならレッスンの一覧へ
+  else if(k === 'prev'){ if(tut.page > 0) tut.page--; else tut.mode = 'list'; renderTut(); }
   else if(k === 'list'){ tut.mode = 'list'; renderTut(); }
   else if(k.startsWith('lesson')) startLesson(+k.slice(6));
   else if(k === 'third') startRound();
