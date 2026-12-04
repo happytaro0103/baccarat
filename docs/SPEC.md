@@ -27,7 +27,8 @@
 | baccarat | https://happytaro0103.github.io/baccarat/ | トレーナー（作成中。メニュー・判断練習・ドロー判断・復習） |
 | baccarat-trainer | https://happytaro0103.github.io/baccarat-trainer/ | 転送専用。古いアドレスを開いた人と検索エンジンを /baccarat/ の同じ場所へ移す（`make_redirects.py` で作る。消さない。記事ページが増えたら作り直す）。 |
 
-- 公開アドレスは /baccarat/。もとは /baccarat-trainer/ だった。リポジトリの名前を baccarat に変え、同じ名前で転送用のリポジトリを作り直した（ブラックジャック版 PR #139 と同じやり方）。成績の書き出しファイルの目印（`app:'baccarat-trainer'`）とファイル名（`baccarat-trainer-progress-日付.json`）は変えない。保存の名前（localStorage）はアドレスと関係ないので、成績や設定は消えない。 （目的：アドレスを短くし、ブラックジャック版の /blackjack/ とそろえる。今までに書き出したファイルも読めるようにする。）
+- 公開アドレスは /baccarat/。もとは /baccarat-trainer/ だった。リポジトリの名前を baccarat に変え、同じ名前で転送用のリポジトリを作り直した（ブラックジャック版 PR #139 と同じやり方）。保存の名前（localStorage）はアドレスと関係ないので、成績や設定は消えない（キーの名前も変えない）。 （目的：アドレスを短くし、ブラックジャック版の /blackjack/ とそろえる。）
+- 成績の書き出しファイルは、あとから新しい名前にそろえた：ファイル名 `baccarat-progress-日付.json`、中の印 `app:'baccarat'`。読み込みは前の印 `'baccarat-trainer'` も受け付ける。 （目的：アプリの名前とそろえる。依頼者の希望。前に書き出したファイルも読めるようにする。ブラックジャック版 PR #143 と同じ。）
 
 | ファイル | 役割 |
 |---|---|
@@ -293,17 +294,17 @@
 
 | キー | 中身 |
 |---|---|
-| baccaratTrainerState_v1 | JSON。app（'baccarat-trainer'）・v（1）・statTotal・statCorrect・currentStreak・bestStreak・questionCounter・categoryStats・cellStats・reviewQueue・showTotals・cardMotion（カードの動き。false でオフ）・roundStats（判断練習の勝負・答え・正解の数）・kindStats（問いの種類ごとの答え・正解の数。score＝点数、draw＝ドロー判断）・liveStats（実戦練習の勝負・当たり・出た数）・liveFlipMode（実戦練習のカードの開け方）・tutorial（done：終えたレッスン、started：始めたか、dismissed：入門の案内を今後出さない）。 |
+| baccaratTrainerState_v1 | JSON。app（'baccarat'。名前を変える前は 'baccarat-trainer'）・v（1）・statTotal・statCorrect・currentStreak・bestStreak・questionCounter・categoryStats・cellStats・reviewQueue・showTotals・cardMotion（カードの動き。false でオフ）・roundStats（判断練習の勝負・答え・正解の数）・kindStats（問いの種類ごとの答え・正解の数。score＝点数、draw＝ドロー判断）・liveStats（実戦練習の勝負・当たり・出た数）・liveFlipMode（実戦練習のカードの開け方）・tutorial（done：終えたレッスン、started：始めたか、dismissed：入門の案内を今後出さない）。 |
 | bacTextScale | 文字の大きさ。0.9／1／1.15／1.3／1.5／1.7 の6段階（1のときは保存しない）。 |
 
 - 文字の大きさはブラックジャック版（bjTextScale）と共有しない。 （目的：2つのアプリは同じアドレス（happytaro0103.github.io）なので共有もできるが、バカラで変えた大きさがブラックジャック版に効くと、ブラックジャック版を変更しない方針に反するため。）
-- 読み込むとき（保存データ・インポートしたファイル）は、数値・マスの名前・問題の形を確かめ、合わないものは捨てる。インポートは app が 'baccarat-trainer' のファイルだけ受け付ける。 **別の環境では**：保存の形を変えるときは、キー名の `_v1` と中の `v` を上げ、古い形を読み替える処理を残す。
+- 読み込むとき（保存データ・インポートしたファイル）は、数値・マスの名前・問題の形を確かめ、合わないものは捨てる。インポートは app が 'baccarat' か、名前を変える前の 'baccarat-trainer' のファイルだけ受け付ける（ブラックジャック版の 'blackjack'・'blackjack-trainer' は断る）。 **別の環境では**：保存の形を変えるときは、キー名の `_v1` と中の `v` を上げ、古い形を読み替える処理を残す。
 
 | 操作 | 消すもの | 残すもの |
 |---|---|---|
 | 設定を初期値に戻す | 文字の大きさ・点数の表示・カードの動き・実戦練習のカードの開け方（確認のあと、その場で反映） | 学習記録 |
 | 学習記録を削除（赤い文字） | 出題数・正答率・連続正解・苦手なマス・復習リスト・判断練習と実戦練習の成績・入門の進み具合（確認のあと読み直す） | 表示の設定、入門の「今後は表示しない」 |
-| エクスポート／インポート | 同じ JSON をファイルで書き出し・読み込み（`baccarat-trainer-progress-日付.json`）。インポートは確認のあと置き換えて読み直す。 | |
+| エクスポート／インポート | 同じ JSON をファイルで書き出し・読み込み（`baccarat-progress-日付.json`）。インポートは確認のあと置き換えて読み直す。 | |
 
 ### 表示の設定
 - 文字の大きさ：読む文章（説明・問題文・注意書き）にだけ効かせる（`--ts`）。ボタン・見出し・上段は固定。問題文は上限 1.2rem（高さ700px以下の縦は1rem、横は0.9rem）。
