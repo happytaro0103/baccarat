@@ -3,7 +3,8 @@
 *{ box-sizing:border-box; }
 /* iPhone で横向き→縦向きに戻したとき、Safari が文字を自動で拡大したままにしないように */
 html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
-html,body{ margin:0; height:100%; overflow:hidden; }
+html,body{ margin:0; overscroll-behavior:none; }
+body{ overflow:hidden; }   /* html に高さを付けると、iPhone の Safari で下のバーの裏が画面の外になり、フッターの下に色の違う帯が出る。画面の固定は body だけで行う（ブラックジャック版と同じ） */
 body{
   background:var(--bg); color:#fff; line-height:1.85;
   font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
