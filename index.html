@@ -95,11 +95,14 @@
   .menu-gear .gear-ico{width:1.2em;height:1.2em}   /* 歯車の絵はブラックジャック版と同じ（縦 22px・横画面 15px） */
   .menu-icon{display:block;width:auto;height:clamp(36px,10vw,46px);margin:6px 0 14px}
   .stat-card{width:100%;box-sizing:border-box;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 8px 10px;margin:0 0 14px}
-  .stat-main{display:flex;justify-content:space-around;text-align:center}
-  .stat b{display:block;font-size:1.33rem;font-weight:bold;line-height:1.15}
-  .stat span{font-size:0.75rem;color:var(--sub)}
+  /* 成績の3つの数字：3等分して間に縦の区切り線（ブラックジャック版・ポーカー版と同じ） */
+  .stat-main{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+  .stat-main .stat{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .stat-main .stat + .stat{border-left:1px solid var(--line)}
+  .stat-main b{font-size:clamp(1.25rem,5.4vw,1.6rem);font-weight:bold;line-height:1.15;font-variant-numeric:tabular-nums}
+  .stat-main span{font-size:0.75rem;color:var(--sub)}
   .stat-sub{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 16px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:0.75rem;color:var(--sub)}
-  .stat-sub b{color:var(--text);font-weight:normal}
+  .stat-sub b{color:var(--text);font-weight:normal;margin-left:2px;font-variant-numeric:tabular-nums}
   .menu-buttons{width:100%;display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
   .menu-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;padding:15px 12px;border-radius:16px;font-size:0.9rem;background:var(--btn-strong);border:1px solid var(--btn-strong-line)}
   a.menu-btn{color:inherit;text-decoration:none;box-sizing:border-box}
