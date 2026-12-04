@@ -266,8 +266,8 @@ PAGES = {
 
     "how-to-use.html": [
         "Cómo usar",
-        "Cómo usar el Entrenador de baccarat: la práctica de jugadas, la práctica en vivo, el repaso, la tabla de la tercera carta, el inicio y los ajustes.",
-        """<p class="lead">El Entrenador de baccarat es una aplicación gratuita para aprender practicando las reglas y las probabilidades del baccarat. No hace falta registrarse, y tus resultados solo se guardan en este dispositivo.</p>
+        "Cómo usar este entrenador de baccarat: la práctica de jugadas, la práctica en vivo, el repaso, la tabla de la tercera carta, el inicio y los ajustes.",
+        """<p class="lead">Este entrenador de baccarat es una aplicación gratuita para aprender practicando las reglas y las probabilidades del baccarat. No hace falta registrarse, y tus resultados solo se guardan en este dispositivo.</p>
 
 <h2>Si eres nuevo, empieza por «Baccarat desde cero»</h2>
 <p>«Baccarat desde cero», en el menú, te enseña en 5 lecciones cortas (unos 10 minutos) desde cómo contar los puntos hasta la regla de la tercera carta y cómo leer el marcador.</p>
