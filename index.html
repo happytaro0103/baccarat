@@ -232,10 +232,12 @@
   /* 判断練習の罫線：高さ700px以下の縦画面はマスを小さく（カードの場所を残す）、横画面と高さ500px以下の縦画面は出さない（カードを優先） */
   /* 判断練習の罫線は実戦練習と同じ大きさ。高さ600px以下の縦画面だけ、手札の場所を残すため小さくする（13px、幅340px以下は11px） */
   @media (orientation:portrait) and (max-height:600px){ #roundBoard .board{--bd:13px} #roundBoard .board i{font-size:0.5rem} } @media (orientation:portrait) and (max-height:600px) and (max-width:340px){ #roundBoard .board{--bd:11px} #roundBoard .board i{font-size:0.45rem} }
-  @media (orientation:landscape) and (max-height:520px), (orientation:portrait) and (max-height:500px){ #roundBoard{display:none !important} }   /* とても低い縦画面（320×460 など）も出さない */
+  @media (orientation:landscape) and (max-height:520px), (orientation:portrait) and (max-height:500px){ #roundBoard,#roundRates{display:none !important} }   /* とても低い縦画面（320×460 など）も出さない */
   .live-rates{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 12px;font-size:0.75rem;color:var(--sub);margin:0 0 6px}
   .live-rates span{display:inline-flex;align-items:center}   /* 四角（B・P・T）と文字の上下の真ん中をそろえる */
   .live-rates b{color:var(--text);font-weight:normal}
+  .live-rates .rt-title{flex-basis:100%;justify-content:center}   /* 見出し「出た割合（理論）」は1行目、P・B・T は2行目にそろえる（タイだけ下に落ちないように） */
+  @media (max-width:340px){ .live-rates{column-gap:6px} }   /* 幅320でも P・B・T が1行に入るように（どれも100%のとき、間12pxでは入らない） */
   .live-rates i{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:3px;font-style:normal;font-size:0.6rem;font-weight:bold;color:#fff;margin-right:3px}
   .live-rates i.b{background:var(--bd-b)} .live-rates i.p{background:var(--bd-p)} .live-rates i.t{background:var(--bd-t)}
   /* 実戦練習は「上の行・左右の場・下の行」の3段。予想する前・配っている間・終わったときで、どの段の大きさも変えない（カードが動かない） */
@@ -763,6 +765,7 @@
     <span><span data-i18n="sShoe">山札</span>: <b id="rStatShoe">8.0</b><span data-i18n="sDecks">デッキ</span></span>
   </div>
   <div class="live-board" id="roundBoard"></div>
+  <div class="live-rates" id="roundRates"></div>
   <div class="table-area" id="roundArea">
     <div class="hand">
       <div class="row-label" data-i18n="player">プレイヤー</div>
@@ -934,7 +937,7 @@ const B = window.Baccarat;
 const I18N = {
   ja: {
     appName: 'バカラ トレーナー', siteParent: 'ゲーム学習トレーナー', h1: 'バカラ',
-    listSep: '・', rangeSep: '〜', cardFmt: '{v}（{r}）', sentJoin: '。', gap: '　', pctParen: '（{v}%）',   // 言葉ごとに違う区切り・かっこ
+    listSep: '・', rangeSep: '〜', cardFmt: '{v}（{r}）', sentJoin: '。', gap: '　', pctParen: '\u00a0({v}%)',   // 言葉ごとに違う区切り・かっこ（pctParen は出た割合の行だけ。幅320で1行に入るよう、日本語・中国語も半角のかっこ）
     menu: 'メニュー', next: '次の問題',
     sTotal: '出題数', sRate: '正答率', sBest: '最高連続', sStreak: '連続正解', sToday: '今日の復習',
     sPlayer: 'プレイヤー側', sBanker: 'バンカー側',
@@ -1301,7 +1304,7 @@ let cellStats = {};       // { "種類|マス": {total,correct} }
 let reviewQueue = [];
 let questionCounter = 0;
 let showTotals = true;    // 手札の下に点数を出すか
-let roundStats = { rounds:0, answers:0, correct:0 };   // 判断練習（勝ち負けの回数は数えない）
+let roundStats = { rounds:0, answers:0, correct:0, b:0, p:0, t:0 };   // 判断練習：勝負の数・答え・正解・実際に出た数（出た割合用。復習の勝負は数えない）
 let kindStats = { score:{ total:0, correct:0 }, draw:{ total:0, correct:0 } };   // 問いの種類ごとの成績（判断練習と復習の全部）。メニューの内訳「点数」「ドロー判断」
 let liveStats = { rounds:0, hits:0, b:0, p:0, t:0 };     // 実戦練習：勝負の数・予想の当たり・実際に出た数
 let liveFlipMode = true;                                  // 実戦練習のカードの開け方：false＝自動、true＝めくる（最初はめくる）
@@ -1327,7 +1330,7 @@ function applyStateObject(s){
   reviewQueue = normalizeQueue(s.reviewQueue);
   showTotals = s.showTotals !== false;
   const rs = s.roundStats || {};
-  roundStats = { rounds: num(rs.rounds), answers: num(rs.answers), correct: Math.min(num(rs.correct), num(rs.answers)) };
+  roundStats = { rounds: num(rs.rounds), answers: num(rs.answers), correct: Math.min(num(rs.correct), num(rs.answers)), b: num(rs.b), p: num(rs.p), t: num(rs.t) };
   const ks = s.kindStats || {}, kk = x => ({ total: num(x && x.total), correct: Math.min(num(x && x.correct), num(x && x.total)) });
   kindStats = { score: kk(ks.score), draw: kk(ks.draw) };
   const ls = s.liveStats || {};
@@ -1770,6 +1773,7 @@ function lockStatsRows(){
 // 判断練習：下の欄（間違いの表示・問い）の高さを、いちばん長い表示で一度だけ測って固定する（勝負の途中でカードが動かないように）
 let roundLockKey = '';
 function lockRoundBottom(){
+  lockRates($('roundRates'));   // 出た割合の行（画面の大きさが変わったときも測り直す）
   const msg = $('roundMsg'), q = $('roundQ');
   const key = innerWidth + 'x' + innerHeight + '|' + getComputedStyle(document.documentElement).getPropertyValue('--ts') + '|' + lang;
   if(key === roundLockKey) return;
@@ -1818,13 +1822,7 @@ function lockLiveBottom(){
   [t('lvQ'), t('lvGuessed', { g: t('player') })].forEach(x => { q.textContent = x; hq = Math.max(hq, q.scrollHeight); });
   msg.className = sm[0]; msg.innerHTML = sm[1]; q.textContent = sq;   // 結果の行は○✕に色の付いた部品があるので innerHTML で戻す
   msg.style.minHeight = hm + 'px'; q.style.minHeight = hq + 'px';
-  // 出た割合の行：数字がいちばん長いとき（100%）の高さを先に確保する（折り返しで罫線の下がずれないように）
-  const rt = $('liveRates'), saved = rt.innerHTML;
-  rt.style.minHeight = '';
-  const one = k => '<span><i class="' + k + '">' + k.toUpperCase() + '</i><b>100%</b>' + t('pctParen', { v: '45.9' }) + '</span>';
-  rt.innerHTML = '<span>' + t('lvRates') + '</span>' + one('b') + one('p') + one('t');
-  rt.style.minHeight = rt.getBoundingClientRect().height + 'px';
-  rt.innerHTML = saved;
+  lockRates($('liveRates'));
 }
 function fitCards(){
   lockStatsRows();
@@ -2324,7 +2322,7 @@ I18N['zh-Hant'] = {
   "cardFmt": "{v}（{r}）",
   "sentJoin": "。",
   "gap": "　",
-  "pctParen": "（{v}%）",
+  "pctParen": " ({v}%)",
   "menu": "選單",
   "next": "下一題",
   "sTotal": "題數",
@@ -3135,6 +3133,10 @@ function renderRoundStats(){
   $('rStatRounds').textContent = roundStats.rounds;
   $('rStatRate').textContent = pct(roundStats.correct, roundStats.answers);
   $('rStatShoe').textContent = (shoe.length / 52).toFixed(1);
+  // 出た割合：復習のあいだは罫線と同じく出さない
+  $('roundRates').style.display = roundReview ? 'none' : '';
+  $('roundRates').innerHTML = ratesHTML(roundStats);
+  if(!roundReview) lockRates($('roundRates'));
 }
 function renderRoundHands(slot){
   const show = (rowId, totalId, cards, sl) => {
@@ -3353,7 +3355,7 @@ function endRound(){
   renderRoundStats();
   const pt = B.handTotal(ranksOf(round.p)), bt = B.handTotal(ranksOf(round.b));
   // 罫線に記録（復習で出し直した勝負は山札から配っていないので記録しない）
-  if(!roundReview){ roundSeq += pt > bt ? 'P' : bt > pt ? 'B' : 'T'; renderRoundBoard(); }
+  if(!roundReview){ const k = pt > bt ? 'p' : bt > pt ? 'b' : 't'; roundSeq += k.toUpperCase(); roundStats[k]++; saveState(); renderRoundStats(); renderRoundBoard(); }
   const w = pt > bt ? 'rResPlayer' : bt > pt ? 'rResBanker' : 'rResTie';
   const nat = round.p.length === 2 && round.b.length === 2 && (B.isNatural(B.handTotal(ranksOf(round.p))) || B.isNatural(B.handTotal(ranksOf(round.b))));
   // 最後の答えを間違えたとき・ナチュラルの案内を出しているときは、その表示を残し、結果は問いの行に出す
@@ -3485,9 +3487,26 @@ function renderLiveStats(){
   $('lvRounds').textContent = L.rounds;
   $('lvHit').textContent = pct(L.hits, L.rounds);
   $('lvShoe').textContent = (liveShoe.length / 52).toFixed(1);
-  const th = { b: ODDS_PROB.banker, p: ODDS_PROB.player, t: ODDS_PROB.tie };
-  const one = k => '<span><i class="' + k + '">' + k.toUpperCase() + '</i><b>' + pct(L[k], n) + '</b>' + t('pctParen', { v: (th[k] * 100).toFixed(1) }) + '</span>';
-  $('liveRates').innerHTML = '<span>' + t('lvRates') + '</span>' + one('b') + one('p') + one('t');
+  $('liveRates').innerHTML = ratesHTML(L);
+}
+// 出た割合の行（実戦練習・判断練習）：1行目に見出し、2行目に P・B・T（手札の並び＝左プレイヤー・右バンカーと同じ順）。
+// 実際に出た割合と、理論の確率をかっこで並べる。full は高さを測るための、いちばん長い数字（100%）
+function ratesHTML(S, full){
+  const n = S.b + S.p + S.t, th = { b: ODDS_PROB.banker, p: ODDS_PROB.player, t: ODDS_PROB.tie };
+  const one = k => '<span><i class="' + k + '">' + k.toUpperCase() + '</i><b>' + (full ? '100%' : pct(S[k], n)) + '</b>' + t('pctParen', { v: (th[k] * 100).toFixed(1) }) + '</span>';
+  return '<span class="rt-title">' + t('lvRates') + '</span>' + one('p') + one('b') + one('t');
+}
+// 出た割合の行の高さを、数字がいちばん長いとき（100%）で先に確保する（折り返しで下がずれないように）
+// 画面の大きさ・文字の大きさ・言語が変わったときだけ測り直す
+function lockRates(rt){
+  const key = innerWidth + 'x' + innerHeight + '|' + getComputedStyle(document.documentElement).getPropertyValue('--ts') + '|' + lang;
+  if(!rt.offsetParent || rt.dataset.lk === key) return;   // 出していないときは測らない（出したときに測る）
+  rt.dataset.lk = key;
+  const saved = rt.innerHTML;
+  rt.style.minHeight = '';
+  rt.innerHTML = ratesHTML({ b: 0, p: 0, t: 0 }, true);
+  rt.style.minHeight = rt.getBoundingClientRect().height + 'px';
+  rt.innerHTML = saved;
 }
 // 理論の確率（8デッキ。tools/odds.json の数え上げの結果と同じ値）
 const ODDS_PROB = { banker: 0.458597422632763, player: 0.44624660934359683, tie: 0.0951559680236402 };
@@ -3800,7 +3819,7 @@ function deleteRecords(){
   if(!confirm(t('delConfirm'))) return;
   statTotal = statCorrect = currentStreak = bestStreak = questionCounter = 0;
   categoryStats = {}; cellStats = {}; reviewQueue = [];
-  roundStats = { rounds:0, answers:0, correct:0 }; kindStats = { score:{ total:0, correct:0 }, draw:{ total:0, correct:0 } };
+  roundStats = { rounds:0, answers:0, correct:0, b:0, p:0, t:0 }; kindStats = { score:{ total:0, correct:0 }, draw:{ total:0, correct:0 } };
   liveStats = { rounds:0, hits:0, b:0, p:0, t:0 };
   tutState = { done: [], started: false, dismissed: tutState.dismissed };   // 「今後は表示しない」は本人が選んだ設定なので残す
   saveState(); location.reload();
