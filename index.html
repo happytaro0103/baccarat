@@ -1397,7 +1397,10 @@ let questionCounter = 0;
 let showTotals = true;
 let cardMotion = true;    // 手札の下に点数を出すか
 let roundStats = { rounds:0, answers:0, correct:0, b:0, p:0, t:0 };   // 判断練習：勝負の数・答え・正解・実際に出た数（出た割合用。復習の勝負は数えない）
-let kindStats = { score:{ total:0, correct:0 }, draw:{ total:0, correct:0 } };   // 問いの種類ごとの成績（判断練習と復習の全部）。メニューの内訳「点数」「ドロー判断」
+let kindStats = { score:{ total:0, correct:0 }, draw:{ total:0, correct:0 } };   // 問いの種類ごとの成績（drillStats と同じ数え方）。メニューの内訳「点数」「ドロー判断」
+// メニューの出題数・正答率：判断練習で答えた問いだけ（同じ形が重なって出ても毎回数える。復習で答えた分は数えない）。
+// 間違えた問題は、復習で最後の確認（30日後）まで正解して復習から外れたときに、正解に数え直す（間違えた回数ぶん。復習リストの miss）
+let drillStats = { total:0, correct:0 };
 let liveStats = { rounds:0, hits:0, b:0, p:0, t:0 };     // 実戦練習：勝負の数・予想の当たり・実際に出た数
 let liveFlipMode = true;                                  // 実戦練習のカードの開け方：false＝自動、true＝めくる（最初はめくる）
 let tutState = { done: [], started: false, dismissed: false };   // 入門：終えたレッスンの番号、始めたか、案内を今後出さないか
@@ -1426,6 +1429,9 @@ function applyStateObject(s){
   roundStats = { rounds: num(rs.rounds), answers: num(rs.answers), correct: Math.min(num(rs.correct), num(rs.answers)), b: num(rs.b), p: num(rs.p), t: num(rs.t) };
   const ks = s.kindStats || {}, kk = x => ({ total: num(x && x.total), correct: Math.min(num(x && x.correct), num(x && x.total)) });
   kindStats = { score: kk(ks.score), draw: kk(ks.draw) };
+  // 前の数え方（復習の分もまざった合計）の記録は、そのまま引き継いで、これから先を新しい数え方で数える
+  drillStats = s.drillStats ? kk(s.drillStats) : kk({ total: roundStats.answers + statTotal, correct: roundStats.correct + statCorrect });
+  if(!s.drillStats) reviewQueue.forEach(it => { if(!it.miss) it.miss = 1; });
   const ls = s.liveStats || {};
   liveStats = { rounds: num(ls.rounds), hits: Math.min(num(ls.hits), num(ls.rounds)), b: num(ls.b), p: num(ls.p), t: num(ls.t) };
   liveFlipMode = s.liveFlipMode !== false;
@@ -1434,7 +1440,7 @@ function applyStateObject(s){
   return true;
 }
 function buildStateObject(){
-  return { app:'baccarat', v:1, statTotal, statCorrect, currentStreak, bestStreak, questionCounter, categoryStats, cellStats, reviewQueue, showTotals, cardMotion, roundStats, kindStats, liveStats, liveFlipMode, tutorial: tutState };
+  return { app:'baccarat', v:1, statTotal, statCorrect, currentStreak, bestStreak, questionCounter, categoryStats, cellStats, reviewQueue, showTotals, cardMotion, roundStats, kindStats, drillStats, liveStats, liveFlipMode, tutorial: tutState };
 }
 
 function loadState(){
@@ -1552,8 +1558,9 @@ function normalizeQueue(list){
     const key = questionKey(it.question);
     if(seen.has(key)) return;
     seen.add(key);
-    if(it.phase === 'long' && typeof it.level === 'number' && typeof it.dueTime === 'number') out.push({ question: it.question, phase:'long', level: it.level, dueTime: it.dueTime });
-    else out.push({ question: it.question, phase:'short', dueAt: typeof it.dueAt === 'number' ? it.dueAt : 0 });
+    const miss = Number.isInteger(it.miss) && it.miss > 0 ? it.miss : 0;   // 判断練習で間違えた回数（外れたときに正解に数え直す数）
+    if(it.phase === 'long' && typeof it.level === 'number' && typeof it.dueTime === 'number') out.push({ question: it.question, phase:'long', level: it.level, dueTime: it.dueTime, miss });
+    else out.push({ question: it.question, phase:'short', dueAt: typeof it.dueAt === 'number' ? it.dueAt : 0, miss });
   });
   return out;
 }
@@ -1575,17 +1582,24 @@ function todayItemsSorted(){
 }
 function findQueued(q){ const k = questionKey(q); return reviewQueue.find(it => questionKey(it.question) === k) || null; }
 function removeFromQueue(it){ const i = reviewQueue.indexOf(it); if(i !== -1) reviewQueue.splice(i, 1); }
-function scheduleWrong(q){
+function scheduleWrong(q, counted){   // counted：判断練習で間違えた（出題数に入れた問い）。復習で間違えたときは数えない
   let it = findQueued(q);
-  if(!it){ it = { question: q }; reviewQueue.push(it); }
+  if(!it){ it = { question: q, miss: 0 }; reviewQueue.push(it); }
+  if(counted) it.miss = (it.miss || 0) + 1;
   it.question = q; it.phase = 'short'; it.dueAt = questionCounter + SHORT_GAP;
   delete it.level; delete it.dueTime;
   return () => t('reviewShort', { n: SHORT_GAP });   // 文章は表示するときに作る（言語を変えたときに作り直せるように）
 }
+// 復習から外れた（身についた）問題：判断練習で間違えた回数ぶんを、正解に数え直す
+function creditMastered(it){
+  const n = it.miss || 0; if(!n) return;
+  const add = (o) => { o.correct = Math.min(o.correct + n, o.total); };
+  add(drillStats); add(kindStats[isScore(it.question) ? 'score' : 'draw']);
+}
 function scheduleCorrect(it){
   if(it.phase !== 'long'){ it.phase = 'long'; it.level = 0; delete it.dueAt; }
   else it.level++;
-  if(it.level >= LONG_INTERVAL_DAYS.length){ removeFromQueue(it); return () => t('reviewDone'); }
+  if(it.level >= LONG_INTERVAL_DAYS.length){ removeFromQueue(it); creditMastered(it); return () => t('reviewDone'); }
   const d = LONG_INTERVAL_DAYS[it.level];
   it.dueTime = dayStartAfter(d);
   const l = it.level + 1;
@@ -1642,9 +1656,9 @@ function updateCrumb(){
 function pct(c, n){ return n ? Math.round(c / n * 100) + '%' : '-'; }   // まだ1問も答えていないときは「-」（0% だと全部間違えたように見えるため。ブラックジャック版と同じ）
 function renderMenu(){
   // 中心は判断練習の成績
-  // 出題数・正答率は、判断練習と復習（3つの解き直し方）で答えた問いの合計（ブラックジャック版と同じ形）
-  $('menuStatTotal').textContent = roundStats.answers + statTotal;
-  $('menuStatRate').textContent = pct(roundStats.correct + statCorrect, roundStats.answers + statTotal);
+  // 出題数・正答率は、判断練習で答えた問いだけ（復習は数えない）。間違えた問題は、復習から外れたら正解に数え直す（drillStats）
+  $('menuStatTotal').textContent = drillStats.total;
+  $('menuStatRate').textContent = pct(drillStats.correct, drillStats.total);
   $('menuScoreRate').textContent = pct(kindStats.score.correct, kindStats.score.total);
   $('menuDrawRate').textContent = pct(kindStats.draw.correct, kindStats.draw.total);
   $('menuStatToday').textContent = todayCount();
@@ -1736,8 +1750,7 @@ function renderQuestion(){
 
 function addKind(score, ok){ const k = kindStats[score ? 'score' : 'draw']; k.total++; if(ok) k.correct++; }
 function record(q, ok){
-  statTotal++; if(ok) statCorrect++;
-  addKind(isScore(q), ok);
+  statTotal++; if(ok) statCorrect++;   // この画面（復習）の上の行の数。メニューの出題数には入れない
   currentStreak = ok ? currentStreak + 1 : 0;
   bestStreak = Math.max(bestStreak, currentStreak);
   const cs = categoryStats[q.cat] || (categoryStats[q.cat] = { total:0, correct:0 });
@@ -3487,7 +3500,8 @@ function roundAnswer(key, btn){
     if(ok){ roundReview.correct++; if(reviewQueue.includes(round.target)) scheduleCorrect(round.target); }
   }
   roundStats.answers++; if(ok) roundStats.correct++;
-  if(round.stage !== 'winner') addKind(round.stage === 'ptotal' || round.stage === 'btotal', ok);
+  // メニューの出題数・正答率は、判断練習の分だけ（復習の勝負は数えない）
+  if(!roundReview){ drillStats.total++; if(ok) drillStats.correct++; if(round.stage !== 'winner') addKind(round.stage === 'ptotal' || round.stage === 'btotal', ok); }
   // 点数・3枚目の判断を間違えたら、その手札のまま復習リストに入れる
   if(!ok && round.stage !== 'winner'){
     const p2 = round.p.slice(0, 2);
@@ -3500,7 +3514,7 @@ function roundAnswer(key, btn){
     }
     else if(round.stage === 'player') q = { cat:'player', cell: (B.isNatural(pt) || B.isNatural(bt)) ? 'nat' : String(pt), p: p2, b: round.b.slice(0, 2) };
     else q = { cat:'banker', cell: bt + '|' + (round.p.length === 3 ? B.cardValue(round.p[2].r) : 'n'), p: round.p.slice(), b: round.b.slice(0, 2) };
-    if(q) scheduleWrong(q);
+    if(q) scheduleWrong(q, !roundReview);
   }
   saveState();
   renderRoundStats();
@@ -4112,7 +4126,7 @@ function deleteRecords(){
   if(!confirm(t('delConfirm'))) return;
   statTotal = statCorrect = currentStreak = bestStreak = questionCounter = 0;
   categoryStats = {}; cellStats = {}; reviewQueue = [];
-  roundStats = { rounds:0, answers:0, correct:0, b:0, p:0, t:0 }; kindStats = { score:{ total:0, correct:0 }, draw:{ total:0, correct:0 } };
+  roundStats = { rounds:0, answers:0, correct:0, b:0, p:0, t:0 }; kindStats = { score:{ total:0, correct:0 }, draw:{ total:0, correct:0 } }; drillStats = { total:0, correct:0 };
   liveStats = { rounds:0, hits:0, b:0, p:0, t:0 };
   tutState = { done: [], started: false, dismissed: tutState.dismissed };   // 「今後は表示しない」は本人が選んだ設定なので残す
   saveState(); location.reload();
