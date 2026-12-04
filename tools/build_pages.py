@@ -24,7 +24,7 @@ import content_ko  # noqa: E402
 import content_zh  # noqa: E402
 
 BASE = "https://happytaro0103.github.io/baccarat-trainer/"
-CSS_VER = "6"          # guide.css を変えたら上げる（古い見た目が残らないように）
+CSS_VER = "7"          # guide.css を変えたら上げる（古い見た目が残らないように）
 ICON_VER = "2"         # ロゴ・アイコンの画像を差し替えたら上げる（Safari などに古いロゴが残らないように）
 NOINDEX = False        # True にすると全ページに noindex（検索に載せない）を付ける
 
@@ -299,7 +299,7 @@ def page(lang, fn):
 </head>
 <body>
 <header class="site">
-  <div class="site-title"><a class="site-parent" href="{SITE}{L['dir']}">{PARENT[lang]}</a> / {APP[lang]}</div>
+  <div class="site-title"><a class="site-parent" href="{SITE}{L['dir']}">{PARENT[lang]}</a><span class="sep"> / </span><a class="crumb-app" href="{trainer_rel(lang)}">{APP[lang]}</a><span class="sep"> / </span><span class="crumb-cur">{badge}</span></div>
   <div class="play-header"><a class="back-btn" href="{back_href}">{back_label}</a>{prog}<span class="mode-badge">{badge}</span></div>
 </header>
 <div class="page-content">
