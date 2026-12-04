@@ -267,8 +267,8 @@ PAGES = {
 
     "how-to-use.html": [
         "How to Use",
-        "How to use Baccarat Trainer: the decision drill, live play, review, the third-card chart, the basics and settings.",
-        """<p class="lead">Baccarat Trainer is a free learning app for picking up the rules and odds of baccarat through practice. No sign-up is needed, and your results are saved only on this device.</p>
+        "How to use this baccarat trainer: the decision drill, live play, review, the third-card chart, the basics and settings.",
+        """<p class="lead">This baccarat trainer is a free learning app for picking up the rules and odds of baccarat through practice. No sign-up is needed, and your results are saved only on this device.</p>
 
 <h2>New here? Start with "Baccarat basics"</h2>
 <p>"Baccarat basics" on the menu teaches you, in 5 short lessons (about 10 minutes), everything from counting points to the third-card rule and reading the scoreboard.</p>

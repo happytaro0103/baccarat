@@ -17,20 +17,20 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ゲーム学習トレーナー">
 <meta property="og:locale" content="ja_JP">
-<meta property="og:title" content="バカラ トレーナー｜点数の数え方と3枚目のルールを無料で練習">
+<meta property="og:title" content="バカラ 点数の数え方と3枚目のルールを無料で練習">
 <meta property="og:description" content="バカラのルールと確率を無料で学べるトレーナー。点数の数え方と3枚目のルール（ドロー・スタンド）を判断練習で身につけ、間違えた問題は忘却曲線に基づいて復習できます。実戦練習・3枚目のルール表・解説ガイドつき。">
 <meta property="og:url" content="https://happytaro0103.github.io/baccarat-trainer/">
 <meta property="og:image" content="https://happytaro0103.github.io/baccarat-trainer/icon-512.png?v=3">
 <meta name="twitter:card" content="summary">
 <!-- 構造化データ：検索エンジンに「無料の学習用ウェブアプリ」であることを伝える（ブラックジャック版と同じ） -->
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "バカラ トレーナー", "alternateName": "Baccarat Trainer", "url": "https://happytaro0103.github.io/baccarat-trainer/", "description": "バカラのルールと確率を無料で学べるトレーナー。点数の数え方と3枚目のルール（ドロー・スタンド）を判断練習で身につけ、間違えた問題は忘却曲線に基づいて復習できます。実戦練習・3枚目のルール表・解説ガイドつき。", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": ["ja", "en", "zh-Hans", "zh-Hant", "ko", "es"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}, "image": "https://happytaro0103.github.io/baccarat-trainer/icon-512.png?v=3", "author": {"@type": "Person", "name": "happytaro0103", "url": "https://github.com/happytaro0103"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "バカラ", "alternateName": "Baccarat", "url": "https://happytaro0103.github.io/baccarat-trainer/", "description": "バカラのルールと確率を無料で学べるトレーナー。点数の数え方と3枚目のルール（ドロー・スタンド）を判断練習で身につけ、間違えた問題は忘却曲線に基づいて復習できます。実戦練習・3枚目のルール表・解説ガイドつき。", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": ["ja", "en", "zh-Hans", "zh-Hant", "ko", "es"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}, "image": "https://happytaro0103.github.io/baccarat-trainer/icon-512.png?v=3", "author": {"@type": "Person", "name": "happytaro0103", "url": "https://github.com/happytaro0103"}}</script>
 <meta name="theme-color" content="#0a3d2e">
 <link rel="icon" href="./icon-192.png?v=3">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=3">
 <link rel="manifest" href="./manifest.webmanifest?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Baccarat">
-<title>バカラ トレーナー｜点数の数え方と3枚目のルールを無料で練習</title>
+<title>バカラ 点数の数え方と3枚目のルールを無料で練習</title>
 <style>
   /* ===== 色・大きさの決まり（ブラックジャック版の仕様書 10章と同じ） =====
      文字は4段階：補足 0.75rem / 本文・リンク 0.85rem / ボタン 0.9rem / 見出し 1rem
@@ -982,7 +982,7 @@ const B = window.Baccarat;
 // ---------- 文章（画面の文字はここに集める。日本語・英語。訳が無い言葉は英語、それも無ければ日本語を使う） ----------
 const I18N = {
   ja: {
-    appName: 'バカラ トレーナー', siteParent: 'ゲーム学習トレーナー', h1: 'バカラ',
+    siteParent: 'ゲーム学習トレーナー', h1: 'バカラ',
     listSep: '・', rangeSep: '〜', cardFmt: '{v}（{r}）', sentJoin: '。', gap: '　', pctParen: '\u00a0({v}%)',   // 言葉ごとに違う区切り・かっこ（pctParen は出た割合の行だけ。幅320で1行に入るよう、日本語・中国語も半角のかっこ）
     menu: 'メニュー', next: '次の問題',
     sTotal: '出題数', sRate: '正答率', sBest: '最高連続', sStreak: '連続正解', sToday: '今日の復習',
@@ -1115,7 +1115,7 @@ const I18N = {
     delConfirm: '学習記録を削除しますか？\n出題数・正答率・苦手なマス・復習リスト・判断練習と実戦練習の成績・入門の進み具合が消えます。元に戻せません。'
   },
   en: {
-    appName: 'Baccarat Trainer', siteParent: 'Game Learning Trainer', h1: 'Baccarat',
+    siteParent: 'Game Learning Trainer', h1: 'Baccarat',
     listSep: ', ', rangeSep: '–', cardFmt: '{v} ({r})', sentJoin: '. ', gap: '  ', pctParen: '\u00a0({v}%)',
     menu: 'Menu', next: 'Next question',
     sTotal: 'Questions', sRate: 'Accuracy', sBest: 'Best streak', sStreak: 'Streak', sToday: 'Due today',
@@ -2102,7 +2102,6 @@ function toHans(t){
   return r;
 }
 I18N.es = {
-  "appName": "Entrenador de baccarat",
   "siteParent": "Game Learning Trainer",
   "h1": "Baccarat",
   "listSep": ", ",
@@ -2399,7 +2398,6 @@ I18N.es = {
   "popNever": "No volver a mostrar"
 };
 I18N['zh-Hant'] = {
-  "appName": "百家樂訓練器",
   "siteParent": "Game Learning Trainer",
   "h1": "百家樂",
   "listSep": "、",
@@ -2696,7 +2694,6 @@ I18N['zh-Hant'] = {
   "popNever": "不再顯示"
 };
 I18N.ko = {
-  "appName": "바카라 트레이너",
   "siteParent": "Game Learning Trainer",
   "h1": "바카라",
   "listSep": ", ",
@@ -2997,13 +2994,13 @@ I18N['zh-Hans'] = {}; Object.keys(I18N['zh-Hant']).forEach(k => { I18N['zh-Hans'
 function ruleText(id){ return lang === 'zh-Hans' ? toHans(B.ruleText(id, 'zh-Hant')) : B.ruleText(id, lang); }
 // ページの題名と説明（日本語は HTML の title・description。検索ロボットには日本語を見せる）
 const META = {
-  en: { title: 'Baccarat Trainer: Learn Point Counting and the Third-Card Rule for Free',
+  en: { title: 'Baccarat Practice: Learn Point Counting and the Third-Card Rule for Free',
         desc: 'A free trainer for learning baccarat rules and odds. Practice counting points and the third-card rule (draw or stand) in a decision drill, review missed questions with spaced repetition, and follow a round in live play.' },
-  es: { title: 'Entrenador de baccarat: aprende a contar puntos y la regla de la tercera carta gratis',
+  es: { title: 'Práctica de baccarat: aprende a contar puntos y la regla de la tercera carta gratis',
         desc: 'Un entrenador gratuito para aprender las reglas y probabilidades del baccarat. Practica el conteo de puntos y la regla de la tercera carta (pedir o plantarse), repasa las preguntas falladas con repaso espaciado y sigue una ronda en la práctica en vivo.' },
-  'zh-Hant': { title: '百家樂訓練器｜免費練習點數算法與第三張牌規則',
+  'zh-Hant': { title: '百家樂 免費練習點數算法與第三張牌規則',
         desc: '免費學習百家樂規則與機率的訓練器。用判斷練習熟悉點數算法與第三張牌規則（補牌或停牌），答錯的題目用間隔複習鞏固，還能在實戰練習中看懂一局的流程。' },
-  ko: { title: '바카라 트레이너 | 점수 세는 법과 세 번째 카드 규칙을 무료로 연습',
+  ko: { title: '바카라 점수 세는 법과 세 번째 카드 규칙을 무료로 연습',
         desc: '바카라의 규칙과 확률을 무료로 배우는 트레이너. 판단 연습으로 점수 세는 법과 세 번째 카드 규칙(드로우·스탠드)을 익히고, 틀린 문제는 간격 복습으로 다지며, 실전 연습으로 한 판의 흐름을 따라가 봅니다.' }
 };
 META['zh-Hans'] = { title: toHans(META['zh-Hant'].title), desc: toHans(META['zh-Hant'].desc) };

@@ -66,7 +66,7 @@ def to_hans(v):
     return r
 LANG = {
     "ja": {
-        "dir": "", "site": "バカラ トレーナー", "short": "バカラ トレーナー", "locale": "ja_JP",
+        "dir": "", "site": "バカラ", "short": "バカラ", "locale": "ja_JP",
         "menu": "メニュー", "toc": "目次", "guide": "解説ガイド", "next": "次に読む",
         "finish": "トレーナーで練習しましょう", "index": "解説ガイドの目次", "order": "順番に読む", "list": "一覧で見る", "more": "さらに学ぶ",
         "howto": "使い方", "privacy": "規約・プライバシー", "contact": "お問い合わせ", "toguide": "解説ガイドへ",
@@ -74,7 +74,7 @@ LANG = {
         "name": "日本語",
     },
     "en": {
-        "dir": "en/", "site": "Baccarat Trainer", "short": "Baccarat Trainer", "locale": "en_US",
+        "dir": "en/", "site": "Baccarat", "short": "Baccarat", "locale": "en_US",
         "menu": "Menu", "toc": "Contents", "guide": "Guide", "next": "Read next",
         "finish": "Practice with the trainer", "index": "Guide contents", "order": "Read in order", "list": "At a glance", "more": "Learn more",
         "howto": "How to use", "privacy": "Terms & Privacy", "contact": "Contact", "toguide": "Go to the guide",
@@ -82,7 +82,7 @@ LANG = {
         "name": "English",
     },
     "zh-Hant": {
-        "dir": "zh-hant/", "site": "百家樂訓練器", "short": "百家樂訓練器", "locale": "zh_TW",
+        "dir": "zh-hant/", "site": "百家樂", "short": "百家樂", "locale": "zh_TW",
         "menu": "選單", "toc": "目錄", "guide": "解說指南", "next": "下一篇",
         "finish": "用訓練器練習吧", "index": "解說指南目錄", "order": "依序閱讀", "list": "一覽", "more": "深入學習",
         "howto": "使用方法", "privacy": "條款與隱私", "contact": "聯絡我們", "toguide": "前往解說指南",
@@ -90,7 +90,7 @@ LANG = {
         "name": "繁體中文",
     },
     "ko": {
-        "dir": "ko/", "site": "바카라 트레이너", "short": "바카라 트레이너", "locale": "ko_KR",
+        "dir": "ko/", "site": "바카라", "short": "바카라", "locale": "ko_KR",
         "menu": "메뉴", "toc": "목차", "guide": "해설 가이드", "next": "다음에 읽기",
         "finish": "트레이너로 연습해 보세요", "index": "해설 가이드 목차", "order": "순서대로 읽기", "list": "한눈에 보기", "more": "더 배우기",
         "howto": "사용 방법", "privacy": "약관·개인정보", "contact": "문의", "toguide": "해설 가이드로",
@@ -98,7 +98,7 @@ LANG = {
         "name": "한국어",
     },
     "es": {
-        "dir": "es/", "site": "Entrenador de baccarat", "short": "Entrenador de baccarat", "locale": "es_ES",
+        "dir": "es/", "site": "Baccarat", "short": "Baccarat", "locale": "es_ES",
         "menu": "Menú", "toc": "Índice", "guide": "Guía", "next": "Siguiente lectura",
         "finish": "Practica con el entrenador", "index": "Índice de la guía", "order": "Lee en orden", "list": "De un vistazo", "more": "Aprende más",
         "howto": "Cómo usar", "privacy": "Términos y privacidad", "contact": "Contacto", "toguide": "Ir a la guía",
