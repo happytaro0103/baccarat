@@ -900,7 +900,7 @@
 </div>
 
 <footer>
-  <p class="footer-links"><a href="https://happytaro0103.github.io/privacy-policy.html" data-site-page="privacy-policy.html" data-i18n="privacy">プライバシーポリシー</a><a href="https://happytaro0103.github.io/contact.html" data-site-page="contact.html" data-i18n="contact">お問い合わせ</a></p>
+  <p class="footer-links"><a href="https://happytaro0103.github.io/terms.html" data-site-page="terms.html" data-i18n="privacy">規約・プライバシー</a><a href="https://happytaro0103.github.io/contact.html" data-site-page="contact.html" data-i18n="contact">お問い合わせ</a></p>
   <label class="lang-picker" title="Language">
     <svg class="globe" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2 12h20M12 2c2.8 2.9 4.2 6.2 4.2 10S14.8 19.1 12 22M12 2C9.2 4.9 7.8 8.2 7.8 12s1.4 7.1 4.2 10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
     <select id="langSelect" aria-label="Language / 言語">
@@ -1038,7 +1038,7 @@ const I18N = {
     tutExNatNo: 'どちらも7以下（{p}点と{b}点）なので、ナチュラルではない。このあと3枚目のルールに進む。',
     tutWinP: '9に近いプレイヤーの勝ち', tutWinB: '9に近いバンカーの勝ち',
     tutExScore: '{sum} = {total} → 一の位の {n} が点数。', tutExScoreSmall: '{sum} = {total} なので、そのまま {n} が点数。',
-    howTo: '使い方', privacy: 'プライバシーポリシー', contact: 'お問い合わせ',
+    howTo: '使い方', privacy: '規約・プライバシー', contact: 'お問い合わせ',
     mGuide: '解説ガイド', mGuideSub: 'ルールと確率を記事で読む', guideRead: '解説を読む',
     sKindScore: '点数', sKindDraw: 'ドロー判断',
     mLive: '実戦練習', mLiveSub: '予想して罫線に記録',
@@ -1171,7 +1171,7 @@ const I18N = {
     tutExNatNo: 'Both are 7 or less ({p} and {b}), so there is no natural. Next come the third-card rules.',
     tutWinP: 'Player is closer to 9 and wins', tutWinB: 'Banker is closer to 9 and wins',
     tutExScore: '{sum} = {total} → the last digit, {n}, is the points.', tutExScoreSmall: '{sum} = {total}, so the points are simply {n}.',
-    howTo: 'How to use', privacy: 'Privacy policy', contact: 'Contact',
+    howTo: 'How to use', privacy: 'Terms & Privacy', contact: 'Contact',
     mGuide: 'Guide', mGuideSub: 'Read about the rules and odds', guideRead: 'Read the guide',
     sKindScore: 'Points', sKindDraw: 'Draw decisions',
     mLive: 'Live play', mLiveSub: 'Predict and record on the scoreboard',
@@ -1241,7 +1241,7 @@ const I18N = {
 // 6言語（ブラックジャック版と同じ）。ほかの言語の端末は英語にする
 const LANG_KEY = 'bacLang';
 const LANGS = ['ja', 'en', 'zh-Hans', 'zh-Hant', 'ko', 'es'];
-// 言語ごとのフォルダ（親ページの共通のプライバシーポリシー・お問い合わせに使う）
+// 言語ごとのフォルダ（親ページの共通の規約・プライバシー・お問い合わせに使う）
 const LANG_DIR = { 'ja': '', 'en': 'en/', 'zh-Hans': 'zh-hans/', 'zh-Hant': 'zh-hant/', 'ko': 'ko/', 'es': 'es/' };
 // 解説ページ（ガイド・使い方）のある言語。まだない言語は英語のページを開く
 const GUIDE_LANGS = LANGS;
@@ -1289,7 +1289,7 @@ function applyI18n(){
   document.querySelectorAll('[data-i18n-label]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nLabel)); });
   // 解説ページへのリンク（ガイド・使い方・結果の小窓の「解説を読む」）は、表示中の言語のページ
   document.querySelectorAll('[data-page]').forEach(el => { if(el.dataset.page) el.href = guideHref(el.dataset.page); });
-  // 上段の「ゲーム学習トレーナー」（親ページ）・プライバシーポリシー・お問い合わせは、親ページの表示中の言語のもの
+  // 上段の「ゲーム学習トレーナー」（親ページ）・規約とプライバシー・お問い合わせは、親ページの表示中の言語のもの
   document.querySelectorAll('[data-site-page]').forEach(el => { el.href = 'https://happytaro0103.github.io/' + LANG_DIR[lang] + el.dataset.sitePage; });
   // ページの題名と説明（ブラックジャック版と同じ。日本語はHTMLに書いたもの）
   if(!META.ja) META.ja = { title: document.title, desc: (document.querySelector('meta[name="description"]') || {}).content };
@@ -2059,7 +2059,7 @@ Object.assign(I18N.en, {
 
 // ---------- スペイン語・繁体字・韓国語（簡体字は繁体字を変換。ブラックジャック版と同じ） ----------
 // 簡体字中国語は、繁体字中国語の文章を対応表で変換して使う（ブラックジャック版の対応表に、バカラで使う字（閒・邊・預・測・滿・紅・圓・趨）を足したもの）
-const T2S_PAIRS = '閒闲邊边預预測测滿满紅红圓圆趨趋丟丢並并來来個个們们側侧備备傳传僅仅價价優优儲储內内兩两刪删則则動动務务勝胜勢势勵励區区參参啟启單单嗎吗國国圍围圖图報报場场塗涂增增夠够夥伙娛娱學学實实寫写將将對对屆届帳帐帶带幾几廠厂廣广張张強强後后從从復复徵征惱恼態态憑凭憶忆應应戰战戲戏擁拥擇择據据擬拟擴扩換换損损撲扑掛挂敗败數数斷断於于時时書书會会極极樂乐標标樣样機机檔档檢检欄栏權权歐欧歡欢決决沒没況况準准濟济瀏浏為为無无營营狀状獲获現现產产畫画異异當当發发盡尽盤盘確确碼码種种稱称積积竅窍範范簡简籌筹紀纪約约純纯細细終终組组結结絕绝絡络給给統统經经網网緒绪線线編编練练縮缩績绩繫系繼继續续聯联聽听腦脑與与處处號号補补裝装裡里複复見见規规視视親亲覺觉覽览計计訊讯訓训記记訝讶訣诀訪访設设許许詢询話话該该詳详認认語语誤误說说調调請请論论謹谨證证識识議议護护讀读變变讓让負负責责買买費费資资賓宾賠赔賭赌贏赢車车軟软較较載载輪轮輸输這这連连進进遊游運运過过違违適适選选遺遗還还郵邮錄录錢钱錯错鍵键長长門门閉闭開开間间閱阅關关際际隨随險险隱隐雖虽離离難难電电響响頁页項项順顺領领題题類类顧顾顯显風风驚惊體体麼么點点鈕钮莊庄歷历殘残覆覆嚴严屬属醫医齊齐億亿氣气飛飞減减習习針针階阶佈布別别匯汇問问暫暂棄弃煩烦猶犹維维靜静餘余頭头總总傑杰卻却東东滲渗爾尔礎础虧亏蹤踪觀观遠远銷销額额馬马剛刚義义佔占試试課课邁迈鐘钟雙双觸触銜衔紹绍';
+const T2S_PAIRS = '條条閒闲邊边預预測测滿满紅红圓圆趨趋丟丢並并來来個个們们側侧備备傳传僅仅價价優优儲储內内兩两刪删則则動动務务勝胜勢势勵励區区參参啟启單单嗎吗國国圍围圖图報报場场塗涂增增夠够夥伙娛娱學学實实寫写將将對对屆届帳帐帶带幾几廠厂廣广張张強强後后從从復复徵征惱恼態态憑凭憶忆應应戰战戲戏擁拥擇择據据擬拟擴扩換换損损撲扑掛挂敗败數数斷断於于時时書书會会極极樂乐標标樣样機机檔档檢检欄栏權权歐欧歡欢決决沒没況况準准濟济瀏浏為为無无營营狀状獲获現现產产畫画異异當当發发盡尽盤盘確确碼码種种稱称積积竅窍範范簡简籌筹紀纪約约純纯細细終终組组結结絕绝絡络給给統统經经網网緒绪線线編编練练縮缩績绩繫系繼继續续聯联聽听腦脑與与處处號号補补裝装裡里複复見见規规視视親亲覺觉覽览計计訊讯訓训記记訝讶訣诀訪访設设許许詢询話话該该詳详認认語语誤误說说調调請请論论謹谨證证識识議议護护讀读變变讓让負负責责買买費费資资賓宾賠赔賭赌贏赢車车軟软較较載载輪轮輸输這这連连進进遊游運运過过違违適适選选遺遗還还郵邮錄录錢钱錯错鍵键長长門门閉闭開开間间閱阅關关際际隨随險险隱隐雖虽離离難难電电響响頁页項项順顺領领題题類类顧顾顯显風风驚惊體体麼么點点鈕钮莊庄歷历殘残覆覆嚴严屬属醫医齊齐億亿氣气飛飞減减習习針针階阶佈布別别匯汇問问暫暂棄弃煩烦猶犹維维靜静餘余頭头總总傑杰卻却東东滲渗爾尔礎础虧亏蹤踪觀观遠远銷销額额馬马剛刚義义佔占試试課课邁迈鐘钟雙双觸触銜衔紹绍';
 const T2S = {}; for(let i = 0; i < T2S_PAIRS.length; i += 2) T2S[T2S_PAIRS[i]] = T2S_PAIRS[i + 1];
 const T2S_PHRASES = [["隐私权政策", "隐私政策"], ["档案", "文件"], ["资料", "数据"], ["软体", "软件"], ["照著", "照着"], ["看著", "看着"], ["支援", "支持"], ["设定", "设置"], ["连结", "链接"], ["储存", "保存"], ["汇出", "导出"], ["汇入", "导入"], ["讯息", "信息"], ["资讯", "信息"], ["使用者", "用户"], ["藉此", "借此"]];
 function toHans(t){
@@ -2197,7 +2197,7 @@ I18N.es = {
   "tutExScore": "{sum} = {total} → la última cifra, {n}, son los puntos.",
   "tutExScoreSmall": "{sum} = {total}, así que los puntos son {n}.",
   "howTo": "Cómo usar",
-  "privacy": "Política de privacidad",
+  "privacy": "Términos y privacidad",
   "contact": "Contacto",
   "mGuide": "Guía",
   "mGuideSub": "Lee sobre las reglas y las probabilidades",
@@ -2494,7 +2494,7 @@ I18N['zh-Hant'] = {
   "tutExScore": "{sum} = {total} → 個位數的 {n} 就是點數。",
   "tutExScoreSmall": "{sum} = {total}，所以點數就是 {n}。",
   "howTo": "使用方法",
-  "privacy": "隱私權政策",
+  "privacy": "條款與隱私",
   "contact": "聯絡我們",
   "mGuide": "解說指南",
   "mGuideSub": "閱讀規則與機率的解說",
@@ -2791,7 +2791,7 @@ I18N.ko = {
   "tutExScore": "{sum} = {total} → 일의 자리 {n}이 점수입니다.",
   "tutExScoreSmall": "{sum} = {total}이므로 점수는 그대로 {n}입니다.",
   "howTo": "사용 방법",
-  "privacy": "개인정보 처리방침",
+  "privacy": "약관·개인정보",
   "contact": "문의",
   "mGuide": "해설 가이드",
   "mGuideSub": "규칙과 확률 해설 읽기",
