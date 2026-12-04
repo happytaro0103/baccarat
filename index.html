@@ -189,9 +189,9 @@
     /* 左右に並べたときは重なりを深くする（1枚ごとにカードの高さの0.3ずつ右へ。左上の数字とマークは見える）。半分の幅でもカードを大きくするため */
     #roundArea .card + .card:not(.slot-card),#tableArea:not(.single) .card + .card:not(.slot-card),#tutArea:not(.single):not(.board-q) .card + .card:not(.slot-card){margin-left:var(--ov, calc(var(--ch) * -0.4))}
   }
-  /* 判断練習：上の行「間違いの表示・結果」「問い・まとめ」、左右の手札の場、下にボタン（実戦練習と同じ3段）。高さは先に確保して、カードを動かさない */
+  /* 判断練習：左右の手札の場、文章の行「間違いの表示・結果」「問い・まとめ」、下にボタン（実戦練習と同じ並び。文章はボタンのすぐ上＝ブラックジャック版と同じ場所）。高さは先に確保して、カードを動かさない */
   @media (orientation:portrait){
-    #roundArea{grid-template-rows:auto minmax(0,1fr) auto;row-gap:8px}
+    #roundArea{grid-template-rows:minmax(0,1fr) auto auto;row-gap:8px}
     #roundArea > .round-top{grid-column:1 / -1}
     #roundArea > .qa{padding-top:0}
     /* 手札の場：実戦練習の場と同じ薄い枠。カードは場の上下の真ん中 */
@@ -204,7 +204,7 @@
   .round-msg.result{font-size:1rem;font-weight:bold;color:var(--text)}
   .round-sum{font-size:0.75rem;color:var(--sub)}   /* まとめは小さく灰色（ブラックジャック版の結果の下の行と同じ） */
   #roundEnd{display:none}
-  /* 上の行（実戦練習の上の行と同じ使い方）：問い、間違えたあとは間違いの説明（問いと両方入るときは両方）、勝負の終わりは結果とまとめ。
+  /* 文章の行（実戦練習の文章の行と同じ使い方）：問い、間違えたあとは間違いの説明（問いと両方入るときは両方）、勝負の終わりは結果とまとめ。
      高さは、いちばん高くなる表示（--rtop-h）で先に確保して、カードを動かさない */
   .round-top{display:flex;flex-direction:column;justify-content:center;gap:4px;height:var(--rtop-h, auto);overflow:hidden;text-align:center}
   .round-top > *{flex-shrink:0;margin:0}
@@ -259,7 +259,7 @@
   @media (max-width:340px){ .live-rates{column-gap:6px} }   /* 幅320でも P・B・T が1行に入るように（どれも100%のとき、間12pxでは入らない） */
   .live-rates i{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:3px;font-style:normal;font-size:0.6rem;font-weight:bold;color:#fff;margin-right:3px}
   .live-rates i.b{background:var(--bd-b)} .live-rates i.p{background:var(--bd-p)} .live-rates i.t{background:var(--bd-t)}
-  /* 実戦練習は「上の行・左右の場・下の行」の3段。予想する前・配っている間・終わったときで、どの段の大きさも変えない（カードが動かない） */
+  /* 実戦練習は「左右の場・文章の行・下の行」の3段（文章はボタンのすぐ上）。予想する前・配っている間・終わったときで、どの段の大きさも変えない（カードが動かない） */
   #liveArea{--card-max:min(calc(var(--vh) * 14), 104px);gap:10px}
   .live-top{text-align:center}
   .pick-note{font-size:0.85rem;color:var(--sub);text-align:center;margin-bottom:2px}
@@ -707,14 +707,6 @@
   <div class="live-board" id="liveBoard"></div>
   <div class="live-rates" id="liveRates"></div>
   <div class="table-area" id="liveArea">
-    <!-- 上の行：問い → 予想と進み具合 → 結果（同じ場所に重ねて、高さを変えない） -->
-    <div class="live-top">
-      <div class="pick-note" id="livePickNote"></div>
-      <div class="live-line">
-        <div class="question-text" id="liveQ"></div>
-        <div class="round-msg" id="liveMsg"></div>
-      </div>
-    </div>
     <!-- 左右の場：予想する前は予想のボタン、予想したあとは同じ場所・同じ大きさの手札（めくるときは、押した場をそのまま押す） -->
     <div class="live-field" id="liveChoices">
       <button type="button" class="pick-zone" data-lv="player"><i class="p" aria-hidden="true">P</i><span data-i18n="player">プレイヤー</span><small data-i18n="lvPickHint">タップして予想</small></button>
@@ -730,6 +722,14 @@
         <div class="cards-row" id="lvBCards"></div>
         <div class="total-badge" id="lvBTotal"></div>
         <div class="tap-hint" data-i18n="lvTapHint">タップしてめくる</div>
+      </div>
+    </div>
+    <!-- 文章の行（場と下の行のあいだ）：問い → 予想と進み具合 → 結果（同じ場所に重ねて、高さを変えない） -->
+    <div class="live-top">
+      <div class="pick-note" id="livePickNote"></div>
+      <div class="live-line">
+        <div class="question-text" id="liveQ"></div>
+        <div class="round-msg" id="liveMsg"></div>
       </div>
     </div>
     <!-- 下の行：予想する前はタイのボタン、終わったら［メニュー］［次の勝負］（同じ場所） -->
@@ -789,11 +789,6 @@
   <div class="live-board" id="roundBoard"></div>
   <div class="live-rates" id="roundRates"></div>
   <div class="table-area" id="roundArea">
-    <!-- 上の行：間違いの表示・結果 → 問い・まとめ（実戦練習の上の行と同じ場所） -->
-    <div class="round-top" id="roundTop">
-      <div class="round-msg" id="roundMsg"></div>
-      <div class="question-text" id="roundQ"></div>
-    </div>
     <div class="hand">
       <div class="row-label" data-i18n="player">プレイヤー</div>
       <div class="cards-row" id="rPlayerCards"></div>
@@ -803,6 +798,11 @@
       <div class="row-label" data-i18n="banker">バンカー</div>
       <div class="cards-row" id="rBankerCards"></div>
       <div class="total-badge" id="rBankerTotal"></div>
+    </div>
+    <!-- 文章の行：間違いの表示・結果 → 問い・まとめ（手札とボタンのあいだ。実戦練習と同じ場所） -->
+    <div class="round-top" id="roundTop">
+      <div class="round-msg" id="roundMsg"></div>
+      <div class="question-text" id="roundQ"></div>
     </div>
     <div class="qa">
       <div class="choices" id="roundChoices"></div>
@@ -1805,7 +1805,7 @@ function lockRoundBottom(){
   const key = innerWidth + 'x' + innerHeight + '|' + getComputedStyle(document.documentElement).getPropertyValue('--ts') + '|' + lang;
   if(key === roundLockKey) return;
   roundLockKey = key;
-  // 上の行の高さ：問い・間違いの説明（問いは隠す）・勝負の終わり（結果とまとめ）のうち、いちばん高いもの
+  // 文章の行の高さ：問い・間違いの説明（問いは隠す）・勝負の終わり（結果とまとめ）のうち、いちばん高いもの
   const top = $('roundTop'), H = () => top.scrollHeight;
   const sm = [msg.className, msg.textContent], sq = q.innerHTML;
   top.style.removeProperty('--rtop-h'); q.style.display = '';
@@ -1883,7 +1883,7 @@ function fitCards(){
     const handH = h => ta !== $('roundArea') ? h.scrollHeight : [...h.children].reduce((s, k) => { const m = getComputedStyle(k); return s + k.getBoundingClientRect().height + parseFloat(m.marginTop) + parseFloat(m.marginBottom); }, 0)
       + parseFloat(getComputedStyle(h).paddingTop) + parseFloat(getComputedStyle(h).paddingBottom) + h.offsetHeight - h.clientHeight;
     over = Math.max(...hands.filter(h => h.style.display !== 'none').map(handH))
-      + [...ta.children].filter(k => !k.classList.contains('hand') && getComputedStyle(k).display !== 'none').reduce((s, k) => s + (k.id === 'roundTop' ? k.offsetHeight : k.scrollHeight), 0) + rowGaps - inner;   // 上の行は高さを固定している（中身が多いときは問いを隠す）
+      + [...ta.children].filter(k => !k.classList.contains('hand') && getComputedStyle(k).display !== 'none').reduce((s, k) => s + (k.id === 'roundTop' ? k.offsetHeight : k.scrollHeight), 0) + rowGaps - inner;   // 文章の行は高さを固定している（中身が多いときは問いを隠す）
   } else if(FIT_LAND.matches){
     over = Math.max(...[...ta.children].map(k => k.scrollHeight)) - inner;
     // 実戦練習：手札は場の升の中で上下中央にそろうので、はみ出しは上にも出る（scrollHeight では分からない）。升の中身の高さを足して比べる
@@ -3265,7 +3265,7 @@ function setRoundMsg(cls, fn){
   const msg = $('roundMsg'); msg.className = cls; msg.textContent = fn ? fn() : '';
   fitRoundTop();
 }
-// 上の行：間違いの説明と問いが両方入るときは両方、入らないときは問いを隠して説明だけを出す
+// 文章の行：間違いの説明と問いが両方入るときは両方、入らないときは問いを隠して説明だけを出す
 // （次の問いは、点線の「?」とボタンの形で分かる。勝負の終わりは結果とまとめの両方を出す）
 function fitRoundTop(){
   const top = $('roundTop'), q = $('roundQ');
@@ -3414,7 +3414,7 @@ function endRound(){
   if(!roundReview){ const k = pt > bt ? 'p' : bt > pt ? 'b' : 't'; roundSeq += k.toUpperCase(); roundStats[k]++; saveState(); renderRoundStats(); renderRoundBoard(); }
   const w = pt > bt ? 'rResPlayer' : bt > pt ? 'rResBanker' : 'rResTie';
   const nat = round.p.length === 2 && round.b.length === 2 && (B.isNatural(B.handTotal(ranksOf(round.p))) || B.isNatural(B.handTotal(ranksOf(round.b))));
-  // 上の行に結果（大きく）、その下にまとめ（小さく）。最後の答えを間違えたときの説明は「振り返る」で見る（ブラックジャック版の実戦練習と同じ形）
+  // 文章の行に結果（大きく）、その下にまとめ（小さく）。最後の答えを間違えたときの説明は「振り返る」で見る（ブラックジャック版の実戦練習と同じ形）
   const resultText = () => t(w, { p: pt, b: bt }) + (nat ? t('rNatTag') : '');
   $('roundArea').classList.add('ended');
   setRoundMsg('round-msg result', resultText);
