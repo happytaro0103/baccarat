@@ -174,7 +174,8 @@
      「10」の数字も隠れない幅で、枚数や数字によって重なりを変えない（カードが左右に動かないように） */
   /* 置き場所を固定するための見えない空きと、次に来る場所の点線の枠（押せないので灰色） */
   .card.slot-card + .card.slot-card{margin-left:6px}   /* 配る前の点線の枠は重ねずに並べる */
-  .card.slot-card{background:transparent;border:2px dashed rgba(255,255,255,0.4);box-shadow:none;color:var(--sub);align-items:center;justify-content:center;font-size:1rem}
+  /* 配る前の枠は、場所（高さ）だけ取って見せない（予想を押した直後に、カードが来るまでの一瞬だけ点線が見えていたため） */
+  .card.slot-card{visibility:hidden;background:transparent;border:2px dashed rgba(255,255,255,0.4);box-shadow:none}
   .rank-top,.rank-bottom{font-size:calc(var(--ch) * 0.1425);line-height:1}
   .rank-bottom{align-self:flex-end;transform:rotate(180deg)}
   .suit-mid{font-size:calc(var(--ch) * 0.23);text-align:center;line-height:1}
