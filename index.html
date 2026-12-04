@@ -366,6 +366,8 @@
     .modal-overlay{align-items:flex-end;padding:0}
     .modal-box{max-width:none;max-height:85%;border-bottom:none;border-radius:22px 22px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));animation:sheet-up .22s ease-out}
     .modal-box::before{content:"";display:block;flex-shrink:0;width:36px;height:4px;border-radius:2px;background:rgba(255,255,255,0.3);margin:0 auto 12px}
+    /* つまみは「下に引いて閉じられる」しるし。閉じてはいけない小窓（答えたあとの結果）は線だけ消し、余白は残す（ブラックジャック版と同じ） */
+    .modal-overlay:not(.swipe-close) .modal-box::before{background:transparent}
   }
   @keyframes sheet-up{from{transform:translateY(60px)}to{transform:none}}
   @media (prefers-reduced-motion:reduce){ .modal-box{animation:none} }
@@ -925,7 +927,7 @@
 </footer>
 
 <!-- 練習中の設定の小窓（設定画面の「表示」の部品をここに移して表示する） -->
-<div class="modal-overlay" id="settingsModal">
+<div class="modal-overlay swipe-close" id="settingsModal">
   <div class="modal-box" role="dialog" aria-modal="true">
     <div class="modal-scroll">
       <div class="sheet-title" data-i18n="mSettings">設定</div>
@@ -1713,7 +1715,7 @@ function answer(ans){
   saveState();
   renderStats();
   lastResultRender = () => fillPracticeResult(q, ok, reviewMsg);
-  $('resultModal').classList.remove('rv-close');
+  $('resultModal').classList.remove('rv-close', 'swipe-close');
   lastResultRender();
   $('resultModal').classList.add('show');
 }
@@ -3134,7 +3136,7 @@ function tutAnswer(key){
   if(ok) tut.correct++;
   $('tutChoices').querySelectorAll('.choice').forEach(b => { b.disabled = true; });
   lastResultRender = () => fillTutResult(key);
-  $('resultModal').classList.remove('rv-close');
+  $('resultModal').classList.remove('rv-close', 'swipe-close');
   lastResultRender();
   $('resultModal').classList.add('show');
 }
@@ -3507,10 +3509,73 @@ function showRoundReview(){
   });
   $('modalNote').style.display = 'none';
   setGuideLink(null);
-  $('resultModal').classList.add('rv-close');   // ボタンは［閉じる］だけ（ブラックジャック版と同じ）
+  $('resultModal').classList.add('rv-close', 'swipe-close');   // ボタンは［閉じる］だけ。外を押す・下に引いても閉じる（ブラックジャック版の「この勝負の判断」と同じ）
   $('resultModal').classList.add('show');
 }
-function closeRoundReview(){ $('resultModal').classList.remove('show', 'rv-close'); lastResultRender = null; }
+function closeRoundReview(){ $('resultModal').classList.remove('show', 'rv-close', 'swipe-close'); lastResultRender = null; }
+// 振り返りの小窓だけは、外を押したら閉じる（答えたあとの結果の小窓は、外を押しても閉じない）
+$('resultModal').addEventListener('click', e => { if(e.target === e.currentTarget && $('resultModal').classList.contains('rv-close')) closeRoundReview(); });
+
+// 下から出る小窓（縦長のスマホ）を、つまみ、または中身が一番上のときに下へ引いて閉じる（ブラックジャック版と同じ）。
+// 高さの4分の1以上引くか、勢いよくはらうと閉じる（外側を押したときと同じ動き）。少しだけなら元に戻る。
+// 引いて閉じられるのは .swipe-close の付いた小窓だけ（結果の小窓は、振り返りのときだけ付く）
+(function(){
+  const SHEET = window.matchMedia('(orientation:portrait) and (max-width:600px)');
+  const calm = window.matchMedia('(prefers-reduced-motion:reduce)');
+  document.querySelectorAll('.modal-overlay').forEach(ov => {
+    const box = ov.querySelector('.modal-box');
+    let y0 = 0, x0 = 0, dy = 0, pts = [], ok = false, drag = false, live = false, bg = '';
+    const reset = () => { box.style.transition = ''; box.style.transform = ''; ov.style.backgroundColor = ''; };
+    box.addEventListener('touchstart', e => {
+      live = false; drag = false;
+      if(!SHEET.matches || e.touches.length !== 1 || !ov.classList.contains('swipe-close')) return;
+      const t = e.touches[0], r = box.getBoundingClientRect();
+      // つまみのあたり（上の 30px）か、触った所から上の中身がすべて一番上までスクロールしているときだけ
+      ok = t.clientY - r.top < 30;
+      if(!ok){
+        ok = true;
+        for(let el = e.target; el && el !== ov; el = el.parentElement){ if(el.scrollTop > 0){ ok = false; break; } }
+      }
+      if(!ok) return;
+      live = true; y0 = t.clientY; x0 = t.clientX; dy = 0; pts = [];
+      bg = getComputedStyle(ov).backgroundColor;
+    }, { passive:true });
+    box.addEventListener('touchmove', e => {
+      if(!live) return;
+      const t = e.touches[0], d = t.clientY - y0, dx = t.clientX - x0;
+      if(!drag){
+        if(Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(d)){ live = false; return; }   // 横の動きは引く動作にしない
+        if(d < -8){ live = false; return; }                                        // 上へは今までどおりスクロール
+        if(d < 8) return;                                                           // 8px までは押す・スクロールの邪魔をしない
+        drag = true; y0 = t.clientY; box.style.transition = 'none';
+      }
+      e.preventDefault();
+      dy = Math.max(0, t.clientY - y0);
+      box.style.transform = 'translateY(' + dy + 'px)';
+      pts.push([e.timeStamp, dy]); while(pts.length > 2 && e.timeStamp - pts[0][0] > 100) pts.shift();   // 最後の 0.1 秒の動き
+      const m = bg.match(/[\d.]+/g);
+      if(m && m.length >= 3) ov.style.backgroundColor = 'rgba(' + m[0] + ',' + m[1] + ',' + m[2] + ',' + ((m[3] === undefined ? 1 : +m[3]) * Math.max(0, 1 - dy / box.offsetHeight)) + ')';
+    }, { passive:false });
+    const end = e => {
+      if(!live) return; live = false;
+      if(!drag) return; drag = false;
+      const h = box.offsetHeight, a = pts[0] || [e.timeStamp, 0], v = (dy - a[1]) / Math.max(16, e.timeStamp - a[0]);   // 離す直前の速さ（1ミリ秒あたりの距離）
+      const close = dy > h * 0.25 || (v > 0.5 && dy > 20);
+      const ms = calm.matches ? 0 : (close ? 180 : 200);
+      box.style.transition = ms ? 'transform ' + ms + 'ms ease-out' : 'none';
+      ov.style.transition = ms ? 'background-color ' + ms + 'ms ease-out' : '';
+      box.style.transform = close ? 'translateY(' + h + 'px)' : '';
+      if(!close) ov.style.backgroundColor = '';
+      setTimeout(() => {
+        ov.style.transition = '';
+        if(close){ ov.dispatchEvent(new MouseEvent('click', { bubbles:true })); }   // 外側を押したときと同じ閉じ方
+        reset();
+      }, ms);
+    };
+    box.addEventListener('touchend', end);
+    box.addEventListener('touchcancel', e => { if(live && drag){ dy = 0; end(e); } live = false; });
+  });
+})();
 
 // ---------- 復習（一覧と、解き直し方の選択） ----------
 // 判断練習を中心にしたので、3枚目・点数の単品の練習は、間違えたものを復習するときに選べるようにする
