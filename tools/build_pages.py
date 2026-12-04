@@ -299,7 +299,7 @@ def page(lang, fn):
 </head>
 <body>
 <header class="site">
-  <div class="site-title"><a class="site-parent" href="{SITE}">{PARENT[lang]}</a> / {APP[lang]}</div>
+  <div class="site-title"><a class="site-parent" href="{SITE}{L['dir']}">{PARENT[lang]}</a> / {APP[lang]}</div>
   <div class="play-header"><a class="back-btn" href="{back_href}">{back_label}</a>{prog}<span class="mode-badge">{badge}</span></div>
 </header>
 <div class="page-content">
