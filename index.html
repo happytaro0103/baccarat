@@ -493,6 +493,9 @@
   .tut-lesson:disabled{color:var(--sub);cursor:default}
   .tut-lesson:disabled .st::after{content:""}
   .tut-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+  /* 入門を全部終えたときの知らせ（ブラックジャック版の .tut-fb.ok と同じ緑の枠） */
+  .tut-all{margin-top:12px;background:rgba(79,212,135,0.12);border-color:rgba(79,212,135,0.5)} .tut-all b{color:var(--ok)} .tut-all p{margin:4px 0 0;font-size:calc(0.85rem * var(--ts));line-height:1.6}
+  .tut-guide{display:block;padding:10px 2px 0;text-decoration:none;font-size:calc(0.85rem * var(--ts))}
   .tut-card p{font-size:calc(0.85rem * var(--ts));line-height:1.7;margin:0 0 10px}
   .tut-card p:last-child{margin-bottom:0}
   .tut-card b{font-weight:bold}
@@ -1112,6 +1115,14 @@ const I18N = {
     dispTitle: '表示', tsLabel: '文字の大きさ', tsSmall: '文字を小さく', tsLarge: '文字を大きく',
     tsNote: '説明・問題文などの文章が、選んだ大きさになります（ボタンや見出しの大きさは変わりません）。',
     iconAlt: 'アプリアイコン',
+    tutAllH: "入門はすべて完了です",
+    tutAllP: "「判断練習」で、点数の数え方と3枚目のルールを身につけていきましょう。",
+    tutMore: "もっと詳しく：{t}（解説ガイド）",
+    tutHub: "解説ガイドでルールと確率を学ぶ",
+    gPoints: "点数の数え方",
+    gRules: "バカラのルール",
+    gThird: "3枚目のルール",
+    gMyths: "よくある誤解",
     totLabel: '点数を表示',
     totNote: '手札の下に点数（合計の一の位）を出します。判断練習では、点数を答えたあとに出ます。オフにすると、自分で点数を数えながら進める練習になります。',
     motionLabel: 'カードの動き',
@@ -1248,6 +1259,14 @@ const I18N = {
     dispTitle: 'Display', tsLabel: 'Text size', tsSmall: 'Smaller text', tsLarge: 'Larger text',
     tsNote: 'Explanations and questions use the size you choose (buttons and headings stay the same).',
     iconAlt: 'App icon',
+    tutAllH: "You have finished the basics",
+    tutAllP: "Keep going with the \"Decision drill\" to master counting points and the third-card rule.",
+    tutMore: "Learn more: {t} (Guide)",
+    tutHub: "Learn the rules and odds in the Guide",
+    gPoints: "Counting Points",
+    gRules: "Baccarat Rules",
+    gThird: "The Third-Card Rule",
+    gMyths: "Common Myths",
     totLabel: 'Show points',
     totNote: 'Shows each hand\'s points (the last digit of the total) under the cards. In the decision drill, they appear after you answer. Turn this off to practice counting the points yourself.',
     motionLabel: 'Card motion',
@@ -2005,6 +2024,8 @@ function fitCards(){
 // ---------- 入門 ----------
 // レッスン：説明のページ（文章とカードの例）→ 練習問題 → 完了。文章は I18N のキーで持つ（**…** は太字）
 const C = (r, s) => ({ r, s });
+// 各レッスンのあとに出す、解説ガイドの記事（ページ・題名の辞書の名前）
+const TUT_GUIDE = [['points.html', 'gPoints'], ['rules.html', 'gRules'], ['third-card.html', 'gThird'], ['third-card.html', 'gThird'], ['myths.html', 'gMyths']];
 const LESSONS = [
   { t:'L1t', s:'L1s', pages: [
       [ { p:'L1p1' }, { p:'L1p2' }, { cards:[C(1,'heart')], eq:'L1e1' }, { p:'L1p3' }, { cards:[C(7,'club')], eq:'L1e2' },
@@ -2344,6 +2365,14 @@ I18N.es = {
   "tsLarge": "Texto más grande",
   "tsNote": "Las explicaciones y preguntas usan el tamaño que elijas (los botones y títulos no cambian).",
   "iconAlt": "Icono de la app",
+  "tutAllH": "Has terminado lo básico",
+  "tutAllP": "Sigue con la «Práctica de jugadas» para dominar el conteo de puntos y la regla de la tercera carta.",
+  "tutMore": "Más información: {t} (Guía)",
+  "tutHub": "Aprende las reglas y las probabilidades en la Guía",
+  "gPoints": "Cómo contar los puntos",
+  "gRules": "Reglas del baccarat",
+  "gThird": "La regla de la tercera carta",
+  "gMyths": "Mitos frecuentes",
   "totLabel": "Mostrar los puntos",
   "totNote": "Muestra los puntos de cada mano (la última cifra de la suma) debajo de las cartas. En la práctica de jugadas aparecen después de responder. Desactívalo para practicar contando los puntos tú mismo.",
   "motionLabel": "Movimiento de las cartas",
@@ -2643,6 +2672,14 @@ I18N['zh-Hant'] = {
   "tsLarge": "放大文字",
   "tsNote": "說明與題目會使用你選的大小（按鈕與標題不變）。",
   "iconAlt": "應用程式圖示",
+  "tutAllH": "入門課程全部完成",
+  "tutAllP": "接著用「判斷練習」熟悉點數的算法和第三張牌規則吧。",
+  "tutMore": "深入了解：{t}（解說指南）",
+  "tutHub": "在解說指南學習規則與機率",
+  "gPoints": "點數的算法",
+  "gRules": "百家樂規則",
+  "gThird": "第三張牌規則",
+  "gMyths": "常見的誤解",
   "totLabel": "顯示點數",
   "totNote": "在牌的下方顯示每手牌的點數（合計的個位數）。判斷練習中會在回答後顯示。想自己練習算點數時，可以關閉。",
   "motionLabel": "牌的動畫",
@@ -2942,6 +2979,14 @@ I18N.ko = {
   "tsLarge": "글자 크게",
   "tsNote": "설명과 문제가 고른 크기로 표시됩니다(버튼과 제목은 그대로).",
   "iconAlt": "앱 아이콘",
+  "tutAllH": "입문을 모두 마쳤습니다",
+  "tutAllP": "「판단 연습」에서 점수 세는 법과 세 번째 카드 규칙을 익혀 봅시다.",
+  "tutMore": "더 알아보기: {t}(해설 가이드)",
+  "tutHub": "해설 가이드에서 규칙과 확률 배우기",
+  "gPoints": "점수 세는 법",
+  "gRules": "바카라 규칙",
+  "gThird": "세 번째 카드 규칙",
+  "gMyths": "자주 하는 오해",
   "totLabel": "점수 표시",
   "totNote": "카드 아래에 각 손패의 점수(합계의 일의 자리)를 표시합니다. 판단 연습에서는 답한 뒤에 나옵니다. 직접 점수를 세는 연습을 하려면 끄세요.",
   "motionLabel": "카드 움직임",
@@ -3065,8 +3110,12 @@ function renderTut(){
       h += '<button type="button" class="tut-lesson' + (done ? ' done' : '') + '" data-li="' + i + '"' + (L.soon ? ' disabled' : '') + '>'
         + '<span class="n">' + (done ? '✓' : i + 1) + '</span><span class="tl-text"><b>' + t(L.t) + '</b><small>' + t(L.s) + '</small></span><span class="st">' + st + '</span></button>';
     });
-    body.innerHTML = h + '</div>';
-    $('tutFoot').innerHTML = '';
+    h += '</div>';
+    // 全部終えたら：完了の知らせと判断練習へのボタン（ブラックジャック版と同じ）
+    const allDone = next < 0;
+    if(allDone) h += '<div class="tut-card tut-all"><b>' + t('tutAllH') + '</b><p>' + t('tutAllP') + '</p></div>';
+    body.innerHTML = h;
+    if(allDone) tutFoot([['third', t('tutGoThird')]]); else $('tutFoot').innerHTML = '';
   } else if(tut.mode === 'page'){
     const L = LESSONS[tut.li], blocks = L.pages[tut.page];
     let h = '<h2 class="tut-h">' + (tut.li + 1) + '. ' + t(L.t) + '</h2><div class="tut-card">';
@@ -3086,7 +3135,10 @@ function renderTut(){
     const nextL = LESSONS.findIndex((x, i) => i > tut.li && !x.soon);
     body.innerHTML = '<h2 class="tut-h">' + t('tutCompleteH', { n: tut.li + 1, t: t(L.t) }) + '</h2><div class="tut-card"><p>'
       + t('tutCompleteScore', { m, c: tut.correct }) + '</p>' + (nextL < 0 ? '<p>' + t('tutAllDone') + '</p>' : '')
-      + '</div>';
+      + '</div>'
+      // 解説ガイドの、このレッスンに当たる記事へ（最後のレッスンは目次へのリンクも。ブラックジャック版と同じ）
+      + '<a class="text-link tut-guide" href="' + guideHref(TUT_GUIDE[tut.li][0]) + '">' + t('tutMore', { t: t(TUT_GUIDE[tut.li][1]) }) + ' ›</a>'
+      + (nextL < 0 ? '<a class="text-link tut-guide" href="' + guideHref('guide.html') + '">' + t('tutHub') + ' ›</a>' : '');
     tutFoot(nextL < 0 ? [['third', t('tutGoThird')]] : [['lesson' + nextL, t('tutNextLesson')]]);
   }
 }
