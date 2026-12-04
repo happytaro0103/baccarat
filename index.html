@@ -295,6 +295,8 @@
   #practiceView .tap-hint,#roundView .tap-hint{display:none}
   .total-badge.is-empty{visibility:hidden}
   .round-msg .mk-ok{color:var(--ok)} .round-msg .mk-ng{color:var(--miss)}
+  .round-msg .lv-sub{margin-top:4px;font-size:0.75rem;font-weight:normal;color:var(--sub)}   /* 実戦練習の結果の2行目（ブラックジャック版の結果の下の行と同じ大きさ） */
+  .round-msg .lv-sub .mk-ok,.round-msg .lv-sub .mk-ng{font-weight:bold}
   /* 裏向きのカード（ブラックジャック版の伏せ札と同じ：緑のしま模様に白い縁） */
   .card.back{background:repeating-linear-gradient(45deg,#1f6d53 0,#1f6d53 6px,#185a43 6px,#185a43 12px);border:4px solid #f7f4ec;padding:0}
   /* 表に返すとき：横に縮めて、表の絵に替えて広げる（くるっと裏返る見え方） */
@@ -1044,7 +1046,7 @@ const I18N = {
     lvModeNote: '各側の1枚目は表、2枚目は裏向きで置きます。「めくる」にすると、予想した側の裏向きのカードは、手札をタップして表にします。もう一方はディーラー役が自動で表にします。',
     lvTapHint: 'タップしてめくる', lvPickHint: 'タップして予想', lvTieLong: 'タイ（引き分け）', sHit: '予想の当たり',
     lvQ: 'どちらが勝つと思う？', lvGuessed: '予想：{g}',
-    lvRes: '{r}　予想\u00a0{m}', lvRates: '出た割合（理論）',
+    lvSub: '{n}予想\u00a0{m}', lvNat: 'ナチュラル・', lvRates: '出た割合（理論）',
     lvShuffled: '山札を混ぜ直しました（罫線も新しくなります）',
     mRound: '判断練習', mRoundSub: '点数を数えて、3枚目を判断する', nextRound: '次の勝負',
     sRounds: '勝負', sShoe: '山札', sDecks: 'デッキ',
@@ -1177,7 +1179,7 @@ const I18N = {
     lvModeNote: 'Each hand\'s first card is face up and the second face down. With "Flip", you tap the hand you predicted to turn its face-down card over. The dealer turns over the other hand automatically.',
     lvTapHint: 'Tap to flip', lvPickHint: 'Tap to predict', lvTieLong: 'Tie', sHit: 'Correct picks',
     lvQ: 'Who do you think will win?', lvGuessed: 'Your pick: {g}',
-    lvRes: '{r}  Pick\u00a0{m}', lvRates: 'Results (theory)',
+    lvSub: '{n}Pick\u00a0{m}', lvNat: 'Natural · ', lvRates: 'Results (theory)',
     lvShuffled: 'The shoe was reshuffled (the scoreboard starts over)',
     mRound: 'Decision drill', mRoundSub: 'Count the points and decide on the third card', nextRound: 'Next round',
     sRounds: 'Rounds', sShoe: 'Shoe', sDecks: '\u00a0decks',
@@ -1858,7 +1860,8 @@ function lockLiveBottom(){
   const sm = [msg.className, msg.innerHTML], sq = q.textContent;
   msg.style.minHeight = ''; q.style.minHeight = '';
   let hm = 0, hq = 0;
-  [['round-msg', t('lvShuffled')], ['round-msg result ok', t('lvRes', { r: t('rResPlayer', { p: 9, b: 8 }) + t('rNatTag'), m: '✕' })]].forEach(([c, x]) => { msg.className = c; msg.textContent = x; hm = Math.max(hm, msg.scrollHeight); });
+  msg.className = 'round-msg'; msg.textContent = t('lvShuffled'); hm = msg.scrollHeight;
+  paintLiveResult(msg, 'player', 9, 8, true, false); hm = Math.max(hm, msg.scrollHeight);   // いちばん長い結果（2行目にナチュラル）
   [t('lvQ'), t('lvGuessed', { g: t('player') })].forEach(x => { q.textContent = x; hq = Math.max(hq, q.scrollHeight); });
   msg.className = sm[0]; msg.innerHTML = sm[1]; q.textContent = sq;   // 結果の行は○✕に色の付いた部品があるので innerHTML で戻す
   msg.style.minHeight = hm + 'px'; q.style.minHeight = hq + 'px';
@@ -2213,7 +2216,7 @@ I18N.es = {
   "sHit": "Aciertos",
   "lvQ": "¿Quién crees que ganará?",
   "lvGuessed": "Tu predicción: {g}",
-  "lvRes": "{r}  Predicción\u00a0{m}",
+  "lvSub": "{n}Predicción\u00a0{m}", "lvNat": "Natural · ",
   "lvRates": "Resultados (teoría)",
   "lvShuffled": "Se barajó el sabot (el marcador empieza de nuevo)",
   "mRound": "Práctica de jugadas",
@@ -2510,7 +2513,7 @@ I18N['zh-Hant'] = {
   "sHit": "猜中",
   "lvQ": "你認為哪一方會贏？",
   "lvGuessed": "你的預測：{g}",
-  "lvRes": "{r}　預測\u00a0{m}",
+  "lvSub": "{n}預測\u00a0{m}", "lvNat": "例牌・",
   "lvRates": "出現比例（理論值）",
   "lvShuffled": "牌靴已重新洗牌（路單從頭開始）",
   "mRound": "判斷練習",
@@ -2807,7 +2810,7 @@ I18N.ko = {
   "sHit": "적중",
   "lvQ": "어느 쪽이 이길 것 같나요?",
   "lvGuessed": "내 예상: {g}",
-  "lvRes": "{r}  예상\u00a0{m}",
+  "lvSub": "{n}예상\u00a0{m}", "lvNat": "내추럴 · ",
   "lvRates": "나온 비율(이론)",
   "lvShuffled": "슈를 다시 섞었습니다(출목표도 새로 시작)",
   "mRound": "판단 연습",
@@ -3615,13 +3618,19 @@ function paintLiveTexts(){
   $('liveQ').textContent = live.result ? '' : live.guess ? t('lvGuessed', { g: t(live.guess) }) : t('lvQ');
   if(!live.result) return;
   const { w, pt, bt, nat, hit } = live.result;
-  const r = t(w === 'player' ? 'rResPlayer' : w === 'banker' ? 'rResBanker' : 'rResTie', { p: pt, b: bt }) + (nat ? t('rNatTag') : '');
-  const msg = $('liveMsg');
+  paintLiveResult($('liveMsg'), w, pt, bt, nat, hit);
+}
+// 結果は2行（ブラックジャック版の実戦練習と同じ形）：1行目に勝ち負けと点数（大きく）、2行目に「ナチュラル・予想 ○」（小さく灰色。○✕だけ色）
+function paintLiveResult(msg, w, pt, bt, nat, hit){
   msg.className = 'round-msg result';
-  const [before, after] = t('lvRes', { r, m: '\u0000' }).split('\u0000');
-  msg.textContent = before;
+  msg.textContent = '';
+  const r = document.createElement('div'); r.textContent = t(w === 'player' ? 'rResPlayer' : w === 'banker' ? 'rResBanker' : 'rResTie', { p: pt, b: bt });
+  const sub = document.createElement('div'); sub.className = 'lv-sub';
+  const [before, after] = t('lvSub', { n: nat ? t('lvNat') : '', m: '\u0000' }).split('\u0000');
+  sub.textContent = before;
   const mk = document.createElement('span'); mk.className = hit ? 'mk-ok' : 'mk-ng'; mk.textContent = hit ? '○' : '✕';
-  msg.appendChild(mk); if(after) msg.appendChild(document.createTextNode(after));
+  sub.appendChild(mk); if(after) sub.appendChild(document.createTextNode(after));
+  msg.appendChild(r); msg.appendChild(sub);
 }
 function startLive(){ showView('live'); lockLiveBottom(); nextLive(); }
 function nextLive(){
