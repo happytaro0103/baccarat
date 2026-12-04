@@ -318,6 +318,8 @@
   .card.turning{transform:scaleX(0);transition:transform .14s ease-in}
   .card.turned{animation:turnOpen .16s ease-out}
   @keyframes turnOpen{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  /* 設定「カードの動き：オフ」：配る・めくる動きを止め、カードはすぐその場に出す（進む間隔は変えない） */
+  .no-motion .card.dealt, .no-motion .card.turned{animation:none}
   .round-msg.ok{color:var(--ok)}
   .slot.empty{color:transparent}
   @media (orientation:portrait) and (max-height:700px){ .live-board .board{--bd:15px} .live-board .board i{font-size:0.55rem} }
@@ -879,6 +881,15 @@
           </div>
         </div>
         <p class="rule-note" data-i18n="totNote">手札の下に点数（合計の一の位）を出します。判断練習では、点数を答えたあとに出ます。オフにすると、自分で点数を数えながら進める練習になります。</p>
+        <div class="sep"></div>
+        <div class="rule-row">
+          <span class="rule-label" data-i18n="motionLabel">カードの動き</span>
+          <div class="toggle-group">
+            <button type="button" class="toggle-btn" data-motion="on" data-i18n="on">オン</button>
+            <button type="button" class="toggle-btn" data-motion="off" data-i18n="off">オフ</button>
+          </div>
+        </div>
+        <p class="rule-note" data-i18n="motionNote">配られたカードが右上から出てくる動きと、裏向きのカードをめくる動きです。オフにすると、カードはすぐにその場に出ます。</p>
       </div>
       <div class="settings-title" data-i18n="mLive">実戦練習</div>
       <div class="settings-card">
@@ -1101,6 +1112,8 @@ const I18N = {
     tsNote: '説明・問題文などの文章が、選んだ大きさになります（ボタンや見出しの大きさは変わりません）。',
     totLabel: '点数を表示',
     totNote: '手札の下に点数（合計の一の位）を出します。判断練習では、点数を答えたあとに出ます。オフにすると、自分で点数を数えながら進める練習になります。',
+    motionLabel: 'カードの動き',
+    motionNote: '配られたカードが右上から出てくる動きと、裏向きのカードをめくる動きです。オフにすると、カードはすぐにその場に出ます。',
     resetSettings: '設定を初期値に戻す',
     resetConfirm: '設定を初期値に戻しますか？\n文字の大きさと点数の表示が最初の状態に戻ります。学習記録はそのままです。',
     dataTitle: '学習記録', dataMove: '別の端末に移す',
@@ -1234,6 +1247,8 @@ const I18N = {
     tsNote: 'Explanations and questions use the size you choose (buttons and headings stay the same).',
     totLabel: 'Show points',
     totNote: 'Shows each hand\'s points (the last digit of the total) under the cards. In the decision drill, they appear after you answer. Turn this off to practice counting the points yourself.',
+    motionLabel: 'Card motion',
+    motionNote: 'The motion of dealt cards sliding in from the top right, and of face-down cards turning over. Turn this off to make cards appear in place right away.',
     resetSettings: 'Restore default settings',
     resetConfirm: 'Restore default settings?\nText size, points display and how cards are revealed go back to their defaults. Learning records and language stay.',
     dataTitle: 'Learning records', dataMove: 'Move to another device',
@@ -1351,7 +1366,8 @@ let categoryStats = {};   // { player:{total,correct}, banker:{...} }
 let cellStats = {};       // { "種類|マス": {total,correct} }
 let reviewQueue = [];
 let questionCounter = 0;
-let showTotals = true;    // 手札の下に点数を出すか
+let showTotals = true;
+let cardMotion = true;    // 手札の下に点数を出すか
 let roundStats = { rounds:0, answers:0, correct:0, b:0, p:0, t:0 };   // 判断練習：勝負の数・答え・正解・実際に出た数（出た割合用。復習の勝負は数えない）
 let kindStats = { score:{ total:0, correct:0 }, draw:{ total:0, correct:0 } };   // 問いの種類ごとの成績（判断練習と復習の全部）。メニューの内訳「点数」「ドロー判断」
 let liveStats = { rounds:0, hits:0, b:0, p:0, t:0 };     // 実戦練習：勝負の数・予想の当たり・実際に出た数
@@ -1377,6 +1393,7 @@ function applyStateObject(s){
   cellStats = stats(s.cellStats);
   reviewQueue = normalizeQueue(s.reviewQueue);
   showTotals = s.showTotals !== false;
+  cardMotion = s.cardMotion !== false;
   const rs = s.roundStats || {};
   roundStats = { rounds: num(rs.rounds), answers: num(rs.answers), correct: Math.min(num(rs.correct), num(rs.answers)), b: num(rs.b), p: num(rs.p), t: num(rs.t) };
   const ks = s.kindStats || {}, kk = x => ({ total: num(x && x.total), correct: Math.min(num(x && x.correct), num(x && x.total)) });
@@ -1389,7 +1406,7 @@ function applyStateObject(s){
   return true;
 }
 function buildStateObject(){
-  return { app:'baccarat-trainer', v:1, statTotal, statCorrect, currentStreak, bestStreak, questionCounter, categoryStats, cellStats, reviewQueue, showTotals, roundStats, kindStats, liveStats, liveFlipMode, tutorial: tutState };
+  return { app:'baccarat-trainer', v:1, statTotal, statCorrect, currentStreak, bestStreak, questionCounter, categoryStats, cellStats, reviewQueue, showTotals, cardMotion, roundStats, kindStats, liveStats, liveFlipMode, tutorial: tutState };
 }
 
 function loadState(){
@@ -2324,6 +2341,8 @@ I18N.es = {
   "tsNote": "Las explicaciones y preguntas usan el tamaño que elijas (los botones y títulos no cambian).",
   "totLabel": "Mostrar los puntos",
   "totNote": "Muestra los puntos de cada mano (la última cifra de la suma) debajo de las cartas. En la práctica de jugadas aparecen después de responder. Desactívalo para practicar contando los puntos tú mismo.",
+  "motionLabel": "Movimiento de las cartas",
+  "motionNote": "El movimiento de las cartas repartidas que entran desde arriba a la derecha y de las cartas boca abajo al darse la vuelta. Desactívalo para que las cartas aparezcan en su sitio al instante.",
   "resetSettings": "Restablecer ajustes",
   "resetConfirm": "¿Restablecer los ajustes?\nEl tamaño del texto, los puntos y la forma de descubrir las cartas vuelven a sus valores iniciales. El registro de aprendizaje y el idioma se mantienen.",
   "dataTitle": "Registro de aprendizaje",
@@ -2620,6 +2639,8 @@ I18N['zh-Hant'] = {
   "tsNote": "說明與題目會使用你選的大小（按鈕與標題不變）。",
   "totLabel": "顯示點數",
   "totNote": "在牌的下方顯示每手牌的點數（合計的個位數）。判斷練習中會在回答後顯示。想自己練習算點數時，可以關閉。",
+  "motionLabel": "牌的動畫",
+  "motionNote": "發出的牌從右上方滑入、背面的牌翻開時的動畫。關閉後，牌會直接出現在原位。",
   "resetSettings": "恢復預設設定",
   "resetConfirm": "要將設定恢復預設值嗎？\n文字大小、點數顯示與翻牌方式會恢復初始狀態。學習紀錄與語言不變。",
   "dataTitle": "學習紀錄",
@@ -2916,6 +2937,8 @@ I18N.ko = {
   "tsNote": "설명과 문제가 고른 크기로 표시됩니다(버튼과 제목은 그대로).",
   "totLabel": "점수 표시",
   "totNote": "카드 아래에 각 손패의 점수(합계의 일의 자리)를 표시합니다. 판단 연습에서는 답한 뒤에 나옵니다. 직접 점수를 세는 연습을 하려면 끄세요.",
+  "motionLabel": "카드 움직임",
+  "motionNote": "나눠 준 카드가 오른쪽 위에서 들어오는 움직임과 뒷면 카드를 뒤집는 움직임입니다. 끄면 카드가 바로 제자리에 나타납니다.",
   "resetSettings": "설정을 초기값으로",
   "resetConfirm": "설정을 초기값으로 되돌릴까요?\n글자 크기·점수 표시·카드 여는 방법이 처음 상태로 돌아갑니다. 학습 기록과 언어는 그대로입니다.",
   "dataTitle": "학습 기록",
@@ -3245,7 +3268,7 @@ function renderRoundHands(slot){
     cards.forEach((c, i) => {
       if(!round.anim.has(c)) round.anim.set(c, i < 2 ? { start: now + (i * 2 + k) * LIVE_PLACE, dur: 200 } : { start: now, dur: 400 });
       const a = round.anim.get(c), el = els[i];
-      if(!el || now >= a.start + a.dur) return;
+      if(!el || !cardMotion || now >= a.start + a.dur) return;
       el.classList.add('dealt'); if(a.dur === 200) el.classList.add('dealt-fast');
       el.style.animationDelay = (a.start - now) + 'ms';
       // 止まったら外す（付けたままだと、メニューから戻って画面を出し直したときに、もう一度動いてしまう）
@@ -3692,7 +3715,7 @@ function renderLiveHands(){
     // 新しく置いたカードだけを動かす（前に描いたカードは live.seen に覚えておく。表に返すときは動かさない）
     if(live.seen){
       const els = r.querySelectorAll('.card');
-      cards.forEach((c, i) => { if(live.seen.has(c)) return; live.seen.add(c); if(!live.anim || !els[i]) return; const el = els[i]; el.classList.add('dealt', ...(live.anim === 'fast' ? ['dealt-fast'] : []));
+      cards.forEach((c, i) => { if(live.seen.has(c)) return; live.seen.add(c); if(!live.anim || !cardMotion || !els[i]) return; const el = els[i]; el.classList.add('dealt', ...(live.anim === 'fast' ? ['dealt-fast'] : []));
         // 止まったら dealt を外す（付けたままだと、表に返すときの縮む動きが効かない。3枚目は描き直さずに返すため）
         el.addEventListener('animationend', () => el.classList.remove('dealt', 'dealt-fast'), { once: true }); });
     }
@@ -3797,7 +3820,7 @@ function liveReveal(side){
   live.order.shift();
   const row = $(side === 'p' ? 'lvPCards' : 'lvBCards');
   const el = row.querySelectorAll('.card')[next[1]];
-  if(el) el.classList.add('turning');
+  if(el && cardMotion) el.classList.add('turning');
   liveLater(() => {
     live.hidden[side][next[1]] = false;
     renderLiveHands();
@@ -3806,7 +3829,7 @@ function liveReveal(side){
     liveBusy = false;
     if(live.order.length){ liveLater(liveRevealStep, side === live.mine ? 0 : DEAL_DELAY - 150); return; }
     liveAfterReveal();
-  }, 150);
+  }, cardMotion ? 150 : 0);
 }
 // 伏せたカードがなくなったとき：3枚目が要れば裏向きで置いて続ける（表にするのは liveRevealStep）。要らなければ結果へ
 function liveAfterReveal(){
@@ -3961,9 +3984,13 @@ function applyShowTotals(){
   document.body.classList.toggle('hide-totals', !showTotals);
   document.querySelectorAll('[data-tot]').forEach(b => b.classList.toggle('active', (b.dataset.tot === 'on') === showTotals));
 }
+function applyCardMotion(){
+  document.documentElement.classList.toggle('no-motion', !cardMotion);
+  document.querySelectorAll('[data-motion]').forEach(b => b.classList.toggle('active', (b.dataset.motion === 'on') === cardMotion));
+}
 function resetSettings(){
   if(!confirm(t('resetConfirm'))) return;
-  showTotals = true; liveFlipMode = true; saveState(); applyShowTotals(); applyLiveMode();
+  showTotals = true; cardMotion = true; liveFlipMode = true; saveState(); applyShowTotals(); applyCardMotion(); applyLiveMode();
   setTextScale(1);
 }
 // 練習中の設定の小窓：設定画面の「表示」の部品を移して表示し、閉じたら元の場所に戻す
@@ -4046,6 +4073,9 @@ document.querySelectorAll('.ts-step').forEach(b => b.addEventListener('click', (
 document.querySelectorAll('[data-tot]').forEach(b => b.addEventListener('click', () => {
   showTotals = b.classList.contains('active') ? !showTotals : b.dataset.tot === 'on'; saveState(); applyShowTotals();
 }));
+document.querySelectorAll('[data-motion]').forEach(b => b.addEventListener('click', () => {
+  cardMotion = b.classList.contains('active') ? !cardMotion : b.dataset.motion === 'on'; saveState(); applyCardMotion();
+}));
 $('resetSettingsBtn').addEventListener('click', resetSettings);
 $('exportBtn').addEventListener('click', exportProgress);
 $('importBtn').addEventListener('click', () => $('importFile').click());
@@ -4116,6 +4146,7 @@ applyI18n();
 $('langSelect').addEventListener('change', e => setLang(e.target.value));
 applyTextScale();
 applyShowTotals();
+applyCardMotion();
 applyLiveMode();
 renderMenu();
 // 解説ガイドから開いたとき：#round は判断練習、#chart は3枚目のルール表から始める
