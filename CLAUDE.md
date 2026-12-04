@@ -29,7 +29,7 @@ Claude が作業を始めるときに読むメモ。このファイルは GitHub
 
 ## 触らないもの
 - ブラックジャック版の blackjack リポジトリは変更しない（もとの blackjack-trainer は転送ページだけのリポジトリ）。
-- 転送用の baccarat-trainer リポジトリ（古いアドレス /baccarat-trainer/ から /baccarat/ へ移す）は消さない。記事ページが増えたら、そのリポジトリの make_redirects.py で作り直す。
+- 転送用の baccarat-trainer リポジトリ（古いアドレス /baccarat-trainer/ から /baccarat/ へ移す）は、依頼者があとで削除する（転送は残さない）。古い名前に合わせて残すものは作らない。
 - 親ページ（happytaro0103.github.io）はブラックジャック版と共通（サイト名「ゲーム学習トレーナー」）。親ページを変えるときは、ブラックジャック版の作業とぶつからないよう依頼者に確かめる。
 
 ## 変更時に必ずやること

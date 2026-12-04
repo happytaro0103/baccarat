@@ -4032,8 +4032,8 @@ function importProgress(file){
   reader.onload = () => {
     let s = null;
     try{ s = JSON.parse(reader.result); }catch(e){}
-    // 印は今の 'baccarat' と、名前を変える前に書き出したファイルの 'baccarat-trainer' のどちらも読む（ブラックジャック版のファイルは断る）
-    if(!s || (s.app !== 'baccarat' && s.app !== 'baccarat-trainer')){ alert(t('importBad')); return; }
+    // 印が 'baccarat' のファイルだけ読む（名前を変える前の印や、ブラックジャック版のファイルは断る）
+    if(!s || s.app !== 'baccarat'){ alert(t('importBad')); return; }
     if(!confirm(t('importConfirm'))) return;
     applyStateObject(s); saveState(); location.reload();
   };
