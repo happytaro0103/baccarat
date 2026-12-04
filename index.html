@@ -202,8 +202,7 @@
   .round-msg{text-align:center;font-size:min(calc(0.75rem * var(--ts)), 0.95rem);line-height:1.5;margin:0 0 6px}
   .round-msg.ng{color:var(--miss)}
   .round-msg.result{font-size:1rem;font-weight:bold;color:var(--text)}
-  .round-sum{font-size:0.85rem}
-  .round-sum .text-link{padding:0 0 0 6px;font-size:inherit}
+  .round-sum{font-size:0.75rem;color:var(--sub)}   /* まとめは小さく灰色（ブラックジャック版の結果の下の行と同じ） */
   #roundEnd{display:none}
   /* 上の行（実戦練習の上の行と同じ使い方）：問い、間違えたあとは間違いの説明（問いと両方入るときは両方）、勝負の終わりは結果とまとめ。
      高さは、いちばん高くなる表示（--rtop-h）で先に確保して、カードを動かさない */
@@ -228,10 +227,20 @@
   .choice.flash-ok{background:var(--ok)!important;color:#08301c!important;opacity:1!important}
   .choice.flash-ng{background:var(--ng)!important;color:#fff!important;opacity:1!important}
   .choice.flash-answer{background:var(--ok)!important;color:#08301c!important;opacity:1!important;box-shadow:0 0 0 2px #fff inset}
-  .review-list{margin:0;padding:0;list-style:none}
-  .review-list li{padding:6px 0;border-top:1px solid var(--line)}
-  .review-list li:first-child{border-top:0;padding-top:0}
-  .review-list .ng{color:var(--ng)}
+  /* 判断練習の間違いの表示と「振り返る」（ブラックジャック版の実戦練習と同じ見た目） */
+  .round-top > .round-msg.ng{font-size:calc(0.9rem * var(--ts));font-weight:bold}
+  .p-why{white-space:nowrap;font:inherit;font-size:0.75rem;color:var(--link);background:transparent;border:1px solid var(--link);border-radius:999px;padding:1px 9px;margin-left:8px;cursor:pointer}
+  .p-why:active{background:rgba(143,214,180,0.15)}
+  .rv-ans + .rv-ans{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .rv-ans-head{color:var(--miss);margin-bottom:4px}
+  .rv-ans.ok .rv-ans-head{color:var(--text)}
+  .rv-mark{font-weight:bold;margin-right:4px}
+  .rv-ans.ok .rv-mark{color:var(--ok)}
+  .rv-ans-hand{font-size:0.85em;color:var(--sub);margin:-2px 0 6px}
+  .modal-explain .rule-context{display:block;margin-top:8px;font-size:calc(0.75rem * var(--ts));color:var(--sub)}
+  .rv-close-btn{display:none}
+  #resultModal.rv-close .btn-row{display:none}
+  #resultModal.rv-close .rv-close-btn{display:block}
   /* 実戦練習：罫線は画面の上（横にスクロール、いちばん新しいマスに枠）、その下に出た割合と理論の確率 */
   .live-board{overflow-x:auto;overflow-y:hidden;margin:0 0 4px;padding:2px 0 4px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   .live-board .board{--bd:18px;gap:2px;margin:0 auto}   /* 入る列数で並べ、余り（マス1つ分未満）を左右に分けて中央にそろえる。列が幅を超えたら左から並び、横にスクロールする */
@@ -941,6 +950,7 @@
       <button type="button" class="btn-menu" data-go-menu data-i18n="menu">メニュー</button>
       <button type="button" class="next-btn" id="nextBtn" data-i18n="next">次の問題</button>
     </div>
+    <button type="button" class="close-btn rv-close-btn" id="rvCloseBtn" data-i18n="close">閉じる</button>
   </div>
 </div>
 
@@ -1037,7 +1047,7 @@ const I18N = {
     rStepPTotal: 'プレイヤーの点数', rStepBTotal: 'バンカーの点数', rQWinner: '勝ったのは？',
     yes: 'はい', no: 'いいえ', tie: 'タイ',
     rShuffled: '山札を混ぜ直しました',
-    rWrong: '✕ 正解は「{a}」 {r}',
+    rWrong: '✕ 正解は {a}', rRight: '（正解は {a}）', rvAdded: 'この手は復習リストに入りました。',
     rNatYes: 'どちらかが8か9なので、ナチュラル。両方とも3枚目を引かずに勝負が決まる。',
     rNatNo: 'どちらも7以下なので、ナチュラルではない。プレイヤー側から3枚目のルールに進む。',
     rWinPlayer: 'プレイヤー {p}点、バンカー {b}点。9に近いプレイヤーの勝ち。',
@@ -1045,8 +1055,8 @@ const I18N = {
     rWinTie: 'プレイヤー {p}点、バンカー {b}点。同じ点数なのでタイ（引き分け）。',
     rResPlayer: 'プレイヤーの勝ち（{p}対{b}）', rResBanker: 'バンカーの勝ち（{b}対{p}）', rResTie: 'タイ（{p}対{b}）',
     rNatTag: '・ナチュラル',
-    rSummary: 'この勝負の答え: {c}/{n} 正解', rReview: '振り返る ›',
-    rReviewTitle: 'この勝負の振り返り',
+    rSummary: 'この勝負の答え: {c}/{n} 正解', rReview: '振り返る',
+    rReviewTitle: 'この勝負の答え（{c}/{n} 正解）',
     rStepNatural: 'ナチュラル？', rStepPlayer: 'プレイヤー側の3枚目', rStepBanker: 'バンカー側の3枚目', rStepWinner: '勝敗',
     rLine: '{ok} {step}：{a}',
     cDrawMark: 'D', cDrawLegend: 'ドロー（3枚目を引く）', cStandMark: 'S', cStandLegend: 'スタンド（引かない）', cNone: 'なし', cCorner: 'バンカー',
@@ -1169,7 +1179,7 @@ const I18N = {
     rStepPTotal: 'Player\'s points', rStepBTotal: 'Banker\'s points', rQWinner: 'Who won?',
     yes: 'Yes', no: 'No', tie: 'Tie',
     rShuffled: 'The shoe was reshuffled',
-    rWrong: '✕ The answer is "{a}" {r}',
+    rWrong: '✕ Right answer: {a}', rRight: ' (right answer: {a})', rvAdded: 'This hand was added to your review list.',
     rNatYes: 'One hand has 8 or 9, so it is a natural. Neither hand draws, and the round is decided.',
     rNatNo: 'Both are 7 or less, so there is no natural. Go on to the third-card rule, starting with the Player.',
     rWinPlayer: 'Player {p}, Banker {b}. Player is closer to 9 and wins.',
@@ -1177,8 +1187,8 @@ const I18N = {
     rWinTie: 'Player {p}, Banker {b}. The same points, so it is a tie.',
     rResPlayer: 'Player wins ({p}–{b})', rResBanker: 'Banker wins ({b}–{p})', rResTie: 'Tie ({p}–{b})',
     rNatTag: ', natural',
-    rSummary: 'This round: {c}/{n} correct', rReview: 'Look back ›',
-    rReviewTitle: 'Looking back on this round',
+    rSummary: 'This round: {c}/{n} correct', rReview: 'Review',
+    rReviewTitle: 'This round ({c}/{n} correct)',
     rStepNatural: 'Natural?', rStepPlayer: 'Player\'s third card', rStepBanker: 'Banker\'s third card', rStepWinner: 'Result',
     rLine: '{ok} {step}: {a}',
     cDrawMark: 'D', cDrawLegend: 'Draw (take a third card)', cStandMark: 'S', cStandLegend: 'Stand (no card)', cNone: 'None', cCorner: 'Banker',
@@ -1661,6 +1671,7 @@ function answer(ans){
   saveState();
   renderStats();
   lastResultRender = () => fillPracticeResult(q, ok, reviewMsg);
+  $('resultModal').classList.remove('rv-close');
   lastResultRender();
   $('resultModal').classList.add('show');
 }
@@ -1801,16 +1812,14 @@ function lockRoundBottom(){
   let h = 0;
   msg.className = 'round-msg'; msg.textContent = '';
   [t('rQPTotal'), t('rQBTotal'), t('qPlayer'), t('qBanker')].forEach(x => { q.textContent = x; h = Math.max(h, H()); });
-  // 間違いの説明のうち、いちばん長くなるもの（理由の文章はバンカー側の3の文章が最長）
-  q.style.display = 'none'; msg.className = 'round-msg ng';
-  const reasons = Object.keys(B.RULE_TEXT.ja).map(k => ruleText(k)).concat([t('rNatYes'), t('rNatNo')]);
-  const labels = [t('aDraw'), t('aStand'), t('yes'), t('no')];
-  reasons.forEach(r => labels.forEach(a => { msg.textContent = t('rWrong', { a, r }); h = Math.max(h, H()); }));
-  // 点数を間違え、そのうえナチュラルの案内が付くとき（いちばん長くなりやすい）
-  msg.textContent = t('rWrong', { a: '9', r: t('scoreCalc', { sum: '0（K） + 9 + 0（Q）', total: 19, n: 9 }) }) + ' ' + t('rNatInfo', { x: t('banker'), v: 9 }); h = Math.max(h, H());
+  // 間違えたあと：「✕ 正解は ドロー」と次の問い（理由は「振り返る」で見るので、1行で済む）
+  msg.className = 'round-msg ng';
+  [t('aDraw'), t('aStand'), t('points', { n: 9 })].forEach(a => { msg.textContent = t('rWrong', { a });
+    [t('rQPTotal'), t('rQBTotal'), t('qPlayer'), t('qBanker')].forEach(x => { q.textContent = x; h = Math.max(h, H()); }); });
+  msg.textContent = t('rShuffled'); msg.className = 'round-msg'; h = Math.max(h, H());
   // 勝負の終わり：結果（大きく）とまとめ（小さく）
   q.style.display = ''; msg.className = 'round-msg result'; msg.textContent = t('rResBanker', { p: 8, b: 9 }) + t('rNatTag');
-  q.innerHTML = '<span class="round-sum">' + t('rSummary', { c: 3, n: 4 }) + '<button type="button" class="text-link">' + t('rReview') + '</button></span>';
+  q.innerHTML = '<span class="round-sum">' + t('rSummary', { c: 3, n: 4 }) + '<button type="button" class="p-why">' + t('rReview') + '</button></span>';
   h = Math.max(h, H());
   msg.className = sm[0]; msg.textContent = sm[1]; q.innerHTML = sq;
   top.style.setProperty('--rtop-h', Math.ceil(h) + 'px');
@@ -1827,7 +1836,7 @@ function lockRoundBottom(){
   ch.style.minHeight = hc + 'px';
   $('roundArea').style.setProperty('--rc-h', hc + 'px');   // 勝負の終わりの［メニュー］［次の勝負］の行も同じ高さにして下にそろえる
   // 復元した「振り返る」のボタンに操作を付け直す
-  const l = q.querySelector('.text-link'); if(l) l.addEventListener('click', showRoundReview);
+  const l = q.querySelector('.p-why'); if(l) l.addEventListener('click', showRoundReview);
 }
 // 実戦練習：結果の行と問いの行の高さを、いちばん長い表示で一度だけ測って固定する（配っている途中・結果でカードが動かないように）
 let liveLockKey = '';
@@ -2213,7 +2222,9 @@ I18N.es = {
   "no": "No",
   "tie": "Empate",
   "rShuffled": "Se barajó el sabot",
-  "rWrong": "✕ La respuesta es «{a}» {r}",
+  "rWrong": "✕ Lo correcto: {a}",
+  "rRight": " (lo correcto: {a})",
+  "rvAdded": "Esta mano se añadió a tu lista de repaso.",
   "rNatYes": "Una mano tiene 8 o 9, así que es un natural. Ninguna mano pide y la ronda queda decidida.",
   "rNatNo": "Las dos tienen 7 o menos, así que no hay natural. Sigue con la regla de la tercera carta, empezando por el Jugador.",
   "rWinPlayer": "Jugador {p}, Banca {b}. El Jugador está más cerca de 9 y gana.",
@@ -2224,8 +2235,8 @@ I18N.es = {
   "rResTie": "Empate ({p}–{b})",
   "rNatTag": ", natural",
   "rSummary": "Esta ronda: {c}/{n} correctas",
-  "rReview": "Revisar ›",
-  "rReviewTitle": "Revisión de esta ronda",
+  "rReview": "Repasar",
+  "rReviewTitle": "Esta ronda ({c}/{n} correctas)",
   "rStepNatural": "¿Natural?",
   "rStepPlayer": "Tercera carta del Jugador",
   "rStepBanker": "Tercera carta de la Banca",
@@ -2507,7 +2518,9 @@ I18N['zh-Hant'] = {
   "no": "不是",
   "tie": "和局",
   "rShuffled": "牌靴已重新洗牌",
-  "rWrong": "✕ 正確答案是「{a}」 {r}",
+  "rWrong": "✕ 正確是{a}",
+  "rRight": "（正確是{a}）",
+  "rvAdded": "這手牌已加入複習清單。",
   "rNatYes": "有一方是8或9點，所以是例牌。雙方都不補牌，勝負已定。",
   "rNatNo": "雙方都是7點以下，所以不是例牌。接著從閒家開始看第三張牌的規則。",
   "rWinPlayer": "閒家{p}點、莊家{b}點。閒家較接近9，閒家贏。",
@@ -2518,8 +2531,8 @@ I18N['zh-Hant'] = {
   "rResTie": "和局（{p}對{b}）",
   "rNatTag": "・例牌",
   "rSummary": "這一局：答對 {c}/{n}",
-  "rReview": "回顧 ›",
-  "rReviewTitle": "回顧這一局",
+  "rReview": "回顧",
+  "rReviewTitle": "這一局（答對 {c}/{n}）",
   "rStepNatural": "例牌？",
   "rStepPlayer": "閒家的第三張牌",
   "rStepBanker": "莊家的第三張牌",
@@ -2801,7 +2814,9 @@ I18N.ko = {
   "no": "아니요",
   "tie": "타이",
   "rShuffled": "슈를 다시 섞었습니다",
-  "rWrong": "✕ 정답은 「{a}」 {r}",
+  "rWrong": "✕ 정답: {a}",
+  "rRight": " (정답: {a})",
+  "rvAdded": "이 손패를 복습 목록에 추가했습니다.",
   "rNatYes": "한쪽이 8이나 9이므로 내추럴입니다. 양쪽 모두 드로우하지 않고 승부가 납니다.",
   "rNatNo": "양쪽 모두 7 이하이므로 내추럴이 아닙니다. 플레이어부터 세 번째 카드 규칙으로 넘어갑니다.",
   "rWinPlayer": "플레이어 {p}점, 뱅커 {b}점. 9에 가까운 플레이어 승.",
@@ -2812,8 +2827,8 @@ I18N.ko = {
   "rResTie": "타이({p} 대 {b})",
   "rNatTag": " · 내추럴",
   "rSummary": "이번 판: {c}/{n} 정답",
-  "rReview": "돌아보기 ›",
-  "rReviewTitle": "이번 판 돌아보기",
+  "rReview": "되돌아보기",
+  "rReviewTitle": "이번 판 ({c}/{n} 정답)",
   "rStepNatural": "내추럴?",
   "rStepPlayer": "플레이어의 세 번째 카드",
   "rStepBanker": "뱅커의 세 번째 카드",
@@ -3072,6 +3087,7 @@ function tutAnswer(key){
   if(ok) tut.correct++;
   $('tutChoices').querySelectorAll('.choice').forEach(b => { b.disabled = true; });
   lastResultRender = () => fillTutResult(key);
+  $('resultModal').classList.remove('rv-close');
   lastResultRender();
   $('resultModal').classList.add('show');
 }
@@ -3199,6 +3215,8 @@ function renderRoundHands(slot){
     el.classList.toggle('ask', ask);
   });
 }
+// 振り返り・間違いの表示での答えの言い方（点数の問いは「5点」）
+function ansLabel(stage, k){ return (stage === 'ptotal' || stage === 'btotal') ? t('points', { n: k }) : optLabel(k); }
 // 答えのボタンの文字（言語を変えたときに付け直せるよう、答えは記号で持つ）
 function optLabel(k){ return /^\d$/.test(k) ? k : t(k === 'draw' ? 'aDraw' : k === 'stand' ? 'aStand' : k); }
 // 段階ごとの問い・答えのボタン・正解・理由（理由は、表示するときに今の言語で作る関数）
@@ -3308,7 +3326,7 @@ function nextRound(){
 function roundAnswer(key, btn){
   if(!round || roundBusy || $('roundArea').classList.contains('ended')) return;
   const info = stageInfo(round.stage), ok = key === info.ans;
-  round.answers.push({ stage: round.stage, ok, a: info.ans, reason: info.reason });
+  round.answers.push({ stage: round.stage, ok, a: info.ans, c: key, reason: info.reason, p: round.p.slice(), b: round.b.slice() });   // 振り返りで、答えたときの手札と選んだ答えを出す
   // 復習（通し）：間違えた段階の答えで、その問題の復習を進める（間違えたら下の処理で短期に戻る）
   if(round.target && round.stage === round.targetStage && roundReview){
     roundReview.total++;
@@ -3337,7 +3355,9 @@ function roundAnswer(key, btn){
   if(ok){ btn && btn.classList.add('flash-ok'); }
   else {
     btn && btn.classList.add('flash-ng'); right && right.classList.add('flash-answer');
-    setRoundMsg('round-msg ng', () => t('rWrong', { a: optLabel(info.ans), r: info.reason() }));
+    // 勝負の途中は正解だけを出す（理由は勝負のあとに「振り返る」で見る。ブラックジャック版の実戦練習と同じ）
+    const st = round.stage;
+    setRoundMsg('round-msg ng', () => t('rWrong', { a: ansLabel(st, info.ans) }));
   }
   if(ok){ const msg = $('roundMsg'); if(msg.classList.contains('ng') || msg.textContent === t('rShuffled')) setRoundMsg('round-msg', null); }
   // 正解でカードを配るときは、待たずにすぐ配る（押したボタンは OK_DELAY のあいだ光らせてから次の問いへ）。
@@ -3406,7 +3426,7 @@ function endRound(){
     q.textContent = '';
     const sum = document.createElement('span'); sum.className = 'round-sum';
     sum.textContent = t('rSummary', { c, n });
-    const link = document.createElement('button'); link.type = 'button'; link.className = 'text-link'; link.textContent = t('rReview');
+    const link = document.createElement('button'); link.type = 'button'; link.className = 'p-why'; link.textContent = t('rReview');   // ブラックジャック版と同じ、枠つきの小さなボタン
     link.addEventListener('click', showRoundReview);
     sum.appendChild(link); q.appendChild(sum);
     fitRoundTop();
@@ -3416,25 +3436,33 @@ function endRound(){
 }
 function showRoundReview(){
   lastResultRender = showRoundReview;
-  const r = $('modalResult'); r.className = 'modal-result'; r.textContent = t('rReviewTitle');
-  const lbl = cards => cards.map(c => rankLabel(c.r)).join(t('listSep'));
-  $('modalHand').textContent = t('handLine', { pt: B.handTotal(ranksOf(round.p)), pc: lbl(round.p), bt: B.handTotal(ranksOf(round.b)), bc: lbl(round.b) });
-  const ex = $('modalExplain'); ex.textContent = '';
-  const ul = document.createElement('ul'); ul.className = 'review-list';
+  // ブラックジャック版の実戦練習の「振り返る」と同じ形：見出しに正解の数、答えごとに「✕ 段階：選んだ答え（正解は …）」、そのときの手札、理由
+  const c = round.answers.filter(a => a.ok).length, n = round.answers.length;
+  const r = $('modalResult'); r.className = 'modal-result'; r.textContent = t('rReviewTitle', { c, n });
+  $('modalHand').textContent = '';
+  const lbl = cards => cards.map(x => rankLabel(x.r)).join(t('listSep'));
   const stepName = { natural:'rStepNatural', ptotal:'rStepPTotal', btotal:'rStepBTotal', player:'rStepPlayer', banker:'rStepBanker', winner:'rStepWinner' };
+  const ex = $('modalExplain'); ex.textContent = '';
   round.answers.forEach(a => {
-    const li = document.createElement('li');
-    const head = document.createElement('div'); head.textContent = t('rLine', { ok: a.ok ? '○' : '✕', step: t(stepName[a.stage]), a: optLabel(a.a) });
-    if(!a.ok) head.className = 'ng';
-    const why = document.createElement('div'); why.className = 'modal-note'; why.style.borderTop = '0'; why.style.marginTop = '2px'; why.style.paddingTop = '0'; why.textContent = a.reason();
-    li.appendChild(head); li.appendChild(why); ul.appendChild(li);
+    const item = document.createElement('div'); item.className = 'rv-ans ' + (a.ok ? 'ok' : 'ng');
+    const head = document.createElement('div'); head.className = 'rv-ans-head';
+    const mark = document.createElement('span'); mark.className = 'rv-mark'; mark.textContent = a.ok ? '✓' : '✕';
+    head.appendChild(mark);
+    head.appendChild(document.createTextNode(t('rLine', { ok: '', step: t(stepName[a.stage]), a: ansLabel(a.stage, a.c) }).trim() + (a.ok ? '' : t('rRight', { a: ansLabel(a.stage, a.a) }))));
+    const hand = document.createElement('div'); hand.className = 'rv-ans-hand';
+    const P = a.p || round.p, Bk = a.b || round.b;
+    hand.textContent = t('handLine', { pt: B.handTotal(ranksOf(P)), pc: lbl(P), bt: B.handTotal(ranksOf(Bk)), bc: lbl(Bk) });
+    const why = document.createElement('div'); why.textContent = a.reason();
+    item.appendChild(head); item.appendChild(hand); item.appendChild(why);
+    if(!a.ok){ const note = document.createElement('span'); note.className = 'rule-context'; note.textContent = t('rvAdded'); item.appendChild(note); }
+    ex.appendChild(item);
   });
-  ex.appendChild(ul);
   $('modalNote').style.display = 'none';
-  $('nextBtn').textContent = t('nextRound');
   setGuideLink(null);
+  $('resultModal').classList.add('rv-close');   // ボタンは［閉じる］だけ（ブラックジャック版と同じ）
   $('resultModal').classList.add('show');
 }
+function closeRoundReview(){ $('resultModal').classList.remove('show', 'rv-close'); lastResultRender = null; }
 
 // ---------- 復習（一覧と、解き直し方の選択） ----------
 // 判断練習を中心にしたので、3枚目・点数の単品の練習は、間違えたものを復習するときに選べるようにする
@@ -3896,6 +3924,7 @@ $('importFile').addEventListener('change', e => { const f = e.target.files[0]; i
 $('deleteBtn').addEventListener('click', deleteRecords);
 document.querySelectorAll('[data-go-menu]').forEach(b => b.addEventListener('click', () => showView('menu')));
 document.querySelectorAll('.choice').forEach(b => b.addEventListener('click', () => answer(b.dataset.ans)));
+$('rvCloseBtn').addEventListener('click', closeRoundReview);
 $('nextBtn').addEventListener('click', () => { if(currentView === 'round') nextRound(); else if(currentView === 'tut') tutAdvance(); else nextQuestion(); });
 $('reviewEmptyMainBtn').addEventListener('click', e => { const g = e.currentTarget.dataset.go; if(g === 'reviewagain') openReview(); else if(g === 'round') startRound(); else startPractice(g); });
 document.addEventListener('keydown', e => {
@@ -3918,6 +3947,7 @@ document.addEventListener('keydown', e => {
   }
   if(currentView === 'round'){
     const ended = $('roundArea').classList.contains('ended');
+    if(e.key === 'Enter' && $('resultModal').classList.contains('show')){ e.preventDefault(); closeRoundReview(); return; }   // 振り返りの小窓は閉じるだけ
     if(e.key === 'Enter' && ended){ e.preventDefault(); nextRound(); return; }
     const bs = [...$('roundChoices').querySelectorAll('.choice')], i = +e.key - 1;
     // 点数の問い（0〜9）は押した数字のボタン、それ以外は左から 1・2・3
