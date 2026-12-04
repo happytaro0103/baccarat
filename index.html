@@ -70,6 +70,16 @@
   h1{font-size:0.85rem;font-weight:normal;text-align:center;margin:0 0 6px;letter-spacing:0.02em;opacity:0.92}
   /* ヘッダー「ゲーム学習トレーナー / バカラ」: 親ページ（全アプリ共通の入口）へのリンクは、ほかの文字のリンクと同じ普通の太さの緑・下線なし（ブラックジャック版と同じ） */
   body > h1 .site-parent{color:var(--link);font-weight:400;text-decoration:none}
+  /* 上段：左ぞろえで「ゲーム学習トレーナー / バカラ / 今の画面」を1行に並べる（ブラックジャック版・解説ページと同じ）。
+     どの画面でも「ゲーム学習トレーナー」が同じ場所に止まる。幅が足りないときは、先頭だけを「…」で縮める。
+     メニュー以外では「バカラ」がメニューへ戻るリンク（緑）。今の画面の名前は上の行の右（.mode-badge）には出さない */
+  body > h1{align-self:stretch;display:flex;white-space:nowrap;min-width:0;text-align:left}
+  body > h1 > *{flex-shrink:0}
+  body > h1 > .site-parent{flex-shrink:1;min-width:3em;overflow:hidden;text-overflow:ellipsis}
+  body > h1 .sep{white-space:pre}
+  body > h1 .crumb-app{color:var(--link);text-decoration:none}
+  body > h1 .crumb-app[aria-current]{color:inherit;pointer-events:none}
+  .play-header > .mode-badge{display:none !important}   /* 文字は上段に写す元として残す */
 
   .view{display:none;flex:1;min-height:0;flex-direction:column}
   /* 下のフッターの手前で、中身がだんだん消えていくようにする（ブラックジャック版と同じ。下の14pxは空けておく） */
@@ -384,7 +394,7 @@
   .rule-row + .rule-note{padding-top:0}
   .rule-label{font-size:0.85rem;opacity:0.9}
   .rule-note{margin:0;padding:0 0 10px;font-size:calc(0.75rem * var(--ts));line-height:1.55;color:#fff;opacity:0.6}
-  .sep{border-top:1px solid var(--line)}
+  div.sep{border-top:1px solid var(--line)}   /* 設定の区切り線（上段の「 / 」の span.sep には付けない） */
   .toggle-group{display:flex;gap:4px;padding:3px;border-radius:10px;background:rgba(0,0,0,0.22);margin-left:auto}
   .toggle-btn{font-size:0.85rem;padding:5px 12px;border-radius:8px;border:0;background:transparent;color:var(--sub)}
   .toggle-btn.active{background:#f4f1e8;color:#123d2f}
@@ -580,7 +590,7 @@
 </style>
 </head>
 <body>
-<h1><a class="site-parent" href="https://happytaro0103.github.io/" data-site-page="" data-i18n="siteParent">ゲーム学習トレーナー</a> / <span data-i18n="h1">バカラ</span></h1>
+<h1><a class="site-parent" href="https://happytaro0103.github.io/" data-site-page="" data-i18n="siteParent">ゲーム学習トレーナー</a><span class="sep"> / </span><a class="crumb-app" id="crumbApp" href="./" aria-current="page"><span data-i18n="h1">バカラ</span></a><span class="crumb-tail" id="crumbTail" hidden><span class="sep"> / </span><span id="crumbCur"></span></span></h1>
 <div class="storage-warning" id="storageWarning" data-i18n="storageWarning">この端末ではデータ保存が無効になっています（プライベートブラウズ中など）。進捗は記録されません。</div>
 
 <!-- メニュー -->
@@ -1554,8 +1564,29 @@ function showView(name){
   if(name !== 'menu') $('revPop').classList.remove('show');
   if(name === 'menu') renderMenu();
   const nv = $(name + 'View'); if(nv) nv.classList.remove('is-scrolled', 'top-stuck');
+  updateCrumb();
   requestAnimationFrame(fitCards);
 }
+// 上段の3つめ（今の画面の名前）。各画面の上の行の .mode-badge（表示はしない）の文字を写す。
+// 「判断練習」→「復習」のような書きかえや言語の切りかえにも、MutationObserver でついていく（ブラックジャック版と同じ）
+function updateCrumb(){
+  const v = document.querySelector('.view.active');
+  const b = v && v.id !== 'menuView' ? v.querySelector('.play-header .mode-badge') : null;
+  const tail = $('crumbTail'), app = $('crumbApp');
+  if(b){ $('crumbCur').textContent = b.textContent; tail.hidden = false; app.removeAttribute('aria-current'); }
+  else { tail.hidden = true; app.setAttribute('aria-current', 'page'); }
+}
+(function(){
+  const mo = new MutationObserver(updateCrumb);
+  document.querySelectorAll('.play-header .mode-badge').forEach(b => mo.observe(b, { childList:true, characterData:true, subtree:true }));
+  // 「バカラ」を押すと、今の画面の「‹ メニュー」ボタンと同じ動きでメニューに戻る
+  $('crumbApp').addEventListener('click', e => {
+    e.preventDefault();
+    const v = document.querySelector('.view.active');
+    const bb = v && v.querySelector('.play-header .back-btn');
+    if(bb && v.id !== 'menuView') bb.click();
+  });
+})();
 function pct(c, n){ return n ? Math.round(c / n * 100) + '%' : '-'; }   // まだ1問も答えていないときは「-」（0% だと全部間違えたように見えるため。ブラックジャック版と同じ）
 function renderMenu(){
   // 中心は判断練習の成績

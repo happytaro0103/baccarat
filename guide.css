@@ -241,6 +241,15 @@ header.site .tut-prog{ display:flex; gap:5px; }
 header.site .tut-prog i{ width:18px; height:5px; border-radius:3px; background:rgba(255,255,255,0.18); }
 header.site .tut-prog i.d{ background:var(--link); }
 
+/* 上段：左ぞろえで「ゲーム学習トレーナー / バカラ / 記事の種類」を1行に並べる（トレーナー・ブラックジャック版と同じ）。
+   幅が足りないときは、先頭の「ゲーム学習トレーナー」だけを「…」で縮める。記事の種類は上の行の右には出さない */
+header.site .site-title{ align-self:stretch; display:flex; white-space:nowrap; min-width:0; text-align:left; }
+header.site .site-title > *{ flex-shrink:0; }
+header.site .site-title > .site-parent{ flex-shrink:1; min-width:3em; overflow:hidden; text-overflow:ellipsis; }
+header.site .site-title .sep{ white-space:pre; }
+header.site .site-title .crumb-app{ color:var(--link); font-weight:400; text-decoration:none; }
+header.site .play-header > .mode-badge{ display:none; }
+
 /* ===== バカラ版の追加 ===== */
 /* 3枚目のルール表は11列あるので、文字を大きくしても表のマスは上限で止め、幅320pxでも横にはみ出さないようにする */
 table.bs-chart{ font-size:min(calc(0.78rem * var(--ts)), 0.82rem); }
