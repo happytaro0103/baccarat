@@ -189,21 +189,30 @@
     /* 左右に並べたときは重なりを深くする（1枚ごとにカードの高さの0.3ずつ右へ。左上の数字とマークは見える）。半分の幅でもカードを大きくするため */
     #roundArea .card + .card:not(.slot-card),#tableArea:not(.single) .card + .card:not(.slot-card),#tutArea:not(.single):not(.board-q) .card + .card:not(.slot-card){margin-left:var(--ov, calc(var(--ch) * -0.4))}
   }
-  /* 判断練習：上から「間違いの表示・結果」「問い・まとめ」「ボタン」。高さは先に確保して、カードを動かさない */
+  /* 判断練習：上の行「間違いの表示・結果」「問い・まとめ」、左右の手札の場、下にボタン（実戦練習と同じ3段）。高さは先に確保して、カードを動かさない */
+  @media (orientation:portrait){
+    #roundArea{grid-template-rows:auto minmax(0,1fr) auto;row-gap:8px}
+    #roundArea > .round-top{grid-column:1 / -1}
+    #roundArea > .qa{padding-top:0}
+    /* 手札の場：実戦練習の場と同じ薄い枠。カードは場の上下の真ん中 */
+    #roundArea > .hand{align-self:stretch;justify-content:center;border-radius:14px;border:1.5px solid rgba(255,255,255,0.1);padding:4px 2px}
+    /* 3枚目の点線の枠は、実戦練習の3枚目と同じようにカードに重ねる（横に離すと、その幅の分カードが小さくなるため）。中は場の色で塗る */
+    #roundArea .slot{margin-left:var(--ov, calc(var(--ch) * -0.4));background:linear-gradient(var(--panel), var(--panel)), var(--bg)}
+  }
   .round-msg{text-align:center;font-size:min(calc(0.75rem * var(--ts)), 0.95rem);line-height:1.5;margin:0 0 6px}
   .round-msg.ng{color:var(--miss)}
   .round-msg.result{font-size:1rem;font-weight:bold;color:var(--text)}
   .round-sum{font-size:0.85rem}
   .round-sum .text-link{padding:0 0 0 6px;font-size:inherit}
   #roundEnd{display:none}
-  /* 間違いの表示・結果の欄は、いちばん長い表示の高さ（--rmsg-h）を先に確保する。
-     縦画面でカードを下限まで小さくしても収まらないときだけ、この欄を縮めて中をスクロールさせる（ブラックジャック版の実戦練習の結果の欄と同じ） */
-  #roundMsg{min-height:var(--rmsg-h, 0px)}
+  /* 上の行（実戦練習の上の行と同じ使い方）：問い、間違えたあとは間違いの説明（問いと両方入るときは両方）、勝負の終わりは結果とまとめ。
+     高さは、いちばん高くなる表示（--rtop-h）で先に確保して、カードを動かさない */
+  .round-top{display:flex;flex-direction:column;justify-content:center;gap:4px;height:var(--rtop-h, auto);overflow:hidden;text-align:center}
+  .round-top > *{flex-shrink:0;margin:0}
+  .round-top > .round-msg:empty{display:none}
   @media (orientation:portrait){
     #roundArea > .qa{display:flex;flex-direction:column;min-height:0}
     #roundArea > .qa > *{flex-shrink:0}
-    #roundMsg{min-height:0;flex:0 1 var(--rmsg-h, auto) !important;overflow-y:auto;overscroll-behavior:contain}
-    #roundArea.measuring #roundMsg{flex-shrink:0 !important}
   }
   #roundChoices{align-content:end}
   /* 低い縦画面：点数のボタン（0〜9）を低くして、カードを下限より小さくせずに収める */
@@ -232,7 +241,8 @@
   /* 判断練習の罫線：高さ700px以下の縦画面はマスを小さく（カードの場所を残す）、横画面と高さ500px以下の縦画面は出さない（カードを優先） */
   /* 判断練習の罫線は実戦練習と同じ大きさ。高さ600px以下の縦画面だけ、手札の場所を残すため小さくする（13px、幅340px以下は11px） */
   @media (orientation:portrait) and (max-height:600px){ #roundBoard .board{--bd:13px} #roundBoard .board i{font-size:0.5rem} } @media (orientation:portrait) and (max-height:600px) and (max-width:340px){ #roundBoard .board{--bd:11px} #roundBoard .board i{font-size:0.45rem} }
-  @media (orientation:landscape) and (max-height:520px), (orientation:portrait) and (max-height:500px){ #roundBoard,#roundRates{display:none !important} }   /* とても低い縦画面（320×460 など）も出さない */
+  @media (orientation:landscape) and (max-height:520px), (orientation:portrait) and (max-height:500px){ #roundBoard,#roundRates{display:none !important} }
+  @media (orientation:portrait) and (max-height:600px){ #roundRates{display:none !important} }   /* 判断練習は上の行と答えのボタンの分だけ実戦練習より高さが要るので、低い縦画面では出た割合を出さない（カードが場からはみ出さないように） */   /* とても低い縦画面（320×460 など）も出さない */
   .live-rates{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 12px;font-size:0.75rem;color:var(--sub);margin:0 0 6px}
   .live-rates span{display:inline-flex;align-items:center}   /* 四角（B・P・T）と文字の上下の真ん中をそろえる */
   .live-rates b{color:var(--text);font-weight:normal}
@@ -544,7 +554,10 @@
     .question-text{font-size:min(calc(0.85rem * var(--ts)), 0.9rem)}
     .choices{grid-template-columns:1fr}
     .choices-score{grid-template-columns:repeat(5,1fr)}
-    #roundArea{grid-template-columns:1fr 1fr minmax(290px, 1.2fr)}
+    #roundArea{grid-template-columns:1fr 1fr minmax(290px, 1.2fr);grid-template-rows:1fr auto auto 1fr}
+    #roundArea > .hand{grid-row:1 / -1}
+    #roundArea > .round-top{grid-column:3;grid-row:2}
+    #roundArea > .qa{grid-column:3;grid-row:3}
     #roundChoices .choice{white-space:nowrap}
     .table-area.single{--card-max:min(calc(var(--vh) * 100 - 150px), 130px);grid-template-columns:1fr minmax(240px, 1fr)}
     /* 横画面のボタン：横に長くしすぎない（行は最大380px、閉じるは最小280px・中央）、高さは42px（ブラックジャック版と同じ） */
@@ -767,6 +780,11 @@
   <div class="live-board" id="roundBoard"></div>
   <div class="live-rates" id="roundRates"></div>
   <div class="table-area" id="roundArea">
+    <!-- 上の行：間違いの表示・結果 → 問い・まとめ（実戦練習の上の行と同じ場所） -->
+    <div class="round-top" id="roundTop">
+      <div class="round-msg" id="roundMsg"></div>
+      <div class="question-text" id="roundQ"></div>
+    </div>
     <div class="hand">
       <div class="row-label" data-i18n="player">プレイヤー</div>
       <div class="cards-row" id="rPlayerCards"></div>
@@ -778,8 +796,6 @@
       <div class="total-badge" id="rBankerTotal"></div>
     </div>
     <div class="qa">
-      <div class="round-msg" id="roundMsg"></div>
-      <div class="question-text" id="roundQ"></div>
       <div class="choices" id="roundChoices"></div>
       <div class="btn-row" id="roundEnd">
         <button type="button" class="btn-menu" data-go-menu data-i18n="menu">メニュー</button>
@@ -1717,8 +1733,8 @@ function refreshLang(){
     $('roundView').querySelector('.mode-badge').textContent = t(round.review ? 'mReviewRound' : 'mRound');
     $('roundMsg').textContent = roundMsgFn ? roundMsgFn() : '';
     if($('roundArea').classList.contains('ended')){ if(round.paintEnd) round.paintEnd(); }
-    else { const info = stageInfo(round.stage); $('roundQ').textContent = info.q; relabel($('roundChoices'), info.opts); }
-    renderRoundBoard();
+    else { const info = stageInfo(round.stage); $('roundQ').textContent = info.q; relabel($('roundChoices'), info.opts); fitRoundTop(); }
+    renderRoundStats(); renderRoundBoard();   // 出た割合の見出しも作り直す
     // 点数の欄（「?点」も含む）
     [['rPlayerTotal', round.p], ['rBankerTotal', round.b]].forEach(([id, cards]) => {
       const el = $(id); if(el.classList.contains('is-empty')) return;
@@ -1778,22 +1794,27 @@ function lockRoundBottom(){
   const key = innerWidth + 'x' + innerHeight + '|' + getComputedStyle(document.documentElement).getPropertyValue('--ts') + '|' + lang;
   if(key === roundLockKey) return;
   roundLockKey = key;
+  // 上の行の高さ：問い・間違いの説明（問いは隠す）・勝負の終わり（結果とまとめ）のうち、いちばん高いもの
+  const top = $('roundTop'), H = () => top.scrollHeight;
   const sm = [msg.className, msg.textContent], sq = q.innerHTML;
-  msg.style.removeProperty('--rmsg-h'); q.style.minHeight = '';
-  // 間違いの表示のうち、いちばん長くなるもの（理由の文章はバンカー側の3の文章が最長）
-  const reasons = Object.keys(B.RULE_TEXT.ja).map(k => ruleText(k)).concat([t('rNatYes'), t('rNatNo'), t('rWinTie', { p: 8, b: 8 })]);
-  let hm = 0; msg.className = 'round-msg ng';
-  const labels = [t('aDraw'), t('aStand'), t('yes'), t('no'), t('player'), t('banker'), t('tie')];
-  reasons.forEach(r => labels.forEach(a => { msg.textContent = t('rWrong', { a, r }); hm = Math.max(hm, msg.scrollHeight); }));
+  top.style.removeProperty('--rtop-h'); q.style.display = '';
+  let h = 0;
+  msg.className = 'round-msg'; msg.textContent = '';
+  [t('rQPTotal'), t('rQBTotal'), t('qPlayer'), t('qBanker')].forEach(x => { q.textContent = x; h = Math.max(h, H()); });
+  // 間違いの説明のうち、いちばん長くなるもの（理由の文章はバンカー側の3の文章が最長）
+  q.style.display = 'none'; msg.className = 'round-msg ng';
+  const reasons = Object.keys(B.RULE_TEXT.ja).map(k => ruleText(k)).concat([t('rNatYes'), t('rNatNo')]);
+  const labels = [t('aDraw'), t('aStand'), t('yes'), t('no')];
+  reasons.forEach(r => labels.forEach(a => { msg.textContent = t('rWrong', { a, r }); h = Math.max(h, H()); }));
   // 点数を間違え、そのうえナチュラルの案内が付くとき（いちばん長くなりやすい）
-  msg.textContent = t('rWrong', { a: '9', r: t('scoreCalc', { sum: '0（K） + 9 + 0（Q）', total: 19, n: 9 }) }) + ' ' + t('rNatInfo', { x: t('banker'), v: 9 }); hm = Math.max(hm, msg.scrollHeight);
-  msg.className = 'round-msg result'; msg.textContent = t('rResBanker', { p: 8, b: 9 }) + t('rNatTag'); hm = Math.max(hm, msg.scrollHeight);
-  let hq = 0;
-  [t('rQPTotal'), t('rQBTotal'), t('qPlayer'), t('qBanker'), t('rQWinner')].forEach(x => { q.textContent = x; hq = Math.max(hq, q.scrollHeight); });
-  q.innerHTML = '<span class="round-sum">' + t('rResBanker', { p: 8, b: 9 }) + t('rNatTag') + t('gap') + t('rSummary', { c: 3, n: 4 }) + '<button type="button" class="text-link">' + t('rReview') + '</button></span>';
-  hq = Math.max(hq, q.scrollHeight);
+  msg.textContent = t('rWrong', { a: '9', r: t('scoreCalc', { sum: '0（K） + 9 + 0（Q）', total: 19, n: 9 }) }) + ' ' + t('rNatInfo', { x: t('banker'), v: 9 }); h = Math.max(h, H());
+  // 勝負の終わり：結果（大きく）とまとめ（小さく）
+  q.style.display = ''; msg.className = 'round-msg result'; msg.textContent = t('rResBanker', { p: 8, b: 9 }) + t('rNatTag');
+  q.innerHTML = '<span class="round-sum">' + t('rSummary', { c: 3, n: 4 }) + '<button type="button" class="text-link">' + t('rReview') + '</button></span>';
+  h = Math.max(h, H());
   msg.className = sm[0]; msg.textContent = sm[1]; q.innerHTML = sq;
-  msg.style.setProperty('--rmsg-h', hm + 'px'); q.style.minHeight = hq + 'px';
+  top.style.setProperty('--rtop-h', Math.ceil(h) + 'px');
+  fitRoundTop();
   // 答えのボタンの欄：0〜9（2段）のときの高さを確保し、2〜3個のときは下にそろえる（段階が変わってもカードが動かないように）
   const ch = $('roundChoices'), sc = ch.className, sh = ch.innerHTML, sg = ch.style.gridTemplateColumns;
   ch.style.minHeight = ''; ch.className = 'choices choices-score'; ch.style.gridTemplateColumns = '';
@@ -1836,7 +1857,6 @@ function fitCards(){
   ta.querySelectorAll('.cards-row').forEach(r => r.style.removeProperty('--ov'));
   const cardH = () => { const c = ta.querySelector('.card'); return c ? c.getBoundingClientRect().height : 0; };
   // 枠からはみ出した分だけ、両方の手札のカードを同じ大きさで小さくする
-  ta.classList.add('measuring');   // 判断練習の結果の欄を縮めない状態で測る（縮めた状態で測ると、カードが小さくならない）
   const tr = ta.getBoundingClientRect(), cs = getComputedStyle(ta);
   const inner = tr.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   let over;
@@ -1845,10 +1865,16 @@ function fitCards(){
   if(duo){
     // 勝負の途中でカードの大きさが変わらないよう、いちばん横に長い形（2枚＋3枚目の点線の枠＝0.7 ＋ 0.3 ＋ 間8px ＋ 0.7）が半分の幅に入る大きさを先に上限にする
     const hw = Math.min(...hands.filter(h => h.style.display !== 'none').map(h => h.clientWidth)) - 4;
-    const cap = Math.floor((hw - 8) / 1.7);
+    // 判断練習は3枚目の点線の枠をカードに重ねるので、いちばん横に長い形は3枚と同じ（0.7 ＋ 0.3 ＋ 0.3）
+    const cap = ta === $('roundArea') ? Math.floor((hw - 4) / 1.3) : Math.floor((hw - 8) / 1.7);
     if(cardH() > cap){ hands.forEach(x => x.style.setProperty('--card-h', Math.max(CARD_MIN_PORTRAIT, cap) + 'px')); }
-    over = Math.max(...hands.filter(h => h.style.display !== 'none').map(h => h.scrollHeight))
-      + [...ta.children].filter(k => !k.classList.contains('hand') && getComputedStyle(k).display !== 'none').reduce((s, k) => s + k.scrollHeight, 0) - inner;
+    // 行の間（row-gap。判断練習は3段なので2つ）も足す
+    const rowGaps = (parseFloat(cs.rowGap) || 0) * Math.max(0, cs.gridTemplateRows.split(' ').length - 1);
+    // 判断練習の場はカードを上下の真ん中に置くので、はみ出しは上にも出る（scrollHeight では分からない）。中身の高さを足して測る
+    const handH = h => ta !== $('roundArea') ? h.scrollHeight : [...h.children].reduce((s, k) => { const m = getComputedStyle(k); return s + k.getBoundingClientRect().height + parseFloat(m.marginTop) + parseFloat(m.marginBottom); }, 0)
+      + parseFloat(getComputedStyle(h).paddingTop) + parseFloat(getComputedStyle(h).paddingBottom) + h.offsetHeight - h.clientHeight;
+    over = Math.max(...hands.filter(h => h.style.display !== 'none').map(handH))
+      + [...ta.children].filter(k => !k.classList.contains('hand') && getComputedStyle(k).display !== 'none').reduce((s, k) => s + (k.id === 'roundTop' ? k.offsetHeight : k.scrollHeight), 0) + rowGaps - inner;   // 上の行は高さを固定している（中身が多いときは問いを隠す）
   } else if(FIT_LAND.matches){
     over = Math.max(...[...ta.children].map(k => k.scrollHeight)) - inner;
     // 実戦練習：手札は場の升の中で上下中央にそろうので、はみ出しは上にも出る（scrollHeight では分からない）。升の中身の高さを足して比べる
@@ -1861,7 +1887,6 @@ function fitCards(){
     over = [...ta.children].filter(k => getComputedStyle(k).display !== 'none')
       .reduce((s, k) => s + k.scrollHeight + parseFloat(getComputedStyle(k).marginTop === 'auto' ? 0 : getComputedStyle(k).marginTop || 0), 0) - inner;
   }
-  ta.classList.remove('measuring');
   if(over > 0.5){
     // 手札が左右に並んでいるとき（横画面・実戦練習の低い画面）は、カードを小さくする量を2つで分けない
     const sideBySide = FIT_LAND.matches || currentView === 'live' || duo;
@@ -1873,7 +1898,9 @@ function fitCards(){
   if(duo){
     for(let k = 0; k < 2; k++){
       let ratio = 1;
-      ta.querySelectorAll('.cards-row').forEach(r => { const avail = r.parentElement.clientWidth - 4; if(r.scrollWidth > avail) ratio = Math.min(ratio, avail / r.scrollWidth); });
+      // 並びの幅は offsetLeft で測る（配った直後のカードは右上から動いてくるので、scrollWidth だと動きの分だけ広く測ってしまう）
+      const rowW = r => { const f = r.firstElementChild, l = r.lastElementChild; return f ? l.offsetLeft + l.offsetWidth - f.offsetLeft : 0; };
+      ta.querySelectorAll('.cards-row').forEach(r => { const avail = r.parentElement.clientWidth - 4, w = rowW(r); if(w > avail) ratio = Math.min(ratio, avail / w); });
       if(ratio >= 0.995) break;
       const h = Math.max(CARD_MIN_PORTRAIT, Math.floor(cardH() * ratio));
       hands.forEach(x => x.style.setProperty('--card-h', h + 'px'));
@@ -1892,9 +1919,9 @@ function fitCards(){
     }
     const want = gap + 4;
     if(step >= want - 0.5) return;
-    const slot = r.querySelector('.slot');
-    const avail = r.parentElement.clientWidth - 4 - (slot ? slot.getBoundingClientRect().width + 8 : 0);
-    const fitStep = Math.min(want, (avail - cw) / (cards.length - 1));
+    const slot = r.querySelector('.slot'), slotOver = slot && ta === $('roundArea');   // 判断練習の点線の枠はカードと同じだけ重なる
+    const avail = r.parentElement.clientWidth - 4 - (slot && !slotOver ? slot.getBoundingClientRect().width + 8 : 0);
+    const fitStep = Math.min(want, (avail - cw) / (cards.length - 1 + (slotOver ? 1 : 0)));
     if(fitStep > step + 0.5) r.style.setProperty('--ov', (fitStep - cw) + 'px');
   });
 }
@@ -3206,6 +3233,7 @@ function showStage(){
   const info = stageInfo(round.stage);
   renderRoundHands(info.slot);
   $('roundQ').textContent = info.q;
+  fitRoundTop();
   const ch = $('roundChoices');
   ch.classList.toggle('choices-score', !!info.score);
   ch.style.gridTemplateColumns = info.score ? '' : 'repeat(' + info.opts.length + ', 1fr)';
@@ -3217,6 +3245,14 @@ let roundMsgFn = null;
 function setRoundMsg(cls, fn){
   roundMsgFn = fn;
   const msg = $('roundMsg'); msg.className = cls; msg.textContent = fn ? fn() : '';
+  fitRoundTop();
+}
+// 上の行：間違いの説明と問いが両方入るときは両方、入らないときは問いを隠して説明だけを出す
+// （次の問いは、点線の「?」とボタンの形で分かる。勝負の終わりは結果とまとめの両方を出す）
+function fitRoundTop(){
+  const top = $('roundTop'), q = $('roundQ');
+  q.style.display = '';
+  if(!$('roundArea').classList.contains('ended') && $('roundMsg').textContent && top.scrollHeight > top.clientHeight + 0.5) q.style.display = 'none';
 }
 function roundBoardCell(){ return matchMedia('(orientation:portrait) and (max-height:600px) and (max-width:340px)').matches ? 11 : matchMedia('(orientation:portrait) and (max-height:600px)').matches ? 13 : 0; }
 function renderRoundBoard(){
@@ -3358,12 +3394,10 @@ function endRound(){
   if(!roundReview){ const k = pt > bt ? 'p' : bt > pt ? 'b' : 't'; roundSeq += k.toUpperCase(); roundStats[k]++; saveState(); renderRoundStats(); renderRoundBoard(); }
   const w = pt > bt ? 'rResPlayer' : bt > pt ? 'rResBanker' : 'rResTie';
   const nat = round.p.length === 2 && round.b.length === 2 && (B.isNatural(B.handTotal(ranksOf(round.p))) || B.isNatural(B.handTotal(ranksOf(round.b))));
-  // 最後の答えを間違えたとき・ナチュラルの案内を出しているときは、その表示を残し、結果は問いの行に出す
-  const lastWrong = !round.answers[round.answers.length - 1].ok;
-  // 最後の問い（勝敗）を間違えたときは、間違いの表示を残し、結果は問いの行に出す
+  // 上の行に結果（大きく）、その下にまとめ（小さく）。最後の答えを間違えたときの説明は「振り返る」で見る（ブラックジャック版の実戦練習と同じ形）
   const resultText = () => t(w, { p: pt, b: bt }) + (nat ? t('rNatTag') : '');
-  if(!lastWrong) setRoundMsg('round-msg result', resultText);
   $('roundArea').classList.add('ended');
+  setRoundMsg('round-msg result', resultText);
   renderRoundHands(null);
   const c = round.answers.filter(a => a.ok).length, n = round.answers.length;
   // 問いの行：結果のまとめと「振り返る」（言語を変えたときも、これで作り直す）
@@ -3371,10 +3405,11 @@ function endRound(){
     const q = $('roundQ');
     q.textContent = '';
     const sum = document.createElement('span'); sum.className = 'round-sum';
-    sum.textContent = (lastWrong ? resultText() + t('gap') : '') + t('rSummary', { c, n });
+    sum.textContent = t('rSummary', { c, n });
     const link = document.createElement('button'); link.type = 'button'; link.className = 'text-link'; link.textContent = t('rReview');
     link.addEventListener('click', showRoundReview);
     sum.appendChild(link); q.appendChild(sum);
+    fitRoundTop();
   };
   round.paintEnd();
   requestAnimationFrame(fitCards);
