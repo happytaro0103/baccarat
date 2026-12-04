@@ -20,14 +20,14 @@
 <meta property="og:title" content="バカラ 点数の数え方と3枚目のルールを無料で練習">
 <meta property="og:description" content="バカラのルールと確率を無料で学べるトレーナー。点数の数え方と3枚目のルール（ドロー・スタンド）を判断練習で身につけ、間違えた問題は忘却曲線に基づいて復習できます。実戦練習・3枚目のルール表・解説ガイドつき。">
 <meta property="og:url" content="https://happytaro0103.github.io/baccarat/">
-<meta property="og:image" content="https://happytaro0103.github.io/baccarat/icon-512.png?v=3">
+<meta property="og:image" content="https://happytaro0103.github.io/baccarat/icon-512.png?v=4">
 <meta name="twitter:card" content="summary">
 <!-- 構造化データ：検索エンジンに「無料の学習用ウェブアプリ」であることを伝える（ブラックジャック版と同じ） -->
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "バカラ", "alternateName": "Baccarat", "url": "https://happytaro0103.github.io/baccarat/", "description": "バカラのルールと確率を無料で学べるトレーナー。点数の数え方と3枚目のルール（ドロー・スタンド）を判断練習で身につけ、間違えた問題は忘却曲線に基づいて復習できます。実戦練習・3枚目のルール表・解説ガイドつき。", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": ["ja", "en", "zh-Hans", "zh-Hant", "ko", "es"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}, "image": "https://happytaro0103.github.io/baccarat/icon-512.png?v=3", "author": {"@type": "Person", "name": "happytaro0103", "url": "https://github.com/happytaro0103"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "バカラ", "alternateName": "Baccarat", "url": "https://happytaro0103.github.io/baccarat/", "description": "バカラのルールと確率を無料で学べるトレーナー。点数の数え方と3枚目のルール（ドロー・スタンド）を判断練習で身につけ、間違えた問題は忘却曲線に基づいて復習できます。実戦練習・3枚目のルール表・解説ガイドつき。", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": ["ja", "en", "zh-Hans", "zh-Hant", "ko", "es"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}, "image": "https://happytaro0103.github.io/baccarat/icon-512.png?v=4", "author": {"@type": "Person", "name": "happytaro0103", "url": "https://github.com/happytaro0103"}}</script>
 <meta name="theme-color" content="#0a3d2e">
-<link rel="icon" href="./icon-192.png?v=3">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=3">
-<link rel="manifest" href="./manifest.webmanifest?v=3">
+<link rel="icon" href="./icon-192.png?v=4">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=4">
+<link rel="manifest" href="./manifest.webmanifest?v=4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Baccarat">
 <title>バカラ 点数の数え方と3枚目のルールを無料で練習</title>
@@ -93,7 +93,7 @@
   .menu-gear{position:absolute;top:0;right:0;z-index:2;width:40px;height:40px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:0;font-size:1.15rem}
   .menu-gear .gear-label{display:none}
   .menu-gear .gear-ico{width:1.2em;height:1.2em}   /* 歯車の絵はブラックジャック版と同じ（縦 22px・横画面 15px） */
-  .menu-icon{display:block;width:clamp(96px,28vw,140px);height:clamp(96px,28vw,140px);margin:6px 0 14px}
+  .menu-icon{display:block;width:auto;height:clamp(36px,10vw,46px);margin:6px 0 14px}
   .stat-card{width:100%;box-sizing:border-box;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 8px 10px;margin:0 0 14px}
   .stat-main{display:flex;justify-content:space-around;text-align:center}
   .stat b{display:block;font-size:1.33rem;font-weight:bold;line-height:1.15}
@@ -116,11 +116,11 @@
     .menu-buttons{margin-bottom:6px}
     .disclaimer{margin:4px 0 0;line-height:1.45}
   }
-  @media (orientation:portrait) and (max-height:720px){ .menu-icon{width:88px;height:88px;margin:2px 0 10px} }
+  @media (orientation:portrait) and (max-height:720px){ .menu-icon{width:auto;height:34px;margin:2px 0 10px} }
   @media (orientation:portrait) and (max-height:700px){ .menu-btn-sub{font-size:11px} .disclaimer{font-size:clamp(0.62rem,1.6vw,0.72rem)} }
   @media (orientation:portrait) and (max-height:640px){
     h1{margin-bottom:4px}
-    .menu-icon{width:46px;height:46px;margin:0 0 6px}
+    .menu-icon{width:auto;height:30px;margin:0 0 6px}
     .stat-card{padding:8px 6px 6px;margin-bottom:8px}
     .stat-sub{margin-top:6px;padding-top:6px}
     .menu-btn{padding:11px 10px}
@@ -130,7 +130,7 @@
   @media (orientation:landscape) and (max-height:520px){
     #menuView.active{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);grid-template-rows:minmax(0,1fr) auto auto auto minmax(0,1fr) auto;
       grid-template-areas:". . buttons" "icon icon buttons" "stats stats buttons" "link gear buttons" ". . buttons" "disc disc disc";column-gap:10px;align-content:stretch;align-items:center;padding-bottom:0;-webkit-mask-image:none;mask-image:none}
-    #menuView > .menu-icon{grid-area:icon;justify-self:center;width:min(calc(var(--vh) * 18),64px);height:min(calc(var(--vh) * 18),64px);margin:0 0 6px}
+    #menuView > .menu-icon{grid-area:icon;justify-self:center;width:auto;height:min(calc(var(--vh) * 7),26px);margin:0 0 6px}
     #menuView > .stat-card{grid-area:stats;margin:0 0 6px;padding:8px 6px 6px}
     #menuView .stat-sub{margin-top:6px;padding-top:6px}
     #menuView > .info-link{align-self:start;height:32px;display:inline-flex;align-items:center;padding:0 4px}
@@ -600,7 +600,7 @@
 <!-- メニュー -->
 <div class="view active" id="menuView">
   <button type="button" class="menu-gear" id="btnGoSettings" aria-label="設定" data-i18n-label="mSettings"><svg class="gear-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="gear-label" aria-hidden="true" data-i18n="mSettings">設定</span></button>
-  <img class="menu-icon" src="./icon-menu.png?v=3" alt="" width="320" height="320">
+  <img class="menu-icon" src="./icon-menu.png?v=4" alt="" width="222" height="63">
   <div class="stat-card">
     <div class="stat-main">
       <div class="stat"><b id="menuStatTotal">0</b><span data-i18n="sTotal">出題数</span></div>
