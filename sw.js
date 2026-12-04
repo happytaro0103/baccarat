@@ -5,7 +5,7 @@
 // - ブラックジャック版と同じドメイン（happytaro0103.github.io）なので、保存の置き場所（Cache Storage）を共有している。
 //   古い保存を消すときは、名前が CACHE_PREFIX で始まるもの（バカラ版のもの）だけを消す
 const CACHE_PREFIX = 'bac-trainer-cache-';
-const CACHE_NAME = CACHE_PREFIX + 'v60';
+const CACHE_NAME = CACHE_PREFIX + 'v61';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -38,7 +38,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   if (new URL(req.url).origin !== self.location.origin) return;
-  // このアプリの範囲（/baccarat-trainer/）の外のページには関与しない
+  // このアプリの範囲（/baccarat/）の外のページには関与しない
   if (!req.url.startsWith(self.registration.scope)) return;
 
   event.respondWith(
