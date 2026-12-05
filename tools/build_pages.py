@@ -24,7 +24,7 @@ import content_ko  # noqa: E402
 import content_zh  # noqa: E402
 
 BASE = "https://happytaro0103.github.io/baccarat/"
-CSS_VER = "8"          # guide.css を変えたら上げる（古い見た目が残らないように）
+CSS_VER = "9"          # guide.css を変えたら上げる（古い見た目が残らないように）
 ICON_VER = "4"         # ロゴ・アイコンの画像を差し替えたら上げる（Safari などに古いロゴが残らないように）
 NOINDEX = False        # True にすると全ページに noindex（検索に載せない）を付ける
 
@@ -223,7 +223,7 @@ def page(lang, fn):
         i = arts.index(fn)
         n = len(ARTICLES)
         prog = (f'<div class="tut-prog" role="img" aria-label="{i + 1}/{n}">'
-                + "".join('<i class="d"></i>' if k <= i else '<i></i>' for k in range(n)) + '</div>')
+                + "".join('<i class="d"></i>' if k < i else ('<i class="c"></i>' if k == i else '<i></i>') for k in range(n)) + '</div>')
         if i + 1 < len(arts):
             nf = arts[i + 1]
             after += (f'\n<a class="next-card" href="./{nf}"><span class="next-label">{L["next"]}</span>'
@@ -315,6 +315,10 @@ def page(lang, fn):
   <p class="footer-links">{footer}</p>
   <label class="lang-picker" title="Language">{GLOBE}<select aria-label="Language / 言語" onchange="try{{localStorage.setItem('bacLang',this.value)}}catch(e){{}}location.href=this.options[this.selectedIndex].dataset.href">{options}</select></label>
 </footer>
+<script>/* 記事の進み具合のバー：今の記事の線は、記事のどこまで見たか（画面の下端の位置）まで塗る（入門のレッスン中と同じ見せ方。ブラックジャック版と同じ） */
+(function(){{var c=document.querySelector('.tut-prog i.c'),s=document.querySelector('.page-content');if(!c||!s)return;
+function u(){{var h=s.scrollHeight,p=h>0?Math.min(1,(s.scrollTop+s.clientHeight)/h):1;c.style.setProperty('--p',Math.round(p*100)+'%');}}
+s.addEventListener('scroll',u,{{passive:true}});window.addEventListener('resize',u);u();}})();</script>
 </body>
 </html>
 '''

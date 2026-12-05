@@ -25,7 +25,7 @@
 <link rel="icon" href="../icon-192.png?v=4">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=4">
 <meta property="og:image" content="https://happytaro0103.github.io/baccarat/icon-512.png?v=4">
-<link rel="stylesheet" href="../guide.css?v=8">
+<link rel="stylesheet" href="../guide.css?v=9">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Baccarat", "item": "https://happytaro0103.github.io/baccarat/?lang=en"}, {"@type": "ListItem", "position": 2, "name": "Guide", "item": "https://happytaro0103.github.io/baccarat/en/guide.html"}, {"@type": "ListItem", "position": 3, "name": "The Third-Card Rule", "item": "https://happytaro0103.github.io/baccarat/en/third-card.html"}]}, {"@type": "Article", "headline": "The Third-Card Rule", "description": "The baccarat third-card rule: the Player draws on 0–5, and the Banker's move depends on the Player's third card. With tables, a memory tip and examples.", "inLanguage": "en", "url": "https://happytaro0103.github.io/baccarat/en/third-card.html", "mainEntityOfPage": "https://happytaro0103.github.io/baccarat/en/third-card.html", "author": {"@type": "Person", "name": "happytaro0103", "url": "https://github.com/happytaro0103"}, "publisher": {"@type": "Person", "name": "happytaro0103", "url": "https://github.com/happytaro0103"}}]}</script>
 <script>(function(){try{var M={"ja": "../third-card.html", "en": "../en/third-card.html", "zh-Hans": "../zh-hans/third-card.html", "zh-Hant": "../zh-hant/third-card.html", "ko": "../ko/third-card.html", "es": "../es/third-card.html"},P='en';var w=localStorage.getItem('bacLang')||localStorage.getItem('bjLang');if(!w){if(/bot|crawl|spider|slurp|mediapartners|google-inspectiontool|lighthouse/i.test(navigator.userAgent))return;var n=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase();w=n.indexOf('ja')===0?'ja':n.indexOf('es')===0?'es':n.indexOf('ko')===0?'ko':n.indexOf('zh')===0?(/hant|tw|hk|mo/.test(n)?'zh-Hant':'zh-Hans'):'en';}if(!M[w])w='en';if(w!==P)location.replace(M[w]);}catch(e){}})();</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8958269603705149" crossorigin="anonymous"></script>
@@ -33,7 +33,7 @@
 <body>
 <header class="site">
   <div class="site-title"><a class="site-parent" href="https://happytaro0103.github.io/en/">Game Learning Trainer</a><span class="sep"> / </span><a class="crumb-app" href="../?lang=en">Baccarat</a><span class="sep"> / </span><span class="crumb-cur">Guide</span></div>
-  <div class="play-header"><a class="back-btn" href="./guide.html">Contents</a><div class="tut-prog" role="img" aria-label="3/5"><i class="d"></i><i class="d"></i><i class="d"></i><i></i><i></i></div><span class="mode-badge">Guide</span></div>
+  <div class="play-header"><a class="back-btn" href="./guide.html">Contents</a><div class="tut-prog" role="img" aria-label="3/5"><i class="d"></i><i class="d"></i><i class="c"></i><i></i><i></i></div><span class="mode-badge">Guide</span></div>
 </header>
 <div class="page-content">
 <main>
@@ -83,5 +83,9 @@
   <p class="footer-links"><a href="https://happytaro0103.github.io/en/terms.html">Terms & Privacy</a><a href="https://happytaro0103.github.io/en/contact.html">Contact</a></p>
   <label class="lang-picker" title="Language"><svg class="globe" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2 12h20M12 2c2.8 2.9 4.2 6.2 4.2 10S14.8 19.1 12 22M12 2C9.2 4.9 7.8 8.2 7.8 12s1.4 7.1 4.2 10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><select aria-label="Language / 言語" onchange="try{localStorage.setItem('bacLang',this.value)}catch(e){}location.href=this.options[this.selectedIndex].dataset.href"><option value="ja" lang="ja" data-href="../third-card.html">日本語</option><option value="en" lang="en" data-href="../en/third-card.html" selected>English</option><option value="zh-Hans" lang="zh-Hans" data-href="../zh-hans/third-card.html">简体中文</option><option value="zh-Hant" lang="zh-Hant" data-href="../zh-hant/third-card.html">繁體中文</option><option value="ko" lang="ko" data-href="../ko/third-card.html">한국어</option><option value="es" lang="es" data-href="../es/third-card.html">Español</option></select></label>
 </footer>
+<script>/* 記事の進み具合のバー：今の記事の線は、記事のどこまで見たか（画面の下端の位置）まで塗る（入門のレッスン中と同じ見せ方。ブラックジャック版と同じ） */
+(function(){var c=document.querySelector('.tut-prog i.c'),s=document.querySelector('.page-content');if(!c||!s)return;
+function u(){var h=s.scrollHeight,p=h>0?Math.min(1,(s.scrollTop+s.clientHeight)/h):1;c.style.setProperty('--p',Math.round(p*100)+'%');}
+s.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);u();})();</script>
 </body>
 </html>
