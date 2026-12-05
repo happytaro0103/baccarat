@@ -213,12 +213,69 @@ PAGES = {
 <p>Thinking "the Banker has won several times, so the Player is next" is a common mistake known as the gambler's fallacy. Cards have no way of remembering earlier results, so results do not swing back to even things out.</p>
 
 <h2>"Doubling after a loss wins it back"</h2>
-<p>Doubling your bet after every loss (such as the Martingale system) seems to win everything back with a single win. But during a losing run, the bet grows quickly and hits your bankroll or the table limit. However you change your bet, the house edge on each round stays the same, so on average you always lose.</p>
+<p>Doubling your bet after every loss (such as the Martingale system) seems to win everything back with a single win. But during a losing run, the bet grows quickly and hits your bankroll or the table limit. However you change your bet, the house edge on each round stays the same, so on average you always lose. <a href="./betting-systems.html">Comparing Betting Systems</a> checks this with a simulation, along with other systems.</p>
 
 <h2>"Card counting gives you an edge"</h2>
 <p>In blackjack, card counting is known as a way to find favorable situations by tracking the cards dealt. In baccarat, the cards dealt do shift the odds slightly in theory, but the difference is so small that it almost never outweighs the house edge. You cannot expect an advantage in real play.</p>
 
 <div class="note">In baccarat, results are decided by the rules, and no decision or prediction method can remove the house edge. In lesson 5 of the trainer's basics, you can check this with a scoreboard.</div>""",
+    ],
+
+    "betting-systems.html": [
+        "Comparing Betting Systems",
+        "Martingale, Paroli, D'Alembert, Cocomo, 1-3-2-6 and flat betting: how each way of sizing your bets works, compared with a simulation of 50,000 players.",
+        """<p class="lead">There are many well-known ways to change your next bet based on the last result, such as "double after a loss" (betting systems). This page explains how each one works and what it is like, then compares them by simulating many players under the same conditions. In short, <strong>no system changes the house edge; the only thing that changes is how spread out the results are</strong>.</p>
+
+<h2>Conditions</h2>
+<p>As in the trainer's live practice, each player starts with 100 units and first bets 5 units on the Player (the Player pays even money with no commission, which keeps the numbers simple). We simulated 50,000 players betting 200 times each. A Tie is a push, and the same amount is bet again. When a player has less than the next bet, they bet everything they have left, and they stop at 0.</p>
+<p>The lines in each chart show 20 of those players (picked evenly from the best results to the worst, so the sample is not lopsided). The dotted line is the starting 100, and all six charts use the same scale.</p>
+
+<h2>Flat betting (the same amount every time)</h2>
+<p><strong>How it works:</strong> bet the same amount (5 units) every time, win or lose.</p>
+<p><strong>What it is like:</strong> the simplest system, and the points move slowly. The total amount bet is also the smallest of the six, so the amount lost is smaller too. But it only has a smaller spread; it is not a way to win.</p>
+{{sim.chart.flat}}
+
+<h2>Martingale (double after a loss)</h2>
+<p><strong>How it works:</strong> after a loss, double the next bet (5→10→20→40…); after a win, go back to 5.</p>
+<p><strong>What it is like:</strong> one win recovers all the earlier losses plus 5, so many players seem to gain a little at a time. But during a losing run the bet grows fast: after 5 losses in a row the next bet is 80 units, which a 100-unit bankroll cannot cover. In the chart, lines that were climbing drop to 0 all at once.</p>
+{{sim.chart.martingale}}
+
+<h2>Paroli (double after a win)</h2>
+<p><strong>How it works:</strong> after a win, bet your winnings too (5→10→20). Go back to 5 after 3 wins in a row or after a loss.</p>
+<p><strong>What it is like:</strong> the opposite of the Martingale: a loss always costs only the first 5. In exchange, the big gains from a winning streak come only rarely.</p>
+{{sim.chart.parlay}}
+
+<h2>D'Alembert (up or down by one step)</h2>
+<p><strong>How it works:</strong> after a loss, raise the bet by 5; after a win, lower it by 5 (never below the first 5).</p>
+<p><strong>What it is like:</strong> the bet grows more gently than in the Martingale, so it looks safer. But when losses outnumber wins for a while, the bet slowly gets bigger, and the total amount bet was the largest of the six.</p>
+{{sim.chart.dalembert}}
+
+<h2>Cocomo (sum of the last two bets)</h2>
+<p><strong>How it works:</strong> after a loss, bet the sum of the last two bets (5→5→10→15→25→40…); after a win, go back to 5.</p>
+<p><strong>What it is like:</strong> the bet grows more gently than in the Martingale. It was originally meant for bets that pay 3 to 1; on the Player or the Banker (even money), a win does not always recover all the losses.</p>
+{{sim.chart.cocomo}}
+
+<h2>1-3-2-6 (a fixed order after each win)</h2>
+<p><strong>How it works:</strong> taking the first bet as 1, change the bet in the order 1→3→2→6 after each win (5→15→10→30). Go back to 1 after a loss or after 4 wins in a row.</p>
+<p><strong>What it is like:</strong> it gains a lot only on a winning streak, while keeping losses small, as in the Paroli. Streaks rarely last, so most rounds go back to 1 within the first few bets.</p>
+{{sim.chart.1326}}
+
+<h2>Side-by-side comparison</h2>
+{{sim.table}}
+<p class="sim-note">Net and total bet are averages per player (in units). Gained and Hit 0 are shares of players. Loss rate = amount lost ÷ total bet.</p>
+<p>With every system, the points go down on average. And the <strong>loss rate (amount lost ÷ total bet)</strong> is about 1.2% for all of them (it moves a little with the randomness of the simulation). That is the house edge of the Player bet (about {{edge.player}}%). However you change your bet size, the house edge on each round stays the same, so the total goes down at the same rate.</p>
+<p>What differs is the <strong>spread</strong>. With the Martingale and the D'Alembert, players spend a long time "a little ahead", and more of them lose big at the end. Fewer flat bettors hit 0, but only because they lose more slowly.</p>
+
+<h2>Is there a system to recommend?</h2>
+<p>There is no system that helps you win. With every system, the longer you play, the more you lose, by the house edge.</p>
+<p>If you still want to lose more slowly, these are the ideas that matter:</p>
+<ul>
+<li><strong>Choose bets with a low house edge</strong>: the Banker (about {{edge.banker_5pct}}%) or the Player (about {{edge.player}}%). The Tie (about {{edge.tie_8to1}}%) and side bets are much higher (<a href="./house-edge.html">House Edge and Odds</a>).</li>
+<li><strong>Bet the same small amount</strong>: the amount lost is "total bet × house edge", so the smaller your total bet, the less you lose. Systems that raise the bet to win back losses make the total bet bigger.</li>
+<li><strong>Decide when to stop before you start</strong>: decide in advance after how many rounds, or at how many points, you will stop.</li>
+</ul>
+
+<div class="note">In the <a href="./">trainer</a>'s live practice, turning on betting in Settings lets you bet from 100 units yourself and check your total bet and the expected result.</div>""",
     ],
 
     "glossary.html": [
@@ -302,6 +359,8 @@ PAGES = {
 <p>Open them from ⚙ at the top right of the menu. You can change the text size, whether points are shown and how cards are revealed in live play, and export, import or delete your learning records. During practice, "⚙ Settings" at the top of the screen lets you change only the display settings.</p>""",
     ],
 
+    "_sim": {"names": {"flat": "Flat", "martingale": "Martingale", "parlay": "Paroli", "dalembert": "D'Alembert", "cocomo": "Cocomo", "1326": "1-3-2-6"},
+             "head": ["System", "Net", "Gained", "Hit 0", "Total bet", "Loss rate"]},
     "_chart": {"corner": "Banker", "none": "None", "draw": "Draw", "draw_l": "Draw (take a third card)", "stand": "Stand", "stand_l": "Stand (no card)",
                "axis": "Left: Banker's points  Top: Player's third card (None = the Player stood)",
                "caption": "The Banker's third-card rule"},
