@@ -1161,7 +1161,7 @@ const I18N = {
     lvChipAll: '全部', lvBetClear: '取り消し', lvBetRepeat: '前回と同じ', lvDeal: '配る（{n}）', lvDeal0: '配る', lvRefill: '持ち点を100に戻す', lvQuit: 'やめる', lvRunTitle: '今回の結果', lvRunPts: '持ち点 {a} → {b}（{n}勝負）', lvRunNet: '収支 {a}（理論 {b}）', lvRunNote: '理論の数字は、控除率から出した平均の減り方です。賭け方を変えても、平均の減り方は変わりません。',
     lvPayP: '1倍', lvPayB: '0.95倍', lvPayT: '8倍', lvBank: '収支（理論）', lvWager: '賭けた合計', lvSubBet: '{n}収支 ', lvOnTable: '賭け：{g}',
     lvQ: 'どちらが勝つと思う？', lvGuessed: '予想：{g}',
-    lvSub: '{n}予想\u00a0{m}', lvNat: 'ナチュラル・', lvRates: '出た割合（理論）',
+    lvSub: '{n}予想\u00a0{m}', lvPush: '—（仕切り直し）', lvNat: 'ナチュラル・', lvRates: '出た割合（理論）',
     lvShuffled: '山札を混ぜ直しました（罫線も新しくなります）',
     mRound: '判断練習', mRoundSub: '点数を数えて、3枚目を判断する', nextRound: '次の勝負',
     sRounds: '勝負', sShoe: '山札', sDecks: 'デッキ',
@@ -1305,7 +1305,7 @@ const I18N = {
     lvModeNote: 'Each hand\'s first card is face up and the second face down. With "Flip", you tap the hand you predicted to turn its face-down card over. The dealer turns over the other hand automatically.',
     lvTapHint: 'Tap to flip', lvPickHint: 'Tap to predict', lvTieLong: 'Tie', sHit: 'Correct picks',
     lvQ: 'Who do you think will win?', lvGuessed: 'Your pick: {g}',
-    lvSub: '{n}Pick\u00a0{m}', lvNat: 'Natural · ', lvRates: 'Results (theory)',
+    lvSub: '{n}Pick\u00a0{m}', lvPush: '— (push)', lvNat: 'Natural · ', lvRates: 'Results (theory)',
     lvShuffled: 'The shoe was reshuffled (the scoreboard starts over)',
     mRound: 'Decision drill', mRoundSub: 'Count the points and decide on the third card', nextRound: 'Next round',
     sRounds: 'Rounds', sShoe: 'Shoe', sDecks: '\u00a0decks',
@@ -1484,7 +1484,7 @@ let kindStats = { score:{ total:0, correct:0 }, draw:{ total:0, correct:0 } };  
 // メニューの出題数・正答率：判断練習で答えた問いだけ（同じ形が重なって出ても毎回数える。復習で答えた分は数えない）。
 // 間違えた問題は、復習で最後の確認（30日後）まで正解して復習から外れたときに、正解に数え直す（間違えた回数ぶん。復習リストの miss）
 let drillStats = { total:0, correct:0 };
-let liveStats = { rounds:0, hits:0, b:0, p:0, t:0 };     // 実戦練習：勝負の数・予想の当たり・実際に出た数
+let liveStats = { rounds:0, dec:0, hits:0, b:0, p:0, t:0 };     // 実戦練習：勝負の数・当たり外れがついた数（プレイヤー・バンカーを予想してタイは仕切り直しで数えない）・予想の当たり・実際に出た数
 let liveBet = false;   // 実戦練習で賭ける（単位。最初はしない）
 const BANK_START = 100;
 const newRun = () => ({ rounds: 0, wager: 0, theo: 0 });   // 「今回」（100から始めてからの分）の勝負の数・賭けた合計・理論の収支。［やめる］の小窓に出す
@@ -1521,7 +1521,10 @@ function applyStateObject(s){
   drillStats = s.drillStats ? kk(s.drillStats) : kk({ total: roundStats.answers + statTotal, correct: roundStats.correct + statCorrect });
   if(!s.drillStats) reviewQueue.forEach(it => { if(!it.miss) it.miss = 1; });
   const ls = s.liveStats || {};
-  liveStats = { rounds: num(ls.rounds), hits: Math.min(num(ls.hits), num(ls.rounds)), b: num(ls.b), p: num(ls.p), t: num(ls.t) };
+  // 当たり外れがついた数（dec）がない前の記録は、「勝負の数 − タイの数」で引き継ぐ（タイのときに何を予想したかは残っていないため）
+  const dec0 = typeof ls.dec === 'number' && isFinite(ls.dec) ? num(ls.dec) : Math.max(0, num(ls.rounds) - num(ls.t));
+  liveStats = { rounds: num(ls.rounds), dec: Math.min(dec0, num(ls.rounds)), b: num(ls.b), p: num(ls.p), t: num(ls.t) };
+  liveStats.hits = Math.min(num(ls.hits), liveStats.dec);
   liveFlipMode = s.liveFlipMode !== false;
   liveBet = s.liveBet === true;
   const bk = s.bank || {}, fin = v => (typeof v === 'number' && isFinite(v) ? v : 0);
@@ -2051,6 +2054,7 @@ function lockLiveBottom(){
   let hm = 0, hq = 0;
   msg.className = 'round-msg'; msg.textContent = t('lvShuffled'); hm = msg.scrollHeight;
   paintLiveResult(msg, 'player', 9, 8, true, false); hm = Math.max(hm, msg.scrollHeight);   // いちばん長い結果（2行目にナチュラル）
+  paintLiveResult(msg, 'tie', 8, 8, true, 'push'); hm = Math.max(hm, msg.scrollHeight);   // タイの仕切り直し
   paintLiveResult(msg, 'player', 9, 8, true, false, -1234.55); hm = Math.max(hm, msg.scrollHeight);
   const qs = [t('lvQ'), t('lvGuessed', { g: t('player') })];
   if(betOn()) qs.push(t('lvBetQ'), t('lvBroke'), betLabel({ player: 25, banker: 0, tie: 5 }));
@@ -2423,7 +2427,7 @@ I18N.es = {
   "sHit": "Aciertos",
   "lvQ": "¿Quién crees que ganará?",
   "lvGuessed": "Tu predicción: {g}",
-  "lvSub": "{n}Predicción\u00a0{m}", "lvNat": "Natural · ",
+  "lvSub": "{n}Predicción\u00a0{m}", "lvPush": "— (empate, se repite)", "lvNat": "Natural · ",
   "lvRates": "Resultados (teoría)",
   "lvShuffled": "Se barajó el sabot (el marcador empieza de nuevo)",
   "mRound": "Práctica de jugadas",
@@ -2732,7 +2736,7 @@ I18N['zh-Hant'] = {
   "sHit": "猜中",
   "lvQ": "你認為哪一方會贏？",
   "lvGuessed": "你的預測：{g}",
-  "lvSub": "{n}預測\u00a0{m}", "lvNat": "例牌・",
+  "lvSub": "{n}預測\u00a0{m}", "lvPush": "—（和局，不計）", "lvNat": "例牌・",
   "lvRates": "出現比例（理論值）",
   "lvShuffled": "牌靴已重新洗牌（路單從頭開始）",
   "mRound": "判斷練習",
@@ -3041,7 +3045,7 @@ I18N.ko = {
   "sHit": "적중",
   "lvQ": "어느 쪽이 이길 것 같나요?",
   "lvGuessed": "내 예상: {g}",
-  "lvSub": "{n}예상\u00a0{m}", "lvNat": "내추럴 · ",
+  "lvSub": "{n}예상\u00a0{m}", "lvPush": "—(무승부, 무효)", "lvNat": "내추럴 · ",
   "lvRates": "나온 비율(이론)",
   "lvShuffled": "슈를 다시 섞었습니다(출목표도 새로 시작)",
   "mRound": "판단 연습",
@@ -3966,7 +3970,7 @@ function renderBoardInto(wrap, seq, small){
 function renderLiveStats(){
   const L = liveStats, n = L.b + L.p + L.t;
   $('lvRounds').textContent = L.rounds;
-  $('lvHit').textContent = pct(L.hits, L.rounds);
+  $('lvHit').textContent = pct(L.hits, L.dec);
   $('lvShoe').textContent = (liveShoe.length / 52).toFixed(1);
   $('liveRates').innerHTML = betOn() ? bankHTML(bank) : ratesHTML(L);
   if(betOn()) renderBet();
@@ -4047,7 +4051,7 @@ function paintLiveResult(msg, w, pt, bt, nat, hit, change){
   }
   const [before, after] = t('lvSub', { n: nat ? t('lvNat') : '', m: '\u0000' }).split('\u0000');
   sub.textContent = before;
-  const mk = document.createElement('span'); mk.className = hit ? 'mk-ok' : 'mk-ng'; mk.textContent = hit ? '○' : '✕';
+  const mk = document.createElement('span'); mk.className = hit === 'push' ? '' : hit ? 'mk-ok' : 'mk-ng'; mk.textContent = hit === 'push' ? t('lvPush') : hit ? '○' : '✕';
   sub.appendChild(mk); if(after) sub.appendChild(document.createTextNode(after));
   msg.appendChild(r); msg.appendChild(sub);
 }
@@ -4230,8 +4234,9 @@ function finishLive(){
   const pt = B.handTotal(ranksOf(live.p)), bt = B.handTotal(ranksOf(live.b));
   const w = pt > bt ? 'player' : bt > pt ? 'banker' : 'tie';
   const nat = live.p.length === 2 && live.b.length === 2 && (B.isNatural(pt) || B.isNatural(bt));
-  const hit = live.guess === w;
-  liveStats.rounds++; if(hit) liveStats.hits++;
+  // プレイヤー・バンカーを予想してタイなら仕切り直し（賭けも戻る）。当たり外れに数えない（タイを予想してタイなら当たり）
+  const hit = w === 'tie' && live.guess !== 'tie' ? 'push' : live.guess === w;
+  liveStats.rounds++; if(hit !== 'push'){ liveStats.dec++; if(hit) liveStats.hits++; }
   liveStats[w[0]]++;
   // 賭けの精算：プレイヤー1倍、バンカー0.95倍（手数料5%）、タイ8倍。タイのときプレイヤー・バンカーへの賭けは戻る
   let change = null;
@@ -4417,7 +4422,7 @@ function deleteRecords(){
   statTotal = statCorrect = currentStreak = bestStreak = questionCounter = 0;
   categoryStats = {}; cellStats = {}; reviewQueue = [];
   roundStats = { rounds:0, answers:0, correct:0, b:0, p:0, t:0 }; kindStats = { score:{ total:0, correct:0 }, draw:{ total:0, correct:0 } }; drillStats = { total:0, correct:0 };
-  liveStats = { rounds:0, hits:0, b:0, p:0, t:0 }; bank = { pts: BANK_START, wager: 0, net: 0, theo: 0, run: newRun() };
+  liveStats = { rounds:0, dec:0, hits:0, b:0, p:0, t:0 }; bank = { pts: BANK_START, wager: 0, net: 0, theo: 0, run: newRun() };
   tutState = { done: [], started: false, dismissed: tutState.dismissed, swiped: false };   // 「今後は表示しない」は本人が選んだ設定なので残す
   saveState(); location.reload();
 }
