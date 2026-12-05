@@ -300,6 +300,33 @@
   .pick-zone.pick-tie{flex-direction:row;min-height:52px}
   #liveArea:not(.asking) .pick-zone.pick-tie{display:flex;visibility:hidden}
   @media (orientation:portrait) and (max-height:600px){ .pick-zone{min-height:72px;gap:4px} .pick-zone small{display:none} .pick-zone.pick-tie{min-height:44px} }
+  /* 実戦練習の賭け（設定で「する」のとき）：賭ける前だけ、場の中にタイとチップの行を入れ、下の行を［取り消し］［前回と同じ］［配る］にする。
+     配ったあとの手札・文章の行・下の行は、賭けないときと同じ大きさと位置（手札が上に押し上がらないように。依頼者の希望） */
+  #liveView:not(.bet-on) .bet-only{display:none} #liveView.bet-on .nobet-only{display:none}
+  .live-field > .bet-tie,#liveChips{display:none}
+  #liveArea.asking.betting .live-field{grid-template-rows:minmax(0,1fr) auto;row-gap:8px}
+  #liveArea.asking.betting .live-field > .pick-zone{min-height:0;gap:4px}
+  #liveArea.asking.betting .live-field > .bet-tie{display:flex;grid-area:2 / 1 / 3 / 3;flex-direction:row;gap:10px;padding:6px 8px;min-height:44px}
+  #liveArea.asking.betting #liveChips{display:flex;justify-content:center;gap:7px}
+  #liveArea.asking.betting:not(.broke) #liveQ{visibility:hidden} #liveArea.broke #liveChips{visibility:hidden}
+  #liveChips button{width:38px;height:38px;border-radius:50%;border:2px dashed rgba(143,214,180,0.6);background:transparent;color:var(--link);font-size:0.9rem;font-weight:bold;font-family:inherit;padding:0;cursor:pointer}
+  #liveChips button.on{background:var(--link);color:var(--bg);border:2px solid #fff}
+  #liveChips button[data-chip="all"]{width:auto;padding:0 12px;border-radius:19px;font-size:0.8rem}
+  .pick-zone .stake{display:none;min-width:34px;height:28px;padding:0 9px;border-radius:14px;background:var(--link);color:var(--bg);font-weight:bold;font-size:1rem;align-items:center;justify-content:center;box-sizing:border-box;font-variant-numeric:tabular-nums}
+  .pick-zone.has-stake .stake{display:inline-flex} .pick-zone.has-stake small{display:none}
+  .pick-zone .pay{display:none;font-size:0.75rem;color:var(--sub)} #liveArea.betting .pick-zone .pay{display:inline}
+  #liveBetBar{visibility:hidden} #liveArea.asking.betting #liveBetBar{visibility:visible} #liveArea.asking.betting .live-bottom > .pick-tie{visibility:hidden}
+  #liveBetBar > button{flex:1 1 auto;min-width:0;white-space:nowrap;padding-left:8px;padding-right:8px} #liveBetBar .next-btn{flex-grow:2} #liveBetBar button:disabled{opacity:0.4}
+  #liveRates b.up{color:var(--link)} #liveRates b.dn{color:#ff9a94}
+  #liveBetBar .refill{display:none} #liveBetBar.broke > *{display:none} #liveBetBar.broke .refill{display:block;flex:1 1 auto}
+  .lv-sub .up{color:var(--link)} .lv-sub .dn{color:#ff9a94}
+  /* 低い縦画面と横画面：場が低いので、タイを左右の場のあいだの細い列にする（P｜T｜B） */
+  @media (orientation:portrait) and (max-height:600px), (orientation:landscape) and (max-height:520px){
+    #liveChips button{width:36px;height:36px} #liveArea.betting .pick-zone .pay{display:none}
+    #liveArea.asking.betting .live-field{grid-template-columns:1fr 64px 1fr;grid-template-rows:minmax(0,1fr)}
+    #liveArea.asking.betting .live-field > [data-lv="banker"]{grid-area:1 / 3}
+    #liveArea.asking.betting .live-field > .bet-tie{grid-area:1 / 2;flex-direction:column;gap:4px;padding:6px 2px}
+  }
   /* めくるモード：予想した側の手札をタップしてめくる（光らせて知らせる） */
   .hand.tap-me{cursor:pointer;border-radius:14px;border-color:transparent!important;box-shadow:0 0 0 2px var(--link);animation:tapGlow 1.2s ease-in-out infinite}
   @keyframes tapGlow{50%{box-shadow:0 0 0 2px rgba(143,214,180,0.35)}}
@@ -727,7 +754,8 @@
   </div>
   <div class="stats">
     <span><span data-i18n="sRounds">勝負</span>: <b id="lvRounds">0</b></span>
-    <span><span data-i18n="sHit">予想の当たり</span>: <b id="lvHit">-</b></span>
+    <span class="nobet-only"><span data-i18n="sHit">予想の当たり</span>: <b id="lvHit">-</b></span>
+    <span class="bet-only"><span data-i18n="sPts">持ち点</span>: <b id="lvPts">100</b></span>
     <span><span data-i18n="sShoe">山札</span>: <b id="lvShoe">8.0</b><span data-i18n="sDecks">デッキ</span></span>
   </div>
   <div class="live-board" id="liveBoard"></div>
@@ -735,8 +763,10 @@
   <div class="table-area" id="liveArea">
     <!-- 左右の場：予想する前は予想のボタン、予想したあとは同じ場所・同じ大きさの手札（めくるときは、押した場をそのまま押す） -->
     <div class="live-field" id="liveChoices">
-      <button type="button" class="pick-zone" data-lv="player"><i class="p" aria-hidden="true">P</i><span data-i18n="player">プレイヤー</span><small data-i18n="lvPickHint">タップして予想</small></button>
-      <button type="button" class="pick-zone" data-lv="banker"><i class="b" aria-hidden="true">B</i><span data-i18n="banker">バンカー</span><small data-i18n="lvPickHint">タップして予想</small></button>
+      <button type="button" class="pick-zone" data-lv="player"><i class="p" aria-hidden="true">P</i><span data-i18n="player">プレイヤー</span><small data-i18n="lvPickHint">タップして予想</small><span class="stake"></span><span class="pay" data-i18n="lvPayP">1倍</span></button>
+      <button type="button" class="pick-zone" data-lv="banker"><i class="b" aria-hidden="true">B</i><span data-i18n="banker">バンカー</span><small data-i18n="lvPickHint">タップして予想</small><span class="stake"></span><span class="pay" data-i18n="lvPayB">0.95倍</span></button>
+      <!-- 賭けるときだけ：場の中のタイとチップの行（賭けないときは、下の行のタイのボタンを使う） -->
+      <button type="button" class="pick-zone bet-tie" data-lv="tie"><i class="t" aria-hidden="true">T</i><span data-i18n="tie">タイ</span><span class="pay" data-i18n="lvPayT">8倍</span><span class="stake"></span></button>
       <div class="hand" id="lvHandP" data-side="p">
         <div class="row-label" data-i18n="player">プレイヤー</div>
         <div class="cards-row" id="lvPCards"></div>
@@ -756,11 +786,19 @@
       <div class="live-line">
         <div class="question-text" id="liveQ"></div>
         <div class="round-msg" id="liveMsg"></div>
+        <!-- 賭けるときだけ：チップの行（問いの行と同じ場所。結果の2行ぶんの高さに入るので、行の高さは変わらない） -->
+        <div id="liveChips"><button type="button" data-chip="1">1</button><button type="button" data-chip="5">5</button><button type="button" data-chip="10">10</button><button type="button" data-chip="25">25</button><button type="button" data-chip="all" data-i18n="lvChipAll">全部</button></div>
       </div>
     </div>
     <!-- 下の行：予想する前はタイのボタン、終わったら［メニュー］［次の勝負］（同じ場所） -->
     <div class="live-bottom">
       <button type="button" class="pick-zone pick-tie" data-lv="tie"><i class="t" aria-hidden="true">T</i><span data-i18n="lvTieLong">タイ（引き分け）</span></button>
+      <div class="btn-row" id="liveBetBar">
+        <button type="button" class="btn-menu" data-bet="clear" data-i18n="lvBetClear">取り消し</button>
+        <button type="button" class="btn-menu" data-bet="repeat" data-i18n="lvBetRepeat">前回と同じ</button>
+        <button type="button" class="next-btn" data-bet="deal" id="liveDealBtn">配る</button>
+        <button type="button" class="next-btn refill" data-bet="refill" data-i18n="lvRefill">持ち点を100に戻す</button>
+      </div>
       <div class="btn-row" id="liveEnd">
         <button type="button" class="btn-menu" data-go-menu data-i18n="menu">メニュー</button>
         <button type="button" class="next-btn" id="nextLiveBtn" data-i18n="nextRound">次の勝負</button>
@@ -913,6 +951,14 @@
           </div>
         </div>
         <p class="rule-note" data-i18n="lvModeNote">各側の1枚目は表、2枚目は裏向きで置きます。「めくる」にすると、予想した側の裏向きのカードは、手札をタップして表にします。もう一方はディーラー役が自動で表にします。</p>
+        <div class="rule-row" id="lvBetRow">
+          <span class="rule-label" data-i18n="lvBetLabel">賭け（単位）</span>
+          <div class="toggle-group">
+            <button type="button" class="toggle-btn" data-lvbet="off" data-i18n="lvBetOff">しない</button>
+            <button type="button" class="toggle-btn" data-lvbet="on" data-i18n="lvBetOn">する</button>
+          </div>
+        </div>
+        <p class="rule-note" id="lvBetNote" data-i18n="lvBetNote">「する」にすると、実戦練習で持ち点（最初は100単位）を賭けられます。単位はお金ではありません。賭けた合計と収支を、控除率から計算した理論の収支と並べて出します。</p>
       </div>
       <div class="settings-defaults"><button type="button" class="text-link" id="resetSettingsBtn" data-i18n="resetSettings">設定を初期値に戻す</button></div>
     </div></div>
@@ -1079,6 +1125,12 @@ const I18N = {
     lvModeLabel: 'カードの開け方', lvModeAuto: '自動', lvModeFlip: 'めくる',
     lvModeNote: '各側の1枚目は表、2枚目は裏向きで置きます。「めくる」にすると、予想した側の裏向きのカードは、手札をタップして表にします。もう一方はディーラー役が自動で表にします。',
     lvTapHint: 'タップしてめくる', lvPickHint: 'タップして予想', lvTieLong: 'タイ（引き分け）', sHit: '予想の当たり',
+    // 実戦練習の賭け（まだ日本語だけ。設定の行は日本語のときだけ出す。中身が固まったら6言語にする）
+    sPts: '持ち点', lvBetLabel: '賭け（単位）', lvBetOff: 'しない', lvBetOn: 'する',
+    lvBetNote: '「する」にすると、実戦練習で持ち点（最初は100単位）を賭けられます。単位はお金ではありません。賭けた合計と収支を、控除率から計算した理論の収支と並べて出します。',
+    lvBetQ: 'チップを選んで、賭ける場所をタップ', lvBetHint: 'タップして置く', lvBroke: '持ち点がなくなりました',
+    lvChipAll: '全部', lvBetClear: '取り消し', lvBetRepeat: '前回と同じ', lvDeal: '配る（{n}）', lvDeal0: '配る', lvRefill: '持ち点を100に戻す',
+    lvPayP: '1倍', lvPayB: '0.95倍', lvPayT: '8倍', lvBank: '収支（理論）', lvWager: '賭けた合計', lvSubBet: '{n}収支 ', lvOnTable: '賭け：{g}',
     lvQ: 'どちらが勝つと思う？', lvGuessed: '予想：{g}',
     lvSub: '{n}予想\u00a0{m}', lvNat: 'ナチュラル・', lvRates: '出た割合（理論）',
     lvShuffled: '山札を混ぜ直しました（罫線も新しくなります）',
@@ -1404,6 +1456,10 @@ let kindStats = { score:{ total:0, correct:0 }, draw:{ total:0, correct:0 } };  
 // 間違えた問題は、復習で最後の確認（30日後）まで正解して復習から外れたときに、正解に数え直す（間違えた回数ぶん。復習リストの miss）
 let drillStats = { total:0, correct:0 };
 let liveStats = { rounds:0, hits:0, b:0, p:0, t:0 };     // 実戦練習：勝負の数・予想の当たり・実際に出た数
+let liveBet = false;   // 実戦練習で賭ける（単位。最初はしない）
+const BANK_START = 100;
+let bank = { pts: BANK_START, wager: 0, net: 0, theo: 0 };   // 持ち点・賭けた合計・収支・理論の収支（控除率から）。「100に戻す」は持ち点だけ戻す
+let lastBets = null, liveChip = 5;   // 前回の賭け（［前回と同じ］）、選んでいるチップ
 let liveFlipMode = true;                                  // 実戦練習のカードの開け方：false＝自動、true＝めくる（最初はめくる）
 let tutState = { done: [], started: false, dismissed: false };   // 入門：終えたレッスンの番号、始めたか、案内を今後出さないか
 
@@ -1437,12 +1493,15 @@ function applyStateObject(s){
   const ls = s.liveStats || {};
   liveStats = { rounds: num(ls.rounds), hits: Math.min(num(ls.hits), num(ls.rounds)), b: num(ls.b), p: num(ls.p), t: num(ls.t) };
   liveFlipMode = s.liveFlipMode !== false;
+  liveBet = s.liveBet === true;
+  const bk = s.bank || {}, fin = v => (typeof v === 'number' && isFinite(v) ? v : 0);
+  bank = { pts: typeof bk.pts === 'number' && isFinite(bk.pts) && bk.pts >= 0 ? bk.pts : BANK_START, wager: num(bk.wager), net: fin(bk.net), theo: fin(bk.theo) };
   const ts0 = s.tutorial || {};
   tutState = { done: Array.isArray(ts0.done) ? [...new Set(ts0.done.filter(i => Number.isInteger(i) && i >= 0 && i < 5))] : [], started: ts0.started === true, dismissed: ts0.dismissed === true };
   return true;
 }
 function buildStateObject(){
-  return { app:'baccarat', v:1, statTotal, statCorrect, currentStreak, bestStreak, questionCounter, categoryStats, cellStats, reviewQueue, showTotals, cardMotion, roundStats, kindStats, drillStats, liveStats, liveFlipMode, tutorial: tutState };
+  return { app:'baccarat', v:1, statTotal, statCorrect, currentStreak, bestStreak, questionCounter, categoryStats, cellStats, reviewQueue, showTotals, cardMotion, roundStats, kindStats, drillStats, liveStats, liveFlipMode, liveBet, bank, tutorial: tutState };
 }
 
 function loadState(){
@@ -1952,7 +2011,7 @@ function lockRoundBottom(){
 let liveLockKey = '';
 function lockLiveBottom(){
   const msg = $('liveMsg'), q = $('liveQ');
-  const key = innerWidth + 'x' + innerHeight + '|' + getComputedStyle(document.documentElement).getPropertyValue('--ts') + '|' + lang;
+  const key = innerWidth + 'x' + innerHeight + '|' + getComputedStyle(document.documentElement).getPropertyValue('--ts') + '|' + lang + '|' + betOn();
   if(key === liveLockKey) return;
   liveLockKey = key;
   const sm = [msg.className, msg.innerHTML], sq = q.textContent;
@@ -1960,7 +2019,11 @@ function lockLiveBottom(){
   let hm = 0, hq = 0;
   msg.className = 'round-msg'; msg.textContent = t('lvShuffled'); hm = msg.scrollHeight;
   paintLiveResult(msg, 'player', 9, 8, true, false); hm = Math.max(hm, msg.scrollHeight);   // いちばん長い結果（2行目にナチュラル）
-  [t('lvQ'), t('lvGuessed', { g: t('player') })].forEach(x => { q.textContent = x; hq = Math.max(hq, q.scrollHeight); });
+  paintLiveResult(msg, 'player', 9, 8, true, false, -1234.55); hm = Math.max(hm, msg.scrollHeight);
+  const qs = [t('lvQ'), t('lvGuessed', { g: t('player') })];
+  if(betOn()) qs.push(t('lvBetQ'), t('lvBroke'), betLabel({ player: 25, banker: 0, tie: 5 }));
+  qs.forEach(x => { q.textContent = x; hq = Math.max(hq, q.scrollHeight); });
+  if(betOn()) hq = Math.max(hq, $('liveChips').scrollHeight || 38);   // チップの行
   msg.className = sm[0]; msg.innerHTML = sm[1]; q.textContent = sq;   // 結果の行は○✕に色の付いた部品があるので innerHTML で戻す
   msg.style.minHeight = hm + 'px'; q.style.minHeight = hq + 'px';
   lockRates($('liveRates'));
@@ -3794,7 +3857,13 @@ function renderLiveStats(){
   $('lvRounds').textContent = L.rounds;
   $('lvHit').textContent = pct(L.hits, L.rounds);
   $('lvShoe').textContent = (liveShoe.length / 52).toFixed(1);
-  $('liveRates').innerHTML = ratesHTML(L);
+  $('liveRates').innerHTML = betOn() ? bankHTML(bank) : ratesHTML(L);
+  if(betOn()) renderBet();
+}
+// 賭けるときは、出た割合の2行の代わりに収支の2行：「収支（理論）」／「−6.1 (−0.13)　賭けた合計 12」
+function bankHTML(bk){
+  const cls = bk.net > 0.004 ? 'up' : bk.net < -0.004 ? 'dn' : '';
+  return '<span class="rt-title">' + t('lvBank') + '</span><span><b class="' + cls + '">' + fmtSigned(bk.net) + '</b>&nbsp;(' + fmtSigned(bk.theo) + ')</span><span>' + t('lvWager') + '&nbsp;<b>' + fmtU(bk.wager) + '</b></span>';
 }
 // 出た割合の行（実戦練習・判断練習）：1行目に見出し、2行目に P・B・T（手札の並び＝左プレイヤー・右バンカーと同じ順）。
 // 実際に出た割合と、理論の確率をかっこで並べる。full は高さを測るための、いちばん長い数字（100%）
@@ -3806,13 +3875,16 @@ function ratesHTML(S, full){
 // 出た割合の行の高さを、数字がいちばん長いとき（100%）で先に確保する（折り返しで下がずれないように）
 // 画面の大きさ・文字の大きさ・言語が変わったときだけ測り直す
 function lockRates(rt){
-  const key = innerWidth + 'x' + innerHeight + '|' + getComputedStyle(document.documentElement).getPropertyValue('--ts') + '|' + lang;
+  const key = innerWidth + 'x' + innerHeight + '|' + getComputedStyle(document.documentElement).getPropertyValue('--ts') + '|' + lang + '|' + (rt.id === 'liveRates' && betOn());
   if(!rt.offsetParent || rt.dataset.lk === key) return;   // 出していないときは測らない（出したときに測る）
   rt.dataset.lk = key;
   const saved = rt.innerHTML;
   rt.style.minHeight = '';
   rt.innerHTML = ratesHTML({ b: 0, p: 0, t: 0 }, true);
-  rt.style.minHeight = rt.getBoundingClientRect().height + 'px';
+  const h = rt.getBoundingClientRect().height;
+  rt.style.minHeight = h + 'px';
+  // 賭けるときの収支の2行も、出た割合の2行と同じ高さにする（「−」の字の高さで2pxほど高くなるぶんは、下の余白にはみ出させる。手札の位置を変えないため）
+  rt.style.height = rt.id === 'liveRates' && betOn() ? h + 'px' : '';
   rt.innerHTML = saved;
 }
 // 理論の確率（8デッキ。tools/odds.json の数え上げの結果と同じ値）
@@ -3844,17 +3916,23 @@ function renderLiveHands(){
 // 実戦練習の文字（問い・混ぜ直しのお知らせ・結果）。今の状態から作るので、言語を変えたときもこれで作り直す
 function paintLiveTexts(){
   $('livePickNote').textContent = live.shuffled ? t('lvShuffled') : '';
-  $('liveQ').textContent = live.result ? '' : live.guess ? t('lvGuessed', { g: t(live.guess) }) : t('lvQ');
+  $('liveQ').textContent = live.result ? '' : live.guess ? (live.bets ? betLabel(live.bets) : t('lvGuessed', { g: t(live.guess) })) : live.bets ? t('lvBetQ') : t('lvQ');
   if(!live.result) return;
-  const { w, pt, bt, nat, hit } = live.result;
-  paintLiveResult($('liveMsg'), w, pt, bt, nat, hit);
+  const { w, pt, bt, nat, hit, change } = live.result;
+  paintLiveResult($('liveMsg'), w, pt, bt, nat, hit, change);
 }
 // 結果は2行（ブラックジャック版の実戦練習と同じ形）：1行目に勝ち負けと点数（大きく）、2行目に「ナチュラル・予想 ○」（小さく灰色。○✕だけ色）
-function paintLiveResult(msg, w, pt, bt, nat, hit){
+// change（賭けたとき）：2行目の「予想 ○」の代わりに「収支 +9.5」（増えたら緑、減ったら赤）
+function paintLiveResult(msg, w, pt, bt, nat, hit, change){
   msg.className = 'round-msg result';
   msg.textContent = '';
   const r = document.createElement('div'); r.textContent = t(w === 'player' ? 'rResPlayer' : w === 'banker' ? 'rResBanker' : 'rResTie', { p: pt, b: bt });
   const sub = document.createElement('div'); sub.className = 'lv-sub';
+  if(change !== null && change !== undefined){
+    sub.textContent = t('lvSubBet', { n: nat ? t('lvNat') : '' });
+    const v = document.createElement('span'); v.className = change > 0 ? 'up' : change < 0 ? 'dn' : ''; v.textContent = fmtSigned(change);
+    sub.appendChild(v); msg.appendChild(r); msg.appendChild(sub); return;
+  }
   const [before, after] = t('lvSub', { n: nat ? t('lvNat') : '', m: '\u0000' }).split('\u0000');
   sub.textContent = before;
   const mk = document.createElement('span'); mk.className = hit ? 'mk-ok' : 'mk-ng'; mk.textContent = hit ? '○' : '✕';
@@ -3865,9 +3943,11 @@ function startLive(){ showView('live'); lockLiveBottom(); nextLive(); }
 function nextLive(){
   let shuffled = false;
   if(!liveShoe.length || liveShoe.length < SHOE_DECKS * 52 * SHOE_RESHUFFLE){ shuffled = liveShoe.length > 0; liveShoe = makeShoe(); liveSeq = ''; }
-  live = { p: [], b: [], guess: null, shuffled };
+  live = { p: [], b: [], guess: null, shuffled, bets: betOn() ? { player: 0, banker: 0, tie: 0 } : null };
   $('liveArea').classList.remove('ended', 'flipping');
   $('liveArea').classList.add('asking');
+  $('liveArea').classList.toggle('betting', !!live.bets);
+  renderBet();
   ['lvHandP', 'lvHandB'].forEach(id => $(id).classList.remove('tap-me'));
   $('liveArea').querySelectorAll('.pick-zone').forEach(b => { b.disabled = false; });
   // 山札を混ぜ直したお知らせは、予想の問いの下に出す
@@ -3875,6 +3955,59 @@ function nextLive(){
   paintLiveTexts();
   renderLiveHands(); renderLiveBoard(); renderLiveStats();
   requestAnimationFrame(fitCards);
+}
+// 場を押したとき：賭けるときはチップを置く、賭けないときは予想して配る
+function liveTap(k, btn){
+  if(live && live.bets && !live.guess) placeBet(k); else liveGuess(k, btn);
+}
+const round2 = x => Math.round(x * 100) / 100;
+const fmtU = x => String(round2(Math.abs(x)));
+const fmtSigned = x => { const r = round2(x); return r > 0 ? '+' + r : r < 0 ? '−' + Math.abs(r) : '±0'; };
+// 配っているあいだの問いの行：「賭け：プレイヤー 5・タイ 1」
+function betLabel(bs){ return t('lvOnTable', { g: ['player', 'banker', 'tie'].filter(k => bs[k] > 0).map(k => t(k) + ' ' + fmtU(bs[k])).join(t('listSep')) }); }
+function betSum(bs){ return bs ? round2(bs.player + bs.banker + bs.tie) : 0; }
+function placeBet(k){
+  const free = round2(bank.pts - betSum(live.bets));
+  const amt = liveChip === 'all' ? free : Math.min(liveChip, free);
+  if(amt <= 0) return;
+  live.bets[k] = round2(live.bets[k] + amt);
+  renderBet();
+}
+function betAction(a){
+  if(!live || live.guess) return;
+  if(a === 'refill'){ bank.pts = BANK_START; saveState(); renderBet(); return; }
+  if(!live.bets) return;
+  if(a === 'clear') live.bets = { player: 0, banker: 0, tie: 0 };
+  else if(a === 'repeat'){ if(lastBets && betSum(lastBets) <= bank.pts) live.bets = Object.assign({}, lastBets); }
+  else if(a === 'deal'){
+    const sum = betSum(live.bets); if(sum <= 0) return;
+    lastBets = Object.assign({}, live.bets);
+    bank.pts = round2(bank.pts - sum);   // 賭けたチップは場に出す（結果で戻ってくる）
+    // めくる側（と予想の当たりの記録）は、プレイヤー・バンカーのうち多く賭けた側。タイだけなら自動で開ける
+    const bs = live.bets, g = bs.player + bs.banker === 0 ? 'tie' : bs.banker >= bs.player ? 'banker' : 'player';
+    liveGuess(g);
+    return;
+  }
+  renderBet();
+}
+// 賭けの表示：場に置いた額・チップ・下の行のボタン・持ち点
+function renderBet(){
+  const bs = live && live.bets;
+  $('liveArea').querySelectorAll('.pick-zone[data-lv]').forEach(z => {
+    const v = bs ? bs[z.dataset.lv] : 0, st = z.querySelector('.stake');
+    z.classList.toggle('has-stake', v > 0); if(st) st.textContent = v > 0 ? fmtU(v) : '';
+    const sm = z.querySelector('small'); if(sm) sm.textContent = t(bs ? 'lvBetHint' : 'lvPickHint');
+  });
+  $('liveChips').querySelectorAll('[data-chip]').forEach(b => b.classList.toggle('on', String(liveChip) === b.dataset.chip));
+  const sum = betSum(bs);
+  $('liveDealBtn').textContent = sum > 0 ? t('lvDeal', { n: fmtU(sum) }) : t('lvDeal0');
+  $('liveDealBtn').disabled = sum <= 0;
+  $('liveBetBar').querySelector('[data-bet="clear"]').disabled = sum <= 0;
+  $('liveBetBar').querySelector('[data-bet="repeat"]').disabled = !lastBets || betSum(lastBets) > bank.pts || (bs && JSON.stringify(bs) === JSON.stringify(lastBets));
+  const broke = !!bs && sum <= 0 && bank.pts < 0.01;
+  $('liveBetBar').classList.toggle('broke', broke); $('liveArea').classList.toggle('broke', broke);
+  if(bs && !live.guess) $('liveQ').textContent = t(broke ? 'lvBroke' : 'lvBetQ');
+  if($('lvPts')) $('lvPts').textContent = fmtU(round2(bank.pts - (live && !live.guess ? sum : 0)));
 }
 function liveGuess(k, btn){
   if(!live || live.guess || liveBusy) return;
@@ -3977,9 +4110,19 @@ function finishLive(){
   const hit = live.guess === w;
   liveStats.rounds++; if(hit) liveStats.hits++;
   liveStats[w[0]]++;
+  // 賭けの精算：プレイヤー1倍、バンカー0.95倍（手数料5%）、タイ8倍。タイのときプレイヤー・バンカーへの賭けは戻る
+  let change = null;
+  if(live.bets){
+    const bs = live.bets, sum = betSum(bs);
+    const back = w === 'player' ? bs.player * 2 : w === 'banker' ? bs.banker * 1.95 : bs.tie * 9 + bs.player + bs.banker;
+    change = round2(back - sum);
+    const P = ODDS_PROB;   // 理論の収支（1単位あたりの期待値 × 賭けた額）
+    const ev = bs.player * (P.player - P.banker) + bs.banker * (0.95 * P.banker - P.player) + bs.tie * (8 * P.tie - (1 - P.tie));
+    bank.pts = round2(bank.pts + back); bank.wager = round2(bank.wager + sum); bank.net = round2(bank.net + change); bank.theo += ev;
+  }
   liveSeq += w === 'banker' ? 'B' : w === 'player' ? 'P' : 'T';
   saveState();
-  live.result = { w, pt, bt, nat, hit };
+  live.result = { w, pt, bt, nat, hit, change };
   $('liveArea').classList.add('ended');
   paintLiveTexts();
   renderLiveBoard(); renderLiveStats();
@@ -4092,7 +4235,17 @@ function setTextScale(v){
 }
 function applyLiveMode(){
   document.querySelectorAll('[data-lvmode]').forEach(b => b.classList.toggle('active', (b.dataset.lvmode === 'flip') === liveFlipMode));
+  document.querySelectorAll('[data-lvbet]').forEach(b => b.classList.toggle('active', (b.dataset.lvbet === 'on') === liveBet));
+  // 賭けは、まだ日本語だけ（6言語にするまで、ほかの言語では設定の行を出さず、賭けないときと同じ）
+  $('lvBetRow').style.display = $('lvBetNote').style.display = lang === 'ja' ? '' : 'none';
+  $('liveView').classList.toggle('bet-on', betOn());
+  if(currentView === 'live' && live && !live.guess){   // 賭けの設定を、予想する前に切り替えたとき
+    live.bets = betOn() ? (live.bets || { player: 0, banker: 0, tie: 0 }) : null;
+    $('liveArea').classList.toggle('betting', betOn()); lockLiveBottom(); renderBet(); paintLiveTexts();
+  }
+  if(live) renderLiveStats();
 }
+function betOn(){ return liveBet && lang === 'ja'; }
 function applyShowTotals(){
   document.body.classList.toggle('hide-totals', !showTotals);
   document.querySelectorAll('[data-tot]').forEach(b => b.classList.toggle('active', (b.dataset.tot === 'on') === showTotals));
@@ -4103,7 +4256,7 @@ function applyCardMotion(){
 }
 function resetSettings(){
   if(!confirm(t('resetConfirm'))) return;
-  showTotals = true; cardMotion = true; liveFlipMode = true; saveState(); applyShowTotals(); applyCardMotion(); applyLiveMode();
+  showTotals = true; cardMotion = true; liveFlipMode = true; liveBet = false; saveState(); applyShowTotals(); applyCardMotion(); applyLiveMode();
   setTextScale(1);
 }
 // 練習中の設定の小窓：設定画面の「表示」の部品を移して表示し、閉じたら元の場所に戻す
@@ -4140,7 +4293,7 @@ function deleteRecords(){
   statTotal = statCorrect = currentStreak = bestStreak = questionCounter = 0;
   categoryStats = {}; cellStats = {}; reviewQueue = [];
   roundStats = { rounds:0, answers:0, correct:0, b:0, p:0, t:0 }; kindStats = { score:{ total:0, correct:0 }, draw:{ total:0, correct:0 } }; drillStats = { total:0, correct:0 };
-  liveStats = { rounds:0, hits:0, b:0, p:0, t:0 };
+  liveStats = { rounds:0, hits:0, b:0, p:0, t:0 }; bank = { pts: BANK_START, wager: 0, net: 0, theo: 0 };
   tutState = { done: [], started: false, dismissed: tutState.dismissed };   // 「今後は表示しない」は本人が選んだ設定なので残す
   saveState(); location.reload();
 }
@@ -4169,7 +4322,10 @@ $('nextLiveBtn').addEventListener('click', nextLive);
 ['lvHandP', 'lvHandB'].forEach(id => $(id).addEventListener('click', () => { const sd = $(id).dataset.side; if(live && live.order && live.order[0] && live.order[0][0] === sd && sd === live.mine) liveReveal(sd); }));
 // 2択の切り替え：選んでいる側をもう一度押しても、もう一方に切り替わる（2つで1つのスイッチ。ブラックジャック版と同じ）
 document.querySelectorAll('[data-lvmode]').forEach(b => b.addEventListener('click', () => { liveFlipMode = b.classList.contains('active') ? !liveFlipMode : b.dataset.lvmode === 'flip'; saveState(); applyLiveMode(); }));
-$('liveArea').addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if(b && !b.disabled) liveGuess(b.dataset.lv, b); });
+document.querySelectorAll('[data-lvbet]').forEach(b => b.addEventListener('click', () => { liveBet = b.classList.contains('active') ? !liveBet : b.dataset.lvbet === 'on'; saveState(); applyLiveMode(); }));
+$('liveChips').addEventListener('click', e => { const b = e.target.closest('[data-chip]'); if(!b) return; liveChip = b.dataset.chip === 'all' ? 'all' : +b.dataset.chip; renderBet(); });
+$('liveBetBar').addEventListener('click', e => { const b = e.target.closest('[data-bet]'); if(b && !b.disabled) betAction(b.dataset.bet); });
+$('liveArea').addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if(b && !b.disabled) liveTap(b.dataset.lv, b); });
 $('backFromRound').addEventListener('click', () => showView('menu'));
 $('nextRoundBtn').addEventListener('click', nextRound);
 $('roundChoices').addEventListener('click', e => { const b = e.target.closest('[data-rans]'); if(b && !b.disabled) roundAnswer(b.dataset.rans, b); });
@@ -4214,8 +4370,8 @@ document.addEventListener('keydown', e => {
     const ended = $('liveArea').classList.contains('ended');
     if(e.key === 'Enter' && ended){ e.preventDefault(); nextLive(); return; }
     if((e.key === 'Enter' || e.key === ' ') && $('liveArea').classList.contains('flipping')){ e.preventDefault(); if(live.order && live.order[0] && live.order[0][0] === live.mine) liveReveal(live.mine); return; }
-    const bs = [...$('liveArea').querySelectorAll('.pick-zone')], i = +e.key - 1;
-    if(!ended && i >= 0 && i < bs.length && !bs[i].disabled) liveGuess(bs[i].dataset.lv, bs[i]);
+    const bs = [...$('liveArea').querySelectorAll('.pick-zone')].filter(b => b.offsetParent), i = +e.key - 1;
+    if(!ended && i >= 0 && i < bs.length && !bs[i].disabled) liveTap(bs[i].dataset.lv, bs[i]);
     return;
   }
   if(currentView === 'round'){
