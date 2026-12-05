@@ -318,7 +318,7 @@
   #liveBetBar{visibility:hidden} #liveArea.asking.betting #liveBetBar{visibility:visible} #liveArea.asking.betting .live-bottom > .pick-tie{visibility:hidden}
   #liveBetBar > button{flex:1 1 auto;min-width:0;white-space:nowrap;padding-left:8px;padding-right:8px} #liveBetBar .next-btn{flex-grow:2} #liveBetBar button:disabled{opacity:0.4}
   #liveRates b.up{color:var(--link)} #liveRates b.dn{color:#ff9a94}
-  #liveBetBar .refill{display:none} #liveBetBar.broke > *{display:none} #liveBetBar.broke .refill{display:block;flex:1 1 auto}
+  #liveBetBar .refill,#liveBetBar .quit{display:none} #liveBetBar.broke > *{display:none} #liveBetBar.broke .quit{display:block;flex:1 1 auto} #liveBetBar.broke .refill{display:block;flex:2 1 auto}
   .lv-sub .up{color:var(--link)} .lv-sub .dn{color:#ff9a94}
   /* 低い縦画面と横画面：場が低いので、タイを左右の場のあいだの細い列にする（P｜T｜B） */
   @media (orientation:portrait) and (max-height:600px), (orientation:landscape) and (max-height:520px){
@@ -562,11 +562,12 @@
   @media (orientation:portrait) and (max-height:500px){ .tut-board-wrap .board{--bd:14px;gap:2px} .tut-board-wrap .board i{font-size:0.55rem} .tut-board-wrap{gap:4px} }
   .tut-pop{position:fixed;top:0;left:0;right:0;bottom:var(--foot-h,0px);z-index:30;display:none;align-items:flex-end;justify-content:center;padding:0 12px calc(env(safe-area-inset-bottom) + 12px);background:transparent}
   .tut-pop.show{display:flex}
-  #revPop.show{background:rgba(0,0,0,0.45)}   /* 復習の小窓は後ろを暗くする（ブラックジャック版と同じ。入門の小窓は暗くしない） */
+  #revPop.show,#betPop.show{background:rgba(0,0,0,0.45)}   /* 復習の小窓は後ろを暗くする（ブラックジャック版と同じ。入門の小窓は暗くしない） */
   .tut-pop-box{width:100%;max-width:440px;max-height:100%;overflow-y:auto;box-sizing:border-box;background:var(--sheet);border:1px solid rgba(143,214,180,0.55);border-radius:20px;padding:14px 16px;box-shadow:0 0 20px rgba(0,0,0,0.35)}
   .tut-pop-badge{display:inline-block;font-size:0.75rem;font-weight:bold;background:var(--link);color:#0a3d2e;border-radius:999px;padding:2px 9px}
   .tut-pop-title{font-size:1rem;font-weight:bold;margin:8px 0 4px}
   .tut-pop-text{margin:0 0 12px;font-size:calc(0.85rem * var(--ts));line-height:1.6;color:rgba(255,255,255,0.86)}
+  #betPopText{white-space:pre-line}
   .tut-pop-never{display:block;margin:8px auto 0}
   @media (orientation:landscape) and (max-height:520px){ .tut-pop{justify-content:flex-end} .tut-pop-box{max-width:360px;padding:10px 14px} }
   /* フッター：どの画面でもいちばん下に置く（ブラックジャック版と同じ）。リンクは灰色・矢印なし（見た目のルールの例外） */
@@ -797,6 +798,7 @@
         <button type="button" class="btn-menu" data-bet="clear" data-i18n="lvBetClear">取り消し</button>
         <button type="button" class="btn-menu" data-bet="repeat" data-i18n="lvBetRepeat">前回と同じ</button>
         <button type="button" class="next-btn" data-bet="deal" id="liveDealBtn">配る</button>
+        <button type="button" class="btn-menu quit" data-bet="quit" data-i18n="lvQuit">やめる</button>
         <button type="button" class="next-btn refill" data-bet="refill" data-i18n="lvRefill">持ち点を100に戻す</button>
       </div>
       <div class="btn-row" id="liveEnd">
@@ -1016,6 +1018,14 @@
     <div class="btn-row"><button type="button" class="btn-menu" id="revPopClose" data-i18n="close">閉じる</button><button type="button" class="next-btn" id="revPopPlay" data-i18n="rvStartRound">判断練習を始める</button></div>
   </div>
 </div>
+<!-- 賭けで持ち点がなくなって［やめる］を押したら出す小窓（今回の結果）。復習の小窓と同じ形 -->
+<div class="tut-pop" id="betPop" role="dialog" aria-modal="false" aria-labelledby="betPopTitle">
+  <div class="tut-pop-box">
+    <div class="tut-pop-title" id="betPopTitle" data-i18n="lvRunTitle">今回の結果</div>
+    <p class="tut-pop-text" id="betPopText"></p>
+    <div class="btn-row"><button type="button" class="btn-menu" id="betPopRefill" data-i18n="lvRefill">持ち点を100に戻す</button><button type="button" class="next-btn" id="betPopMenu" data-i18n="menu">メニュー</button></div>
+  </div>
+</div>
 <div class="tut-pop" id="tutPop" role="dialog" aria-modal="false" aria-labelledby="tutPopTitle">
   <div class="tut-pop-box">
     <div class="tut-pop-badge" id="tutPopBadge"></div>
@@ -1129,7 +1139,7 @@ const I18N = {
     sPts: '持ち点', lvBetLabel: '賭け（単位）', lvBetOff: 'しない', lvBetOn: 'する',
     lvBetNote: '「する」にすると、実戦練習で持ち点（最初は100単位）を賭けられます。単位はお金ではありません。賭けた合計と収支を、控除率から計算した理論の収支と並べて出します。',
     lvBetQ: 'チップを選んで、賭ける場所をタップ', lvBetHint: 'タップして置く', lvBroke: '持ち点がなくなりました',
-    lvChipAll: '全部', lvBetClear: '取り消し', lvBetRepeat: '前回と同じ', lvDeal: '配る（{n}）', lvDeal0: '配る', lvRefill: '持ち点を100に戻す',
+    lvChipAll: '全部', lvBetClear: '取り消し', lvBetRepeat: '前回と同じ', lvDeal: '配る（{n}）', lvDeal0: '配る', lvRefill: '持ち点を100に戻す', lvQuit: 'やめる', lvRunTitle: '今回の結果', lvRunPts: '持ち点 {a} → {b}（{n}勝負）', lvRunNet: '収支 {a}（理論 {b}）', lvRunNote: '理論の数字は、控除率から出した平均の減り方です。賭け方を変えても、平均の減り方は変わりません。',
     lvPayP: '1倍', lvPayB: '0.95倍', lvPayT: '8倍', lvBank: '収支（理論）', lvWager: '賭けた合計', lvSubBet: '{n}収支 ', lvOnTable: '賭け：{g}',
     lvQ: 'どちらが勝つと思う？', lvGuessed: '予想：{g}',
     lvSub: '{n}予想\u00a0{m}', lvNat: 'ナチュラル・', lvRates: '出た割合（理論）',
@@ -1458,7 +1468,8 @@ let drillStats = { total:0, correct:0 };
 let liveStats = { rounds:0, hits:0, b:0, p:0, t:0 };     // 実戦練習：勝負の数・予想の当たり・実際に出た数
 let liveBet = false;   // 実戦練習で賭ける（単位。最初はしない）
 const BANK_START = 100;
-let bank = { pts: BANK_START, wager: 0, net: 0, theo: 0 };   // 持ち点・賭けた合計・収支・理論の収支（控除率から）。「100に戻す」は持ち点だけ戻す
+const newRun = () => ({ rounds: 0, wager: 0, theo: 0 });   // 「今回」（100から始めてからの分）の勝負の数・賭けた合計・理論の収支。［やめる］の小窓に出す
+let bank = { pts: BANK_START, wager: 0, net: 0, theo: 0, run: newRun() };   // 持ち点・賭けた合計・収支・理論の収支（控除率から）。「100に戻す」は持ち点と「今回」だけ戻す
 let lastBets = null, liveChip = 5;   // 前回の賭け（［前回と同じ］）、選んでいるチップ
 let liveFlipMode = true;                                  // 実戦練習のカードの開け方：false＝自動、true＝めくる（最初はめくる）
 let tutState = { done: [], started: false, dismissed: false };   // 入門：終えたレッスンの番号、始めたか、案内を今後出さないか
@@ -1495,7 +1506,8 @@ function applyStateObject(s){
   liveFlipMode = s.liveFlipMode !== false;
   liveBet = s.liveBet === true;
   const bk = s.bank || {}, fin = v => (typeof v === 'number' && isFinite(v) ? v : 0);
-  bank = { pts: typeof bk.pts === 'number' && isFinite(bk.pts) && bk.pts >= 0 ? bk.pts : BANK_START, wager: num(bk.wager), net: fin(bk.net), theo: fin(bk.theo) };
+  const rn = bk.run || {};
+  bank = { pts: typeof bk.pts === 'number' && isFinite(bk.pts) && bk.pts >= 0 ? bk.pts : BANK_START, wager: num(bk.wager), net: fin(bk.net), theo: fin(bk.theo), run: { rounds: num(rn.rounds), wager: num(rn.wager), theo: fin(rn.theo) } };
   const ts0 = s.tutorial || {};
   tutState = { done: Array.isArray(ts0.done) ? [...new Set(ts0.done.filter(i => Number.isInteger(i) && i >= 0 && i < 5))] : [], started: ts0.started === true, dismissed: ts0.dismissed === true };
   return true;
@@ -1684,6 +1696,7 @@ function showView(name){
   $('resultModal').classList.remove('show');
   if($('settingsModal').classList.contains('show')) closeSettingsSheet();
   if(name !== 'menu') $('revPop').classList.remove('show');
+  $('betPop').classList.remove('show');
   if(name === 'menu') renderMenu();
   const nv = $(name + 'View'); if(nv) nv.classList.remove('is-scrolled', 'top-stuck');
   updateCrumb();
@@ -3973,9 +3986,20 @@ function placeBet(k){
   live.bets[k] = round2(live.bets[k] + amt);
   renderBet();
 }
+// 持ち点を100に戻す：持ち点と「今回」の分だけ戻す（これまでの合計は残す）
+function refillBank(){ bank.pts = BANK_START; bank.run = newRun(); saveState(); renderBet(); }
+// ［やめる］：今回（100から始めてから）の結果を小窓で見せる
+function showBetPop(){
+  const r = bank.run;
+  $('betPopText').textContent = [t('lvRunPts', { a: BANK_START, b: fmtU(bank.pts), n: r.rounds }), t('lvWager') + ' ' + fmtU(r.wager),
+    t('lvRunNet', { a: fmtSigned(bank.pts - BANK_START), b: fmtSigned(r.theo) }), '', t('lvRunNote')].join('\n');
+  setFootH(); $('betPop').classList.add('show');
+}
+const hideBetPop = () => $('betPop').classList.remove('show');
 function betAction(a){
   if(!live || live.guess) return;
-  if(a === 'refill'){ bank.pts = BANK_START; saveState(); renderBet(); return; }
+  if(a === 'refill'){ refillBank(); return; }
+  if(a === 'quit'){ showBetPop(); return; }
   if(!live.bets) return;
   if(a === 'clear') live.bets = { player: 0, banker: 0, tie: 0 };
   else if(a === 'repeat'){ if(lastBets && betSum(lastBets) <= bank.pts) live.bets = Object.assign({}, lastBets); }
@@ -4119,6 +4143,7 @@ function finishLive(){
     const P = ODDS_PROB;   // 理論の収支（1単位あたりの期待値 × 賭けた額）
     const ev = bs.player * (P.player - P.banker) + bs.banker * (0.95 * P.banker - P.player) + bs.tie * (8 * P.tie - (1 - P.tie));
     bank.pts = round2(bank.pts + back); bank.wager = round2(bank.wager + sum); bank.net = round2(bank.net + change); bank.theo += ev;
+    bank.run.rounds++; bank.run.wager = round2(bank.run.wager + sum); bank.run.theo += ev;
   }
   liveSeq += w === 'banker' ? 'B' : w === 'player' ? 'P' : 'T';
   saveState();
@@ -4293,7 +4318,7 @@ function deleteRecords(){
   statTotal = statCorrect = currentStreak = bestStreak = questionCounter = 0;
   categoryStats = {}; cellStats = {}; reviewQueue = [];
   roundStats = { rounds:0, answers:0, correct:0, b:0, p:0, t:0 }; kindStats = { score:{ total:0, correct:0 }, draw:{ total:0, correct:0 } }; drillStats = { total:0, correct:0 };
-  liveStats = { rounds:0, hits:0, b:0, p:0, t:0 }; bank = { pts: BANK_START, wager: 0, net: 0, theo: 0 };
+  liveStats = { rounds:0, hits:0, b:0, p:0, t:0 }; bank = { pts: BANK_START, wager: 0, net: 0, theo: 0, run: newRun() };
   tutState = { done: [], started: false, dismissed: tutState.dismissed };   // 「今後は表示しない」は本人が選んだ設定なので残す
   saveState(); location.reload();
 }
@@ -4314,6 +4339,9 @@ const hideRevPop = () => $('revPop').classList.remove('show');
 $('revPopClose').addEventListener('click', hideRevPop);
 $('revPop').addEventListener('click', e => { if(!e.target.closest('.tut-pop-box')) hideRevPop(); });   // 外を押したら閉じるだけ
 $('revPopPlay').addEventListener('click', () => { hideRevPop(); startRound(); });
+$('betPop').addEventListener('click', e => { if(!e.target.closest('.tut-pop-box')) hideBetPop(); });   // 外を押したら閉じるだけ
+$('betPopRefill').addEventListener('click', () => { hideBetPop(); refillBank(); });
+$('betPopMenu').addEventListener('click', () => { hideBetPop(); showView('menu'); });
 $('btnGoChart').addEventListener('click', openChart);
 $('btnGoRound').addEventListener('click', startRound);
 $('btnGoLive').addEventListener('click', startLive);
