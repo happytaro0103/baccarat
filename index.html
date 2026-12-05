@@ -372,6 +372,7 @@
     #liveArea .live-field .hand .tap-hint{position:absolute;left:0;right:0;bottom:8px;text-align:center}
   }
   @media (orientation:portrait) and (max-height:500px){ .live-board .board{--bd:11px} .live-board .board i{font-size:0.45rem} .live-rates{margin-bottom:3px} }
+  @media (orientation:portrait) and (max-height:500px){ #liveView{overflow-y:auto} #liveView > *{flex-shrink:0} #liveArea{flex:0 0 auto} #liveArea .live-field{flex:none;height:150px} }   /* とても低い縦画面（320×460 など）：場をつぶすとカードと文章が重なるので、場の高さを決めて画面をスクロールする（予想・配る・終わりのたびに下まで動かす。liveScrollEnd） */
   @media (orientation:landscape) and (max-height:520px){ #liveArea{display:grid;grid-template-columns:2fr minmax(260px,1.2fr);grid-template-rows:1fr auto;grid-template-areas:'field top' 'field bottom';gap:10px;align-items:stretch;padding:10px;--card-max:min(calc(var(--vh) * 100 - 230px), 110px);min-height:180px;flex-shrink:0} #liveView{overflow-y:auto} #liveView > *{flex-shrink:0}   /* 場の升の高さを確保する。入りきらない低い横画面では、盤面をつぶさずに画面をスクロールする */ .live-top{grid-area:top;align-self:center} .live-field{grid-area:field} .live-bottom{grid-area:bottom} .pick-zone{min-height:0} .pick-zone.pick-tie,#liveEnd .next-btn,#liveEnd .btn-menu{min-height:42px} #liveEnd .next-btn{padding-top:8px;padding-bottom:8px} .pick-zone small{display:none} .live-board .board{--bd:11px} }
   /* 復習の一覧 */
   .rv-body{flex:1;min-height:0;overflow-y:auto;padding:4px 2px 14px}
@@ -4055,6 +4056,12 @@ function paintLiveResult(msg, w, pt, bt, nat, hit, change){
   sub.appendChild(mk); if(after) sub.appendChild(document.createTextNode(after));
   msg.appendChild(r); msg.appendChild(sub);
 }
+// とても低い縦画面では実戦練習の画面をスクロールするので、予想・配る・終わりのたびに下（押すところ）まで動かす
+const LIVE_SCROLL = matchMedia('(orientation:portrait) and (max-height:500px)');
+function liveScrollEnd(){
+  if(!LIVE_SCROLL.matches) return;
+  requestAnimationFrame(() => requestAnimationFrame(() => { const v = $('liveView'); v.scrollTo({ top: v.scrollHeight, behavior: tutReduceMotion.matches ? 'auto' : 'smooth' }); }));
+}
 function startLive(){ showView('live'); lockLiveBottom(); nextLive(); }
 function nextLive(){
   let shuffled = false;
@@ -4070,7 +4077,7 @@ function nextLive(){
   const msg = $('liveMsg'); msg.className = 'round-msg'; msg.textContent = '';
   paintLiveTexts();
   renderLiveHands(); renderLiveBoard(); renderLiveStats();
-  requestAnimationFrame(fitCards);
+  requestAnimationFrame(fitCards); liveScrollEnd();
 }
 // 場を押したとき：賭けるときはチップを置く、賭けないときは予想して配る
 function liveTap(k, btn){
@@ -4173,7 +4180,7 @@ function liveDeal(){
     if(i < steps.length){ liveLater(place, LIVE_PLACE); return; }
     live.anim = 'slow';   // 3枚目は0.4秒
     liveBusy = false;
-    if(live.mine) $('liveArea').classList.add('flipping');
+    if(live.mine){ $('liveArea').classList.add('flipping'); liveScrollEnd(); }
     liveLater(liveRevealStep, DEAL_DELAY);
   };
   place();
@@ -4256,6 +4263,7 @@ function finishLive(){
   paintLiveTexts();
   renderLiveBoard(); renderLiveStats();
   requestAnimationFrame(fitCards);
+  liveScrollEnd();
 }
 
 // ---------- 3枚目のルール表 ----------
