@@ -360,6 +360,17 @@
   .round-msg.ok{color:var(--ok)}
   .slot.empty{color:transparent}
   @media (orientation:portrait) and (max-height:700px){ .live-board .board{--bd:15px} .live-board .board i{font-size:0.55rem} }
+  /* 低い縦画面（高さ600px以下。320×568・375×553 など）の実戦練習：手札の枠に名前・カード・点数・「タップしてめくる」を縦に積むと入らず、上の名前が切れていた。
+     名前と点数を1行に並べ（点数が空・点数を出さない設定のときは名前だけを中央に）、「タップしてめくる」は枠のいちばん下（配っている間に伸ばした所）に出し、罫線のマスを12pxにする（依頼者と決めた） */
+  @media (orientation:portrait) and (max-height:600px){
+    .live-board .board{--bd:12px} .live-board .board i{font-size:0.45rem}
+    #liveArea .live-field .hand{flex-direction:row;flex-wrap:wrap;align-content:center;column-gap:6px;position:relative}
+    #liveArea .live-field .hand .row-label{order:1;margin:0;line-height:1.25em;padding:3px 0}
+    #liveArea .live-field .hand .total-badge{order:2;margin:0;padding:1px 9px}
+    #liveArea .live-field .hand .total-badge.is-empty,body.hide-totals #liveArea .live-field .hand .total-badge{display:none}
+    #liveArea .live-field .hand .cards-row{order:3;flex-basis:100%;display:flex;justify-content:center;margin-top:3px}
+    #liveArea .live-field .hand .tap-hint{position:absolute;left:0;right:0;bottom:8px;text-align:center}
+  }
   @media (orientation:portrait) and (max-height:500px){ .live-board .board{--bd:11px} .live-board .board i{font-size:0.45rem} .live-rates{margin-bottom:3px} }
   @media (orientation:landscape) and (max-height:520px){ #liveArea{display:grid;grid-template-columns:2fr minmax(260px,1.2fr);grid-template-rows:1fr auto;grid-template-areas:'field top' 'field bottom';gap:10px;align-items:stretch;padding:10px;--card-max:min(calc(var(--vh) * 100 - 230px), 110px);min-height:180px;flex-shrink:0} #liveView{overflow-y:auto} #liveView > *{flex-shrink:0}   /* 場の升の高さを確保する。入りきらない低い横画面では、盤面をつぶさずに画面をスクロールする */ .live-top{grid-area:top;align-self:center} .live-field{grid-area:field} .live-bottom{grid-area:bottom} .pick-zone{min-height:0} .pick-zone.pick-tie,#liveEnd .next-btn,#liveEnd .btn-menu{min-height:42px} #liveEnd .next-btn{padding-top:8px;padding-bottom:8px} .pick-zone small{display:none} .live-board .board{--bd:11px} }
   /* 復習の一覧 */
