@@ -482,6 +482,8 @@
   .tut-prog{grid-column:2;display:flex;gap:4px}
   .tut-prog i{display:block;width:18px;height:4px;border-radius:2px;background:rgba(255,255,255,0.18)}
   .tut-prog i.d{background:var(--link)}
+  /* レッスンの中では、今のレッスンの線を長くして、進んだ分だけ塗る（--p は説明のページ・練習問題・完了の画面を合わせた中の今の位置。ブラックジャック版と同じ） */
+  .tut-prog i.c{width:56px;background:linear-gradient(90deg, var(--link) var(--p,0%), rgba(255,255,255,0.18) var(--p,0%))}
   .tut-body{flex:1;min-height:0;overflow-y:auto;padding:4px 2px 14px;width:100%;max-width:560px;margin:0 auto;box-sizing:border-box}
   .tut-h{font-size:1rem;font-weight:bold;margin:8px 0 10px}
   .tut-lead{font-size:calc(0.85rem * var(--ts));line-height:1.7;margin:0 0 12px}
@@ -3113,7 +3115,18 @@ function richText(key){
   return esc.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 }
 function renderTutProg(){
-  document.querySelectorAll('#tutProg i').forEach((el, i) => el.classList.toggle('d', tutState.done.includes(i)));
+  // レッスン中は、今のレッスンの中の進み具合も見せる。完了の画面も1つに数える（最後の問題ではまだ端まで届かず、完了の画面でいっぱいになる）
+  let cur = -1, pctDone = 0;
+  if(tut.mode !== 'list' && LESSONS[tut.li]){
+    const L = LESSONS[tut.li], tot = L.pages.length + L.quiz.length + 1;
+    const at = tut.mode === 'page' ? tut.page + 1 : tut.mode === 'quiz' ? Math.min(tot, L.pages.length + tut.qi + 1) : tot;
+    cur = tut.li; pctDone = Math.round(at / tot * 100);
+  }
+  document.querySelectorAll('#tutProg i').forEach((el, i) => {
+    el.classList.toggle('c', i === cur);
+    el.classList.toggle('d', i !== cur && tutState.done.includes(i));
+    if(i === cur) el.style.setProperty('--p', pctDone + '%'); else el.style.removeProperty('--p');
+  });
 }
 // 左の小さいボタンは、ふだんは［メニュー］。説明のページでは［戻る］（left に ['prev', 文字] を渡す。ブラックジャック版と同じ）
 function tutFoot(buttons, left){
