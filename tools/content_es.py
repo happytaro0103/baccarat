@@ -212,12 +212,69 @@ PAGES = {
 <p>Pensar «la Banca ha ganado varias veces, así que ahora le toca al Jugador» es un error frecuente conocido como la falacia del jugador. Las cartas no tienen forma de recordar los resultados anteriores, así que los resultados no se compensan para equilibrarse.</p>
 
 <h2>«Doblando después de perder se recupera todo»</h2>
-<p>Doblar la apuesta después de cada derrota (como el sistema Martingala) parece recuperarlo todo con una sola victoria. Pero en una mala racha la apuesta crece muy rápido y choca con tu dinero disponible o con el límite de la mesa. Cambies como cambies la apuesta, la ventaja de la casa en cada ronda sigue igual, así que en promedio siempre pierdes.</p>
+<p>Doblar la apuesta después de cada derrota (como el sistema Martingala) parece recuperarlo todo con una sola victoria. Pero en una mala racha la apuesta crece muy rápido y choca con tu dinero disponible o con el límite de la mesa. Cambies como cambies la apuesta, la ventaja de la casa en cada ronda sigue igual, así que en promedio siempre pierdes. En <a href="./betting-systems.html">Comparar sistemas de apuesta</a> lo comprobamos con una simulación, junto con otros sistemas.</p>
 
 <h2>«Contar cartas da ventaja»</h2>
 <p>En el blackjack, el conteo de cartas es conocido como una forma de encontrar situaciones favorables siguiendo las cartas que salen. En el baccarat, en teoría las cartas que salen también cambian un poco las probabilidades, pero la diferencia es tan pequeña que casi nunca supera la ventaja de la casa. No se puede esperar una ventaja jugando de verdad.</p>
 
 <div class="note">En el baccarat, los resultados los deciden las reglas, y ninguna decisión ni forma de predecir elimina la ventaja de la casa. En la lección 5 del inicio del entrenador puedes comprobarlo con un marcador.</div>""",
+    ],
+
+    "betting-systems.html": [
+        "Comparar sistemas de apuesta",
+        "Martingala, Paroli, D'Alembert, Cocomo, 1-3-2-6 y apuesta fija: cómo funciona cada forma de decidir cuánto apostar, comparada con una simulación de 50.000 jugadores.",
+        """<p class="lead">Hay muchas formas conocidas de cambiar la siguiente apuesta según el resultado anterior, como «doblar después de perder» (sistemas de apuesta). Esta página explica cómo funciona cada una y cómo se comporta, y luego las compara simulando muchos jugadores en las mismas condiciones. En resumen, <strong>ningún sistema cambia la ventaja de la casa; lo único que cambia es cuánto se dispersan los resultados</strong>.</p>
+
+<h2>Condiciones</h2>
+<p>Como en la práctica real del entrenador, cada jugador empieza con 100 unidades y primero apuesta 5 unidades al Jugador (el Jugador paga 1 a 1 sin comisión, lo que simplifica las cuentas). Simulamos 50.000 jugadores que apuestan 200 veces cada uno. El empate se anula y se vuelve a apostar la misma cantidad. Si a un jugador le falta para la siguiente apuesta, apuesta todo lo que le queda, y se detiene al llegar a 0.</p>
+<p>Las líneas de cada gráfico muestran a 20 de esos jugadores (elegidos de forma pareja desde el mejor resultado hasta el peor, para que la muestra no esté sesgada). La línea de puntos es el 100 inicial, y los seis gráficos usan la misma escala.</p>
+
+<h2>Apuesta fija (siempre la misma cantidad)</h2>
+<p><strong>Cómo funciona:</strong> apuesta siempre la misma cantidad (5 unidades), ganes o pierdas.</p>
+<p><strong>Cómo se comporta:</strong> es el sistema más sencillo y los puntos se mueven despacio. El total apostado también es el menor de los seis, así que lo que se pierde es menor. Pero solo tiene menos dispersión; no es una forma de ganar.</p>
+{{sim.chart.flat}}
+
+<h2>Martingala (doblar después de perder)</h2>
+<p><strong>Cómo funciona:</strong> tras perder, dobla la siguiente apuesta (5→10→20→40…); tras ganar, vuelve a 5.</p>
+<p><strong>Cómo se comporta:</strong> una victoria recupera todas las pérdidas anteriores y suma 5, así que muchos jugadores parecen ganar poco a poco. Pero en una racha de derrotas la apuesta crece muy rápido: tras 5 derrotas seguidas la siguiente apuesta es de 80 unidades, que con 100 no se puede cubrir. En el gráfico, líneas que subían caen a 0 de golpe.</p>
+{{sim.chart.martingale}}
+
+<h2>Paroli (doblar después de ganar)</h2>
+<p><strong>Cómo funciona:</strong> tras ganar, apuesta también lo ganado (5→10→20). Vuelve a 5 tras 3 victorias seguidas o tras una derrota.</p>
+<p><strong>Cómo se comporta:</strong> es lo contrario de la Martingala: una derrota siempre cuesta solo los primeros 5. A cambio, las grandes ganancias de una racha llegan muy pocas veces.</p>
+{{sim.chart.parlay}}
+
+<h2>D'Alembert (subir o bajar un paso)</h2>
+<p><strong>Cómo funciona:</strong> tras perder, sube la apuesta 5; tras ganar, bájala 5 (nunca por debajo de los 5 iniciales).</p>
+<p><strong>Cómo se comporta:</strong> la apuesta crece más despacio que en la Martingala, así que parece más segura. Pero cuando las derrotas superan a las victorias durante un tiempo, la apuesta va creciendo, y el total apostado fue el mayor de los seis.</p>
+{{sim.chart.dalembert}}
+
+<h2>Cocomo (suma de las dos apuestas anteriores)</h2>
+<p><strong>Cómo funciona:</strong> tras perder, apuesta la suma de las dos apuestas anteriores (5→5→10→15→25→40…); tras ganar, vuelve a 5.</p>
+<p><strong>Cómo se comporta:</strong> la apuesta crece más despacio que en la Martingala. Se pensó para apuestas que pagan 3 a 1; en el Jugador o la Banca (1 a 1), ganar no siempre recupera todas las pérdidas.</p>
+{{sim.chart.cocomo}}
+
+<h2>1-3-2-6 (un orden fijo tras cada victoria)</h2>
+<p><strong>Cómo funciona:</strong> tomando la primera apuesta como 1, cambia la apuesta en el orden 1→3→2→6 tras cada victoria (5→15→10→30). Vuelve a 1 tras una derrota o tras 4 victorias seguidas.</p>
+<p><strong>Cómo se comporta:</strong> solo gana mucho en una racha de victorias, y mantiene las pérdidas pequeñas, como el Paroli. Las rachas duran poco, así que casi siempre se vuelve a 1 en las primeras apuestas.</p>
+{{sim.chart.1326}}
+
+<h2>Comparación</h2>
+{{sim.table}}
+<p class="sim-note">El neto y lo apostado son promedios por jugador (en unidades). «Ganaron» y «En 0» (llegaron a 0) son porcentajes de jugadores. Pérdida = cantidad perdida ÷ total apostado.</p>
+<p>Con todos los sistemas, los puntos bajan en promedio. Y la <strong>pérdida sobre el total apostado</strong> es de un 1,2% aproximadamente en todos (varía un poco por el azar de la simulación). Es la ventaja de la casa de la apuesta al Jugador (alrededor del {{edge.player}}%). Cambies como cambies la apuesta, la ventaja de la casa de cada mano es la misma, así que el total baja en la misma proporción.</p>
+<p>Lo que cambia es la <strong>dispersión</strong>. Con la Martingala y el D'Alembert, los jugadores pasan mucho tiempo «un poco por encima», y más de ellos pierden mucho al final. Con la apuesta fija llegan menos a 0, pero solo porque pierden más despacio.</p>
+
+<h2>¿Hay algún sistema recomendable?</h2>
+<p>No hay ningún sistema que ayude a ganar. Con todos, cuanto más se juega, más se pierde, según la ventaja de la casa.</p>
+<p>Si aun así quieres perder más despacio, estas son las ideas que importan:</p>
+<ul>
+<li><strong>Elegir apuestas con poca ventaja de la casa</strong>: la Banca (alrededor del {{edge.banker_5pct}}%) o el Jugador (alrededor del {{edge.player}}%). El empate (alrededor del {{edge.tie_8to1}}%) y las apuestas laterales son mucho más altas (<a href="./house-edge.html">Ventaja de la casa y probabilidades</a>).</li>
+<li><strong>Apostar siempre la misma cantidad pequeña</strong>: lo que se pierde es «total apostado × ventaja de la casa», así que cuanto menor es el total apostado, menos se pierde. Los sistemas que suben la apuesta para recuperar pérdidas hacen mayor el total apostado.</li>
+<li><strong>Decidir cuándo parar antes de empezar</strong>: decide de antemano tras cuántas manos, o con cuántos puntos, vas a parar.</li>
+</ul>
+
+<div class="note">En la práctica real del <a href="./">entrenador</a>, si activas las apuestas en los ajustes, puedes apostar tú mismo desde 100 unidades y comprobar el total apostado y el resultado teórico.</div>""",
     ],
 
     "glossary.html": [
@@ -301,6 +358,8 @@ PAGES = {
 <p>Se abren desde ⚙, arriba a la derecha del menú. Puedes cambiar el tamaño del texto, si se muestran los puntos y cómo se descubren las cartas en la práctica en vivo, y exportar, importar o borrar tu registro de aprendizaje. Durante la práctica, «⚙ Ajustes» en la parte de arriba de la pantalla permite cambiar solo los ajustes de pantalla.</p>""",
     ],
 
+    "_sim": {"names": {"flat": "Apuesta fija", "martingale": "Martingala", "parlay": "Paroli", "dalembert": "D'Alembert", "cocomo": "Cocomo", "1326": "1-3-2-6"},
+             "head": ["Sistema", "Neto", "Ganaron", "En 0", "Apostado", "Pérdida"]},
     "_chart": {"corner": "Banca", "none": "No", "draw": "Pide", "draw_l": "Pide (toma una tercera carta)", "stand": "Se planta", "stand_l": "Se planta (no toma carta)",
                "axis": "Izquierda: puntos de la Banca  Arriba: tercera carta del Jugador (No = el Jugador se plantó)",
                "caption": "La regla de la tercera carta de la Banca", "dmark": "P", "smark": "S"},

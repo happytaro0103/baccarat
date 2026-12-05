@@ -24,14 +24,14 @@ import content_ko  # noqa: E402
 import content_zh  # noqa: E402
 
 BASE = "https://happytaro0103.github.io/baccarat/"
-CSS_VER = "10"          # guide.css を変えたら上げる（古い見た目が残らないように）
+CSS_VER = "11"          # guide.css を変えたら上げる（古い見た目が残らないように）
 ICON_VER = "4"         # ロゴ・アイコンの画像を差し替えたら上げる（Safari などに古いロゴが残らないように）
 NOINDEX = False        # True にすると全ページに noindex（検索に載せない）を付ける
 
 HUB = "guide.html"     # 解説ガイドの目次
 # 順に読む記事（上から順に。まだ書いていない記事は content にないので、自動で飛ばす）
 ARTICLES = ["rules.html", "points.html", "third-card.html", "house-edge.html", "variants.html"]
-EXTRA = ["myths.html", "glossary.html", "chemin-de-fer.html"]   # さらに学ぶ（目次の下の一覧。左上は「目次」）
+EXTRA = ["myths.html", "betting-systems.html", "glossary.html", "chemin-de-fer.html"]   # さらに学ぶ（目次の下の一覧。左上は「目次」）
 HOWTO = "how-to-use.html"
 # 規約・プライバシー・お問い合わせは、親ページの全アプリ共通のページ（日本語は一番上、ほかの言語は en/ などの下）。文面は親ページの tools/legal_content.py
 SITE = "https://happytaro0103.github.io/"
@@ -138,6 +138,27 @@ GEAR_SVG = '<svg class="gear-inline" viewBox="0 0 24 24" aria-hidden="true" fill
 ODDS = json.load(open(os.path.join(NS, "odds.json"), encoding="utf-8"))
 
 
+import betting_sim  # noqa: E402
+_SIM = None
+
+
+def fill_sim(text, lang):
+    """{{sim.chart.x}}（持ち点の動きの線）と {{sim.table}}（まとめの表）を差し込む。計算は1回だけ"""
+    global _SIM
+    if "{{sim." not in text:
+        return text
+    if _SIM is None:
+        _SIM = betting_sim.simulate()
+    T = CONTENT[lang]["_sim"]
+    top = max(100, -(-max(max(max(p) for p in v["paths"]) for v in _SIM.values()) // 100) * 100)
+    text = re.sub(r"\{\{sim\.chart\.([a-z0-9]+)\}\}", lambda m: betting_sim.chart_svg(_SIM[m.group(1)]["paths"], top, T["names"][m.group(1)]), text)
+    sg = lambda v: ("+" if v > 0 else "−" if v < 0 else "±") + f"{abs(v):.1f}"
+    rows = "".join(f'<tr><td>{T["names"][k]}</td><td>{sg(v["avg"])}</td><td>{v["up"]:.0%}</td><td>{v["broke"]:.0%}</td><td>{v["wager"]:.0f}</td><td>{v["loss_rate"]:.1%}</td></tr>'
+                   for k, v in _SIM.items())
+    head = "".join(f"<th>{h}</th>" for h in T["head"])
+    return text.replace("{{sim.table}}", f'<div class="table-wrap"><table class="sim-table"><tr>{head}</tr>{rows}</table></div>')
+
+
 def fill_odds(text):
     """{{edge.x}}・{{prob.x}}（8デッキ）、{{edge6.x}}・{{prob6.x}}（6デッキ）を数字にする"""
     def sub(m):
@@ -204,7 +225,7 @@ def page(lang, fn):
     title, desc, body = c[fn]
     if fn == HUB:
         body = hub_body(lang)
-    body = fill_odds(body.replace("{{chart}}", chart_table(lang)))
+    body = fill_odds(fill_sim(body.replace("{{chart}}", chart_table(lang)), lang))
     full_title = f"{title} | {L['short']}"
     if len(full_title) > 65:
         full_title = title

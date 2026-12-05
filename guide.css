@@ -259,3 +259,18 @@ header.site .play-header > .mode-badge{ display:none; }
 /* 3枚目のルール表は11列あるので、文字を大きくしても表のマスは上限で止め、幅320pxでも横にはみ出さないようにする */
 table.bs-chart{ font-size:min(calc(0.78rem * var(--ts)), 0.82rem); }
 @media (max-width:420px){ table.bs-chart{ font-size:min(calc(0.7rem * var(--ts)), 0.72rem); } }
+
+/* 賭ける額の決め方を比べる：持ち点の動きの線 */
+.sim-chart{ margin:10px 0 18px; }
+.sim-plot{ position:relative; padding-left:30px; height:130px; }
+.sim-plot svg{ display:block; width:100%; height:100%; overflow:visible; }
+.sim-y{ position:absolute; left:0; transform:translateY(-50%); font-size:calc(0.68rem * var(--ts)); color:var(--muted); line-height:1; }
+.sim-base{ stroke:rgba(244,241,232,0.45); stroke-width:1; stroke-dasharray:4 4; vector-effect:non-scaling-stroke; }
+.sim-lines polyline{ fill:none; stroke:var(--link); stroke-opacity:0.55; stroke-width:1.2; vector-effect:non-scaling-stroke; }
+table.sim-table{ font-size:calc(0.72rem * var(--ts)); }
+table.sim-table th, table.sim-table td{ padding:6px 4px; overflow-wrap:normal; }   /* やり方の名前（英語など）を途中で切らない（本文の overflow-wrap:anywhere を打ち消す） */
+table.sim-table th{ vertical-align:bottom; line-height:1.35; overflow-wrap:anywhere; }
+table.sim-table td:first-child{ min-width:4.6em; }
+:lang(ko) table.sim-table td:first-child{ word-break:keep-all; }   /* 韓国語は単語の途中で折り返さない */
+table.sim-table td:not(:first-child){ white-space:nowrap; text-align:right; }   /* 数字は折り返さず、やり方の名前だけ折り返す（幅320px でも表がはみ出さないように） */
+.sim-note{ font-size:calc(0.78rem * var(--ts)); color:var(--muted); margin-top:-8px; }
