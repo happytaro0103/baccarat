@@ -330,6 +330,12 @@
   /* めくるモード：予想した側の手札をタップしてめくる（光らせて知らせる） */
   .hand.tap-me{cursor:pointer;border-radius:14px;border-color:transparent!important;box-shadow:0 0 0 2px var(--link);animation:tapGlow 1.2s ease-in-out infinite}
   @keyframes tapGlow{50%{box-shadow:0 0 0 2px rgba(143,214,180,0.35)}}
+  /* 実戦練習で配っている間（縦画面）：左右の手札の枠を、文章の行の高さぶん下へ伸ばし（押せる場所を親指に近くする）、文章の行は空いている下の行の場所へ下げる。
+     枠は下の余白（padding）も同じだけ増やすので、カードの位置と大きさは変わらない。--lv-ext・--lv-mv は setLiveExt() で測る。終わったら元の形に戻す（依頼者の希望） */
+  @media not all and (orientation:landscape) and (max-height:520px){
+    #liveArea:not(.asking):not(.ended):not(.no-ext) .live-field .hand{margin-bottom:calc(-1 * var(--lv-ext, 0px));padding-bottom:calc(4px + var(--lv-ext, 0px))}
+    #liveArea:not(.asking):not(.ended):not(.no-ext) .live-top{transform:translateY(var(--lv-mv, 0px))}
+  }
   /* 「タップしてめくる」はいつも場所をとり（見えないだけ）、出たり消えたりしてもカードが動かないようにする */
   .hand .tap-hint{visibility:hidden;font-size:0.75rem;line-height:1.3;color:var(--link)}
   .hand.tap-me .tap-hint{visibility:visible}
@@ -2041,12 +2047,23 @@ function lockLiveBottom(){
   msg.style.minHeight = hm + 'px'; q.style.minHeight = hq + 'px';
   lockRates($('liveRates'));
 }
+// 配っている間に手札の枠を伸ばす長さ（文章の行とその上の間の分）と、文章の行を下げる長さ（下の行の真ん中まで）。offsetTop は transform の影響を受けない
+function setLiveExt(){
+  const a = $('liveArea'), f = a.querySelector('.live-field'), tp = a.querySelector('.live-top'), bt = a.querySelector('.live-bottom');
+  a.style.setProperty('--lv-ext', Math.max(0, tp.offsetTop + tp.offsetHeight - (f.offsetTop + f.offsetHeight)) + 'px');
+  a.style.setProperty('--lv-mv', Math.max(0, (bt.offsetTop + bt.offsetHeight / 2) - (tp.offsetTop + tp.offsetHeight / 2)) + 'px');
+}
+// カードの大きさは、手札の枠を伸ばす前の形で測る（伸ばした分をはみ出しと数えて、カードが小さくならないように）
 function fitCards(){
+  const la = $('liveArea'); la.classList.add('no-ext');
+  try { fitCardsCore(); } finally { la.classList.remove('no-ext'); }
+}
+function fitCardsCore(){
   lockStatsRows();
   const ta = currentView === 'round' ? $('roundArea') : currentView === 'tut' ? $('tutArea') : currentView === 'live' ? $('liveArea') : $('tableArea');
   if(!['practice', 'round', 'tut', 'live'].includes(currentView) || ta.style.display === 'none' || !ta.offsetParent) return;
   if(currentView === 'round') lockRoundBottom();
-  if(currentView === 'live') lockLiveBottom();
+  if(currentView === 'live'){ lockLiveBottom(); setLiveExt(); }
   if(ta.classList.contains('asking')) return;   // 実戦練習の予想する前は、手札を出さない
   const hands = [...ta.querySelectorAll('.hand')];
   hands.forEach(h => h.style.removeProperty('--card-h'));
@@ -3929,6 +3946,7 @@ function renderLiveHands(){
 // 実戦練習の文字（問い・混ぜ直しのお知らせ・結果）。今の状態から作るので、言語を変えたときもこれで作り直す
 function paintLiveTexts(){
   $('livePickNote').textContent = live.shuffled ? t('lvShuffled') : '';
+  setLiveExt();   // 混ぜ直しのお知らせで文章の行の高さが変わるので、測り直す
   $('liveQ').textContent = live.result ? '' : live.guess ? (live.bets ? betLabel(live.bets) : t('lvGuessed', { g: t(live.guess) })) : live.bets ? t('lvBetQ') : t('lvQ');
   if(!live.result) return;
   const { w, pt, bt, nat, hit, change } = live.result;
