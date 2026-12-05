@@ -243,6 +243,8 @@ header.site .play-header > .back-btn{ justify-self:start; }
 header.site .tut-prog{ display:flex; gap:5px; }
 header.site .tut-prog i{ width:18px; height:5px; border-radius:3px; background:rgba(255,255,255,0.18); }
 header.site .tut-prog i.d{ background:var(--link); }
+/* 今読んでいる記事の線は長くして、記事のどこまで見たかを塗る（入門のレッスン中と同じ。--p はページの最後のスクリプトで決める） */
+header.site .tut-prog i.c{ width:56px; background:linear-gradient(90deg, var(--link) var(--p,0%), rgba(255,255,255,0.18) var(--p,0%)); }
 
 /* 上段：左ぞろえで「ゲーム学習トレーナー / バカラ / 記事の種類」を1行に並べる（トレーナー・ブラックジャック版と同じ）。
    幅が足りないときは、先頭の「ゲーム学習トレーナー」だけを「…」で縮める。記事の種類は上の行の右には出さない */
