@@ -15,7 +15,7 @@
 <link rel="alternate" hreflang="es" href="https://happytaro0103.github.io/baccarat/?lang=es">
 <link rel="alternate" hreflang="x-default" href="https://happytaro0103.github.io/baccarat/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="ゲーム学習トレーナー">
+<meta property="og:site_name" content="Games">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:title" content="バカラ 点数の数え方と3枚目のルールを無料で練習">
 <meta property="og:description" content="バカラのルールと確率を無料で学べるトレーナー。点数の数え方と3枚目のルール（ドロー・スタンド）を判断練習で身につけ、間違えた問題は忘却曲線に基づいて復習できます。実戦練習・3枚目のルール表・解説ガイドつき。">
@@ -68,10 +68,10 @@
   }
   button{font:inherit;color:inherit;cursor:pointer}
   h1{font-size:0.85rem;font-weight:normal;text-align:center;margin:0 0 6px;letter-spacing:0.02em;opacity:0.92}
-  /* ヘッダー「ゲーム学習トレーナー / バカラ」: 親ページ（全アプリ共通の入口）へのリンクは、ほかの文字のリンクと同じ普通の太さの緑・下線なし（ブラックジャック版と同じ） */
+  /* ヘッダー「Games / バカラ」: 親ページ（全アプリ共通の入口）へのリンクは、ほかの文字のリンクと同じ普通の太さの緑・下線なし（ブラックジャック版と同じ） */
   body > h1 .site-parent{color:var(--link);font-weight:400;text-decoration:none}
-  /* 上段：左ぞろえで「ゲーム学習トレーナー / バカラ / 今の画面」を1行に並べる（ブラックジャック版・解説ページと同じ）。
-     どの画面でも「ゲーム学習トレーナー」が同じ場所に止まる。幅が足りないときは、先頭だけを「…」で縮める。
+  /* 上段：左ぞろえで「Games / バカラ / 今の画面」を1行に並べる（ブラックジャック版・解説ページと同じ）。
+     どの画面でも「Games」が同じ場所に止まる。幅が足りないときは、先頭だけを「…」で縮める。
      メニュー以外では「バカラ」がメニューへ戻るリンク（緑）。今の画面の名前は上の行の右（.mode-badge）には出さない */
   body > h1{align-self:stretch;display:flex;white-space:nowrap;min-width:0;text-align:left}
   body > h1 > *{flex-shrink:0}
@@ -714,7 +714,7 @@
 <script src="./baccarat.js"></script>
 </head>
 <body>
-<h1><a class="site-parent" href="https://happytaro0103.github.io/" data-site-page="" data-i18n="siteParent">ゲーム学習トレーナー</a><span class="sep"> / </span><a class="crumb-app" id="crumbApp" href="./" aria-current="page"><span data-i18n="h1">バカラ</span></a><span class="crumb-tail" id="crumbTail" hidden><span class="sep"> / </span><span id="crumbCur"></span></span></h1>
+<h1><a class="site-parent" href="https://happytaro0103.github.io/" data-site-page="" data-i18n="siteParent">Games</a><span class="sep"> / </span><a class="crumb-app" id="crumbApp" href="./" aria-current="page"><span data-i18n="h1">バカラ</span></a><span class="crumb-tail" id="crumbTail" hidden><span class="sep"> / </span><span id="crumbCur"></span></span></h1>
 <div class="storage-warning" id="storageWarning" data-i18n="storageWarning">この端末ではデータ保存が無効になっています（プライベートブラウズ中など）。進捗は記録されません。</div>
 
 <!-- メニュー -->
@@ -1197,7 +1197,7 @@ const B = window.Baccarat;
 // ---------- 文章（画面の文字はここに集める。日本語・英語。訳が無い言葉は英語、それも無ければ日本語を使う） ----------
 const I18N = {
   ja: {
-    siteParent: 'ゲーム学習トレーナー', h1: 'バカラ',
+    siteParent: 'Games', h1: 'バカラ',
     listSep: '・', rangeSep: '〜', cardFmt: '{v}（{r}）', sentJoin: '。', gap: '　', pctParen: '\u00a0({v}%)',   // 言葉ごとに違う区切り・かっこ（pctParen は出た割合の行だけ。幅320で1行に入るよう、日本語・中国語も半角のかっこ）
     menu: 'メニュー', next: '次の問題',
     sTotal: '出題数', sRate: '正答率', sBest: '最高連続', sStreak: '連続正解', sToday: '今日の復習',
@@ -1348,7 +1348,7 @@ const I18N = {
     delConfirm: "学習記録を削除しますか？\n出題数・正答率・苦手なマス・復習リスト・判断練習と実戦練習の成績・入門の進み具合が消えます。削除の直前の記録は、設定の「削除の前に戻す」で戻せます。"
   },
   en: {
-    siteParent: 'Game Learning Trainer', h1: 'Baccarat',
+    siteParent: 'Games', h1: 'Baccarat',
     listSep: ', ', rangeSep: '–', cardFmt: '{v} ({r})', sentJoin: '. ', gap: '  ', pctParen: '\u00a0({v}%)',
     menu: 'Menu', next: 'Next question',
     sTotal: 'Questions', sRate: 'Accuracy', sBest: 'Best streak', sStreak: 'Streak', sToday: 'Due today',
@@ -1624,7 +1624,7 @@ function applyI18n(){
   document.querySelectorAll('[data-i18n-alt]').forEach(el => { el.alt = t(el.dataset.i18nAlt); });
   // 解説ページへのリンク（ガイド・使い方・結果の小窓の「解説を読む」）は、表示中の言語のページ
   document.querySelectorAll('[data-page]').forEach(el => { if(el.dataset.page) el.href = guideHref(el.dataset.page); });
-  // 上段の「ゲーム学習トレーナー」（親ページ）・規約とプライバシー・お問い合わせは、親ページの表示中の言語のもの
+  // 上段の「Games」（親ページ）・規約とプライバシー・お問い合わせは、親ページの表示中の言語のもの
   document.querySelectorAll('[data-site-page]').forEach(el => { el.href = 'https://happytaro0103.github.io/' + LANG_DIR[lang] + el.dataset.sitePage; });
   // ページの題名と説明（ブラックジャック版と同じ。日本語はHTMLに書いたもの）
   if(!META.ja) META.ja = { title: document.title, desc: (document.querySelector('meta[name="description"]') || {}).content };
@@ -2513,7 +2513,7 @@ function toHans(t){
   return r;
 }
 I18N.es = {
-  "siteParent": "Game Learning Trainer",
+  "siteParent": "Games",
   "h1": "Baccarat",
   "listSep": ", ",
   "rangeSep": "–",
@@ -2919,7 +2919,7 @@ I18N.es = {
   "popNever": "No volver a mostrar"
 };
 I18N['zh-Hant'] = {
-  "siteParent": "Game Learning Trainer",
+  "siteParent": "Games",
   "h1": "百家樂",
   "listSep": "、",
   "rangeSep": "～",
@@ -3325,7 +3325,7 @@ I18N['zh-Hant'] = {
   "popNever": "不再顯示"
 };
 I18N.ko = {
-  "siteParent": "Game Learning Trainer",
+  "siteParent": "Games",
   "h1": "바카라",
   "listSep": ", ",
   "rangeSep": "~",
