@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-8958269603705149">
+<script>/* トレーナーで選んだ文字の大きさを、表示前に反映する */try{var t=parseFloat(localStorage.getItem('bjTextScale'));if(t>=0.85&&t<=1.8)document.documentElement.style.setProperty('--ts',t);}catch(e){}</script>
+<title>控除率と確率 | バカラ</title>
+<meta name="description" content="バカラの各賭け方の確率と控除率を、8デッキの全部の組み合わせを数え上げて計算しました。バンカーに手数料がある理由、デッキ数による違いも解説します。">
+<link rel="canonical" href="https://happytaro0103.github.io/baccarat/house-edge.html">
+<link rel="alternate" hreflang="ja" href="https://happytaro0103.github.io/baccarat/house-edge.html">
+<link rel="alternate" hreflang="en" href="https://happytaro0103.github.io/baccarat/en/house-edge.html">
+<link rel="alternate" hreflang="zh-Hans" href="https://happytaro0103.github.io/baccarat/zh-hans/house-edge.html">
+<link rel="alternate" hreflang="zh-Hant" href="https://happytaro0103.github.io/baccarat/zh-hant/house-edge.html">
+<link rel="alternate" hreflang="ko" href="https://happytaro0103.github.io/baccarat/ko/house-edge.html">
+<link rel="alternate" hreflang="es" href="https://happytaro0103.github.io/baccarat/es/house-edge.html">
+<link rel="alternate" hreflang="x-default" href="https://happytaro0103.github.io/baccarat/house-edge.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ゲーム学習トレーナー">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="控除率と確率 | バカラ">
+<meta property="og:description" content="バカラの各賭け方の確率と控除率を、8デッキの全部の組み合わせを数え上げて計算しました。バンカーに手数料がある理由、デッキ数による違いも解説します。">
+<meta property="og:url" content="https://happytaro0103.github.io/baccarat/house-edge.html">
+<meta name="theme-color" content="#0a3d2e">
+<link rel="icon" href="./icon-192.png?v=4">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=4">
+<meta property="og:image" content="https://happytaro0103.github.io/baccarat/icon-512.png?v=4">
+<link rel="stylesheet" href="./guide.css?v=11">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "バカラ", "item": "https://happytaro0103.github.io/baccarat/"}, {"@type": "ListItem", "position": 2, "name": "解説ガイド", "item": "https://happytaro0103.github.io/baccarat/guide.html"}, {"@type": "ListItem", "position": 3, "name": "控除率と確率", "item": "https://happytaro0103.github.io/baccarat/house-edge.html"}]}, {"@type": "Article", "headline": "控除率と確率", "description": "バカラの各賭け方の確率と控除率を、8デッキの全部の組み合わせを数え上げて計算しました。バンカーに手数料がある理由、デッキ数による違いも解説します。", "inLanguage": "ja", "url": "https://happytaro0103.github.io/baccarat/house-edge.html", "mainEntityOfPage": "https://happytaro0103.github.io/baccarat/house-edge.html", "datePublished": "2026-12-02", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "happytaro0103", "url": "https://github.com/happytaro0103"}, "publisher": {"@type": "Person", "name": "happytaro0103", "url": "https://github.com/happytaro0103"}}]}</script>
+<script>(function(){try{var M={"ja": "./house-edge.html", "en": "./en/house-edge.html", "zh-Hans": "./zh-hans/house-edge.html", "zh-Hant": "./zh-hant/house-edge.html", "ko": "./ko/house-edge.html", "es": "./es/house-edge.html"},P='ja';var w=localStorage.getItem('bacLang')||localStorage.getItem('bjLang');if(!w){if(/bot|crawl|spider|slurp|mediapartners|google-inspectiontool|lighthouse/i.test(navigator.userAgent))return;var n=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase();w=n.indexOf('ja')===0?'ja':n.indexOf('es')===0?'es':n.indexOf('ko')===0?'ko':n.indexOf('zh')===0?(/hant|tw|hk|mo/.test(n)?'zh-Hant':'zh-Hans'):'en';}if(!M[w])w='en';if(w!==P)location.replace(M[w]);}catch(e){}})();</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8958269603705149" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="site">
+  <div class="site-title"><a class="site-parent" href="https://happytaro0103.github.io/">ゲーム学習トレーナー</a><span class="sep"> / </span><a class="crumb-app" href="./">バカラ</a><span class="sep"> / </span><span class="crumb-cur">解説ガイド</span></div>
+  <div class="play-header"><a class="back-btn" href="./guide.html">目次</a><div class="tut-prog" role="img" aria-label="4/5"><i class="d"></i><i class="d"></i><i class="d"></i><i class="c"></i><i></i></div><span class="mode-badge">解説ガイド</span></div>
+</header>
+<div class="page-content">
+<main>
+<article>
+<h1>控除率と確率</h1>
+<p class="lead">どの賭け方にも、長く続けたときに平均して失う割合（<strong>控除率</strong>）があります。このページの数字は、8デッキの山札から出る全部の組み合わせを数え上げて計算したものです。</p>
+
+<h2>どれが出るか（1回の勝負あたり）</h2>
+<div class="table-wrap"><table>
+<tr><th>結果</th><th>確率（8デッキ）</th></tr>
+<tr><td>バンカーの勝ち</td><td>約45.9%</td></tr>
+<tr><td>プレイヤーの勝ち</td><td>約44.6%</td></tr>
+<tr><td>タイ</td><td>約9.5%</td></tr>
+</table></div>
+<p>バンカーの方が少しだけ勝ちやすいのは、3枚目のルールで、バンカー側がプレイヤーの3枚目を見てからドローかスタンドかが決まるからです。</p>
+
+<h2>賭け方ごとの控除率</h2>
+<div class="table-wrap"><table>
+<tr><th>賭け方</th><th>控除率（8デッキ）</th></tr>
+<tr><td>バンカー（勝ったときに5%の手数料）</td><td>約1.06%</td></tr>
+<tr><td>プレイヤー</td><td>約1.24%</td></tr>
+<tr><td>タイ（8倍払い）</td><td>約14.36%</td></tr>
+<tr><td>タイ（9倍払い）</td><td>約4.84%</td></tr>
+</table></div>
+<p>控除率が約1.06%というのは、たくさん続けたとき、賭けた額の合計に対して平均で約1.06%が減っていく、という意味です。1回ごとの結果は勝ったり負けたりしますが、回数を重ねるほど、結果はこの割合に近づいていきます。</p>
+
+<h2>バンカーに手数料がある理由</h2>
+<p>もし手数料がなければ、勝ちやすいバンカーに賭ける側が平均して得をしてしまいます。そこで、バンカーで勝ったときだけ5%の手数料を取り、バンカーにも控除率が残るようにしています。手数料を引いたあとでも、3つの中ではバンカーの控除率がいちばん低くなります。</p>
+
+<h2>タイの控除率が高い理由</h2>
+<p>タイは約9.5%しか出ません。8倍払いでは、出にくさに見合うほど払い戻しが大きくないため、控除率が約14.36%と高くなります。</p>
+
+<h2>デッキ数による違い</h2>
+<div class="table-wrap"><table>
+<tr><th>賭け方</th><th>8デッキ</th><th>6デッキ</th></tr>
+<tr><td>バンカー</td><td>1.06%</td><td>1.06%</td></tr>
+<tr><td>プレイヤー</td><td>1.24%</td><td>1.24%</td></tr>
+<tr><td>タイ（8倍払い）</td><td>14.36%</td><td>14.44%</td></tr>
+</table></div>
+<p>デッキ数による違いはごくわずかです。どのデッキ数でも、控除率がなくなることはありません。</p>
+<div class="note">賭ける額を変えるやり方（負けたら倍にする、など）や、これまでの結果の表（罫線）の「流れ」を読むやり方でも、控除率はなくなりません。くわしくはトレーナーの入門のレッスン5で確かめられます。</div>
+</article>
+<a class="next-card" href="./variants.html"><span class="next-label">次に読む</span><span class="next-title">手数料なしの変種とサイドベット</span></a>
+<p class="back-link"><a class="series-back" href="./guide.html">解説ガイドの目次</a></p>
+</main>
+<p class="disclaimer">当サイトは、バカラのルールと確率を学ぶための学習サイトです。実際の金銭を賭けるギャンブルを勧めるものではありません。どの賭け方にも控除率があり、続けるほど損をする仕組みです。</p>
+</div>
+<footer>
+  <p class="footer-links"><a href="https://happytaro0103.github.io/terms.html">規約・プライバシー</a><a href="https://happytaro0103.github.io/contact.html">お問い合わせ</a></p>
+  <label class="lang-picker" title="Language"><svg class="globe" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2 12h20M12 2c2.8 2.9 4.2 6.2 4.2 10S14.8 19.1 12 22M12 2C9.2 4.9 7.8 8.2 7.8 12s1.4 7.1 4.2 10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><select aria-label="Language / 言語" onchange="try{localStorage.setItem('bacLang',this.value)}catch(e){}location.href=this.options[this.selectedIndex].dataset.href"><option value="ja" lang="ja" data-href="./house-edge.html" selected>日本語</option><option value="en" lang="en" data-href="./en/house-edge.html">English</option><option value="zh-Hans" lang="zh-Hans" data-href="./zh-hans/house-edge.html">简体中文</option><option value="zh-Hant" lang="zh-Hant" data-href="./zh-hant/house-edge.html">繁體中文</option><option value="ko" lang="ko" data-href="./ko/house-edge.html">한국어</option><option value="es" lang="es" data-href="./es/house-edge.html">Español</option></select></label>
+</footer>
+<script>/* 記事の進み具合のバー：今の記事の線は、記事のどこまで見たか（画面の下端の位置）まで塗る（入門のレッスン中と同じ見せ方。ブラックジャック版と同じ） */
+(function(){var c=document.querySelector('.tut-prog i.c'),s=document.querySelector('.page-content');if(!c||!s)return;
+function u(){var h=s.scrollHeight,p=h>0?Math.min(1,(s.scrollTop+s.clientHeight)/h):1;c.style.setProperty('--p',Math.round(p*100)+'%');}
+s.addEventListener('scroll',u,{passive:true});window.addEventListener('resize',u);u();})();</script>
+</body>
+</html>
