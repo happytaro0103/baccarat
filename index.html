@@ -208,8 +208,8 @@
     #roundArea{grid-template-rows:minmax(0,1fr) auto auto;row-gap:8px}
     #roundArea > .round-top{grid-column:1 / -1}
     #roundArea > .qa{padding-top:0}
-    /* 手札の場：実戦練習の場と同じ薄い枠。カードは場の上下の真ん中 */
-    #roundArea > .hand{align-self:stretch;justify-content:center;border-radius:14px;border:1.5px solid rgba(255,255,255,0.1);padding:4px 2px}
+    /* 手札の場：実戦練習の場と同じ形。枠の線はふだん透明（線は番の印のときだけ。ポーカー・ブラックジャックと同じ）。カードは場の上下の真ん中 */
+    #roundArea > .hand{align-self:stretch;justify-content:center;border-radius:14px;border:1.5px solid transparent;padding:4px 2px}
     /* 3枚目の点線の枠は、実戦練習の3枚目と同じようにカードに重ねる（横に離すと、その幅の分カードが小さくなるため）。中は場の色で塗る */
     #roundArea .slot{margin-left:var(--ov, calc(var(--ch) * -0.4));background:linear-gradient(var(--panel), var(--panel)), var(--bg)}
   }
@@ -291,7 +291,7 @@
   /* 左右の場：予想のボタンと手札は同じ升に重ねる（同じ場所・同じ大きさ） */
   .live-field{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:10px}
   .live-field > [data-lv="player"],#lvHandP{grid-area:1 / 1} .live-field > [data-lv="banker"],#lvHandB{grid-area:1 / 2}
-  .live-field .hand{min-width:0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:14px;border:1.5px solid rgba(255,255,255,0.1);padding:4px 2px}
+  .live-field .hand{min-width:0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:14px;border:1.5px solid transparent;padding:4px 2px}   /* 枠の線はふだん透明。めくる番だけ緑の点滅（tap-me）。ポーカー・ブラックジャックと同じく、線は番の印のときだけ */
   #liveArea.asking .live-field .hand{display:none}
   #liveArea:not(.asking) .pick-zone{display:none}
   /* 下の行：タイのボタンと終わったときのボタンを重ねる */
