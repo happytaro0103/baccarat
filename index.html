@@ -623,11 +623,16 @@
   .undo-link:empty{display:none}
   .hist-link{display:block;background:none;border:none;padding:6px 0;margin:0 0 6px;color:var(--link);font:inherit;font-size:calc(0.85rem * var(--ts));cursor:pointer;text-align:left}
   .hist-sum{font-size:calc(0.85rem * var(--ts));color:var(--sub);margin:2px 0 8px;line-height:1.6}
+  /* スクロールする欄のにじみ（全アプリ共通の決まり）: スクロールできる向きの端だけ、14px で中身がだんだん消える。
+     上は少しでもスクロールしたとき、下はまだ下に続きがあるときだけ（SFADE_JS が .ft・.fb を付ける）。余白を足さないので、中身の位置は変わらない */
+  .sfade{ -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 var(--ft,0px),#000 calc(100% - var(--fb,0px)),transparent 100%); mask-image:linear-gradient(180deg,transparent 0,#000 var(--ft,0px),#000 calc(100% - var(--fb,0px)),transparent 100%); }
+  .sfade.ft{ --ft:14px; } .sfade.fb{ --fb:14px; }
   .hist-sum b{color:var(--text);font-weight:600}
   .hist-sum .nw{white-space:nowrap;margin-right:0.6em}
   .hist-list{max-height:min(48vh, 360px);overflow-y:auto;border-top:1px solid var(--line);margin-bottom:12px}
-  /* #histList: スクロールバーを文字に重ねない: 右に 10px の余白を足し、同じだけ外へずらす（中身の位置は変えず、スクロールバーだけを枠の余白に出す）。上の線は、右へはみ出さないよう背景で引く（ブラックジャック版と同じ） */
-  #histList{padding:1px 10px 0 0;margin-right:-10px;border-top:none;background:linear-gradient(var(--line),var(--line)) no-repeat 0 0/calc(100% - 10px) 1px}
+  /* #histList: スクロールバーを文字に重ねない: 右に 10px の余白を足し、同じだけ外へずらす（中身の位置は変えず、スクロールバーだけを枠の余白に出す）。上の線は、一覧のにじみで消えないよう、上の合計の欄の下線として引く（ブラックジャック版と同じ） */
+  #histList{padding:1px 10px 0 0;margin-right:-10px;border-top:none}
+  #histSum{margin-bottom:0;padding-bottom:8px;border-bottom:1px solid var(--line)}
   .hist-item{padding:8px 2px;border-bottom:1px solid var(--line);font-size:calc(0.85rem * var(--ts));line-height:1.55}
   .hist-item .h1{display:flex;justify-content:space-between;gap:8px} .hist-item .h1 span span{white-space:nowrap}
   .hist-item .h2{color:var(--sub);font-size:0.92em;display:flex;flex-wrap:wrap;column-gap:0.8em}
@@ -1120,7 +1125,7 @@
 <!-- 練習中の設定の小窓（設定画面の「表示」の部品をここに移して表示する） -->
 <div class="modal-overlay swipe-close" id="settingsModal">
   <div class="modal-box" role="dialog" aria-modal="true">
-    <div class="modal-scroll">
+    <div class="modal-scroll sfade">
       <div class="sheet-title" data-i18n="mSettings">設定</div>
       <div class="settings-title" data-i18n="dispTitle">表示</div>
       <div id="sheetDisp"></div>
@@ -1162,7 +1167,7 @@
   <div class="tut-pop-box">
     <div class="tut-pop-title" id="histTitle" data-i18n="histTitle">賭けの記録</div>
     <div class="hist-sum" id="histSum"></div>
-    <div class="hist-list" id="histList"></div>
+    <div class="hist-list sfade" id="histList"></div>
     <div class="btn-row"><button type="button" class="next-btn" id="histClose" data-i18n="close">閉じる</button></div>
   </div>
 </div>
@@ -1179,7 +1184,7 @@
 <!-- 結果のシート -->
 <div class="modal-overlay" id="resultModal">
   <div class="modal-box" role="dialog" aria-modal="true">
-    <div class="modal-scroll">
+    <div class="modal-scroll sfade">
       <div class="modal-result" id="modalResult"></div>
       <div class="modal-hand" id="modalHand"></div>
       <div class="modal-explain"><div id="modalExplain"></div><div class="modal-note" id="modalNote"></div></div>
@@ -5330,6 +5335,12 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(function(err){ console.log('ServiceWorker registration failed:', err); });
   });
 }
+</script>
+<script>
+/* スクロールする欄のにじみ（.sfade）: 上・下に続きがあるときだけ、その端に .ft・.fb を付ける。中身の入れ替え・大きさの変化・スクロールのたびに確かめる */
+(function(){function u(e){e.classList.toggle('ft',e.scrollTop>1);e.classList.toggle('fb',e.scrollTop+e.clientHeight<e.scrollHeight-1);}
+document.querySelectorAll('.sfade').forEach(function(e){e.addEventListener('scroll',function(){u(e);},{passive:true});
+if(window.ResizeObserver)new ResizeObserver(function(){u(e);}).observe(e);new MutationObserver(function(){u(e);}).observe(e,{childList:true,subtree:true,characterData:true});u(e);});})();
 </script>
 </body>
 </html>
