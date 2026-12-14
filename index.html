@@ -437,7 +437,8 @@
   }
   @keyframes sheet-up{from{transform:translateY(60px)}to{transform:none}}
   @media (prefers-reduced-motion:reduce){ .modal-box{animation:none} }
-  .modal-scroll{overflow-y:auto;min-height:0}
+  /* スクロールバーを文字に重ねない: 右に 10px の余白を足し、同じだけ外へずらす（中身の位置は変えず、スクロールバーだけを枠の余白に出す）（ブラックジャック版と同じ） */
+  .modal-scroll{overflow-y:auto;min-height:0;padding-right:10px;margin-right:-10px}
   .modal-result{text-align:center;font-size:1rem;font-weight:bold;margin:0 0 8px}
   .modal-result.correct{color:var(--ok)}
   .modal-result.wrong{color:var(--ng)}
@@ -625,6 +626,8 @@
   .hist-sum b{color:var(--text);font-weight:600}
   .hist-sum .nw{white-space:nowrap;margin-right:0.6em}
   .hist-list{max-height:min(48vh, 360px);overflow-y:auto;border-top:1px solid var(--line);margin-bottom:12px}
+  /* #histList: スクロールバーを文字に重ねない: 右に 10px の余白を足し、同じだけ外へずらす（中身の位置は変えず、スクロールバーだけを枠の余白に出す）。上の線は、右へはみ出さないよう背景で引く（ブラックジャック版と同じ） */
+  #histList{padding:1px 10px 0 0;margin-right:-10px;border-top:none;background:linear-gradient(var(--line),var(--line)) no-repeat 0 0/calc(100% - 10px) 1px}
   .hist-item{padding:8px 2px;border-bottom:1px solid var(--line);font-size:calc(0.85rem * var(--ts));line-height:1.55}
   .hist-item .h1{display:flex;justify-content:space-between;gap:8px} .hist-item .h1 span span{white-space:nowrap}
   .hist-item .h2{color:var(--sub);font-size:0.92em;display:flex;flex-wrap:wrap;column-gap:0.8em}
