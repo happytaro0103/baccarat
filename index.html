@@ -127,12 +127,12 @@
     .stat-card{padding:8px 6px 6px;margin-bottom:8px}
     .stat-sub{margin-top:6px;padding-top:6px}
     .menu-btn{padding:11px 10px}
-    #menuView{padding-bottom:0;-webkit-mask-image:none;mask-image:none}   /* 1画面に収めるので、下の余白と消える効果は付けない */
+    #menuView{padding-bottom:0}   /* 1画面に収めるので、下の余白は付けない（収まらないときのにじみは .sfade） */
   }
   /* 横画面のメニュー：左にアイコン・成績・「使い方」「設定」、右にボタン（2列）、下に注意書き */
   @media (orientation:landscape) and (max-height:520px){
     #menuView.active{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);grid-template-rows:minmax(0,1fr) auto auto auto minmax(0,1fr) auto;
-      grid-template-areas:". . buttons" "icon icon buttons" "stats stats buttons" "link gear buttons" ". . buttons" "disc disc disc";column-gap:10px;align-content:stretch;align-items:center;padding-bottom:0;-webkit-mask-image:none;mask-image:none}
+      grid-template-areas:". . buttons" "icon icon buttons" "stats stats buttons" "link gear buttons" ". . buttons" "disc disc disc";column-gap:10px;align-content:stretch;align-items:center;padding-bottom:0}
     #menuView > .menu-icon{grid-area:icon;justify-self:center;width:auto;height:min(calc(var(--vh) * 7),26px);margin:0 0 6px}
     #menuView > .stat-card{grid-area:stats;margin:0 0 6px;padding:8px 6px 6px}
     #menuView .stat-sub{margin-top:6px;padding-top:6px}
@@ -735,7 +735,7 @@
 <div class="storage-warning" id="storageWarning" data-i18n="storageWarning">この端末ではデータ保存が無効になっています（プライベートブラウズ中など）。進捗は記録されません。</div>
 
 <!-- メニュー -->
-<div class="view active" id="menuView">
+<div class="view active sfade" id="menuView">
   <button type="button" class="menu-gear" id="btnGoSettings" aria-label="設定" data-i18n-label="mSettings"><svg class="gear-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="gear-label" aria-hidden="true" data-i18n="mSettings">設定</span></button>
   <img class="menu-icon" src="./icon-menu.png?v=4" alt="アプリアイコン" data-i18n-alt="iconAlt" width="222" height="63">
   <div class="stat-card">
@@ -5365,10 +5365,10 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 <script>
-/* スクロールする欄のにじみ（.sfade）: 上・下に続きがあるときだけ、その端に .ft・.fb を付ける。中身の入れ替え・大きさの変化・スクロールのたびに確かめる */
+/* スクロールする欄のにじみ（.sfade）: 上・下に続きがあるときだけ、その端に .ft・.fb を付ける。中身の入れ替え・大きさの変化（画像が遅れて届いたときも）・スクロールのたびに確かめる */
 (function(){function u(e){e.classList.toggle('ft',e.scrollTop>1);e.classList.toggle('fb',e.scrollTop+e.clientHeight<e.scrollHeight-1);}
 document.querySelectorAll('.sfade').forEach(function(e){e.addEventListener('scroll',function(){u(e);},{passive:true});
-if(window.ResizeObserver)new ResizeObserver(function(){u(e);}).observe(e);new MutationObserver(function(){u(e);}).observe(e,{childList:true,subtree:true,characterData:true});u(e);});})();
+if(window.ResizeObserver)(function(o){o.observe(e);Array.prototype.forEach.call(e.children,function(c){o.observe(c);});})(new ResizeObserver(function(){u(e);}));new MutationObserver(function(){u(e);}).observe(e,{childList:true,subtree:true,characterData:true});u(e);});})();
 </script>
 </body>
 </html>
