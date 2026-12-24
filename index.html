@@ -584,6 +584,13 @@
   #tutView.quiz #tutQuiz{display:flex}
   #tutView.quiz .tut-body,#tutView.quiz .tut-foot{display:none}
   #tutArea.no-total .total-badge{visibility:hidden}
+  /* 罫線の問題：小さい画面や長い文で収まらないときは、枠の中だけをスクロールする（下の答えが切れて押せなくならないように）。
+     枠と背景は外側の .tut-panel に移し、中身だけをにじませる（.sfade）。ほかの問題では .tut-panel は無いのと同じ */
+  .tut-panel{display:contents}
+  .tut-panel.board-q{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:12px;overflow:hidden}
+  .tut-panel.board-q > #tutArea{background:none;border:0;border-radius:0;padding:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .tut-panel.board-q > #tutArea > *{flex-shrink:0}
+  @media (orientation:landscape) and (max-height:520px){ .tut-panel.board-q{padding:10px} }
   /* 罫線（これまでの結果の記録）：上から下へ6段、いっぱいになったら右の列へ。見た目は3枚目のルール表にそろえる（背景なし・角の丸い四角のマス・空きは薄い白）。色はカジノで一般的な B＝赤・P＝青・T＝緑を落ち着かせたもの（表と同じく色の例外） */
   :root{--bd-b:#c95a52;--bd-p:#3a76bf;--bd-t:#3c9a6a}
   .tut-board-wrap{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -912,7 +919,7 @@
   <div class="tut-foot" id="tutFoot"></div>
   <div id="tutQuiz">
     <div class="tut-sub" id="tutSub"></div>
-    <div class="table-area" id="tutArea">
+    <div class="tut-panel" id="tutPanel"><div class="table-area sfade" id="tutArea">
       <div class="hand" id="tutHandP">
         <div class="row-label" id="tutLabelP"></div>
         <div class="cards-row" id="tutPCards"></div>
@@ -928,7 +935,7 @@
         <div class="question-text" id="tutQ"></div>
         <div class="choices" id="tutChoices"></div>
       </div>
-    </div>
+    </div></div>
   </div>
 </div>
 
@@ -3880,6 +3887,8 @@ function renderTutQuiz(){
   const bd = q.kind === 'board', single = !bd && !q.b;
   $('tutArea').classList.toggle('single', single);
   $('tutArea').classList.toggle('board-q', !!bd);
+  $('tutPanel').classList.toggle('board-q', !!bd);
+  $('tutArea').scrollTop = 0;
   $('tutHandP').style.display = bd ? 'none' : '';
   $('tutHandB').style.display = (bd || single) ? 'none' : '';
   $('tutBoardWrap').style.display = bd ? '' : 'none';
@@ -5306,7 +5315,7 @@ document.addEventListener('scroll', e => {
   const el = e.target === document ? null : e.target;
   if(!el || !el.closest) return;
   const view = el.closest('.view');
-  if(!view || el.scrollHeight <= el.clientHeight + 1) return;   // 罫線のような横スクロールだけのものは対象外
+  if(!view || el.id === 'tutArea' || el.scrollHeight <= el.clientHeight + 1) return;   // 罫線のような横スクロールだけのものは対象外
   view.classList.toggle('is-scrolled', el.scrollTop > 0);
   if(view.id === 'chartView'){ const top = view.querySelector('.chart-top'); view.classList.toggle('top-stuck', getComputedStyle(top).position === 'sticky' && el.scrollTop > 0 && top.getBoundingClientRect().top <= el.getBoundingClientRect().top + 4); }
 }, true);
