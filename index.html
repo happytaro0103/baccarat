@@ -947,7 +947,7 @@
     <span class="mode-badge" data-i18n="mRound">判断練習</span>
   </div>
   <div class="stats">
-    <span><span data-i18n="sRounds">勝負</span>: <b id="rStatRounds">0</b></span>
+    <span><span data-i18n="sMastery">習熟度</span>: <b id="rStatMastery">0%</b></span>
     <span><span data-i18n="sRate">正答率</span>: <b id="rStatRate">-</b></span>
     <span><span data-i18n="sShoe">山札</span>: <b id="rStatShoe">8.0</b><span data-i18n="sDecks">デッキ</span></span>
   </div>
@@ -1299,7 +1299,7 @@ const I18N = {
     lvSub: '{n}予想\u00a0{m}', lvPush: '—（仕切り直し）', lvNat: 'ナチュラル・', lvRates: '出た割合（理論）',
     lvShuffled: '山札を混ぜ直しました（罫線も新しくなります）',
     mRound: '判断練習', mRoundSub: '点数を数えて、3枚目を判断する', nextRound: '次の勝負',
-    sRounds: '勝負', sShoe: '山札', sDecks: 'デッキ',
+    sRounds: '勝負', sMastery: '習熟度', sShoe: '山札', sDecks: 'デッキ',
     rQNatural: 'どちらかがナチュラル（最初の2枚で8か9）？',
     rQPTotal: 'プレイヤーは何点？', rQBTotal: 'バンカーは何点？',
     rNatInfo: '{x}が{v}点でナチュラル。両方ともスタンド（3枚目を引かない）。',
@@ -1521,7 +1521,7 @@ const I18N = {
     lvOnTable: "Bet: {g}",
     lvShuffled: 'The shoe was reshuffled (the scoreboard starts over)',
     mRound: 'Decision drill', mRoundSub: 'Count the points and decide on the third card', nextRound: 'Next round',
-    sRounds: 'Rounds', sShoe: 'Shoe', sDecks: '\u00a0decks',
+    sRounds: 'Rounds', sMastery: 'Skill', sShoe: 'Shoe', sDecks: '\u00a0decks',
     rQNatural: 'Natural? (8 or 9 with the first two cards)',
     rQPTotal: 'Player\'s points?', rQBTotal: 'Banker\'s points?',
     rNatInfo: '{x} has a natural {v}. Both hands stand (no third card).',
@@ -2761,6 +2761,7 @@ I18N.es = {
   "mRoundSub": "Cuenta los puntos y decide la tercera carta",
   "nextRound": "Siguiente ronda",
   "sRounds": "Rondas",
+  "sMastery": "Dominio",
   "sShoe": "Sabot",
   "sDecks": " barajas",
   "rQNatural": "¿Natural? (8 o 9 con las dos primeras cartas)",
@@ -3167,6 +3168,7 @@ I18N['zh-Hant'] = {
   "mRoundSub": "算點數，判斷第三張牌",
   "nextRound": "下一局",
   "sRounds": "局數",
+  "sMastery": "熟練度",
   "sShoe": "牌靴",
   "sDecks": "副",
   "rQNatural": "例牌？（前兩張牌8或9點）",
@@ -3573,6 +3575,7 @@ I18N.ko = {
   "mRoundSub": "점수를 세고 세 번째 카드를 판단",
   "nextRound": "다음 판",
   "sRounds": "판 수",
+  "sMastery": "숙련도",
   "sShoe": "슈",
   "sDecks": "덱",
   "rQNatural": "내추럴? (처음 2장으로 8이나 9)",
@@ -4073,8 +4076,14 @@ function newShoe(){
 const shoeNeedsShuffle = () => shoe.length < SHOE_DECKS * 52 * SHOE_RESHUFFLE;
 let round = null, roundBusy = false;
 
+// 習熟度：3枚目のルールの97マス（プレイヤー側9・バンカー側88）のうち、2回以上出て正答率が8割以上のマスの割合（ブラックジャック版と同じ基準）
+function masteryPct(){
+  const cells = PLAYER_CELLS.map(c => cellKey('player', c)).concat(BANKER_CELLS.map(c => cellKey('banker', c)));
+  const ok = cells.filter(k => { const st = cellStats[k]; return st && st.total >= 2 && st.correct / st.total >= 0.8; }).length;
+  return Math.round(ok / cells.length * 100);
+}
 function renderRoundStats(){
-  $('rStatRounds').textContent = roundStats.rounds;
+  $('rStatMastery').textContent = masteryPct() + '%';
   $('rStatRate').textContent = pct(roundStats.correct, roundStats.answers);
   $('rStatShoe').textContent = (shoe.length / 52).toFixed(1);
   // 出た割合：復習のあいだは罫線と同じく出さない
@@ -4241,6 +4250,14 @@ function roundAnswer(key, btn){
     if(ok){ roundReview.correct++; if(reviewQueue.includes(round.target)) scheduleCorrect(round.target); }
   }
   roundStats.answers++; if(ok) roundStats.correct++;
+  // 3枚目の判断は、そのマスの成績も記録する（習熟度。復習の勝負も含める）
+  if(round.stage === 'player' || round.stage === 'banker'){
+    const pt0 = B.handTotal(ranksOf(round.p.slice(0, 2))), bt0 = B.handTotal(ranksOf(round.b.slice(0, 2)));
+    const ck = round.stage === 'player' ? cellKey('player', (B.isNatural(pt0) || B.isNatural(bt0)) ? 'nat' : String(pt0))
+      : cellKey('banker', bt0 + '|' + (round.p.length === 3 ? B.cardValue(round.p[2].r) : 'n'));
+    const ce = cellStats[ck] || (cellStats[ck] = { total:0, correct:0 });
+    ce.total++; if(ok) ce.correct++;
+  }
   // メニューの出題数・正答率は、判断練習の分だけ（復習の勝負は数えない）
   if(!roundReview){ drillStats.total++; if(ok) drillStats.correct++; if(round.stage !== 'winner') addKind(round.stage === 'ptotal' || round.stage === 'btotal', ok); }
   // 点数・3枚目の判断を間違えたら、その手札のまま復習リストに入れる
